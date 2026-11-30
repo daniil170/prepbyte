@@ -7,8 +7,16 @@ import styles from './TeacherStudentDetailPage.module.css';
 
 export function TeacherStudentDetailPage() {
   const { studentId } = useParams();
-  const { student, sessions, kpis, topicMastery, scoreTimeline, loading, error, refresh } =
-    useTeacherStudentDetails(studentId);
+  const {
+    student,
+    sessions,
+    kpis,
+    topicMastery,
+    scoreTimeline,
+    loading,
+    error,
+    refresh,
+  } = useTeacherStudentDetails(studentId);
   const [topicFilter, setTopicFilter] = useState('all');
 
   if (loading) {
@@ -48,7 +56,9 @@ export function TeacherStudentDetailPage() {
   }
 
   const hasSessions = sessions && sessions.length > 0;
-  const completedSessions = (sessions || []).filter((s) => s.status === 'completed');
+  const completedSessions = (sessions || []).filter(
+    (s) => s.status === 'completed'
+  );
 
   let displayedTopics = topicMastery?.allTopics || [];
   if (topicFilter === 'strong') {
@@ -102,7 +112,9 @@ export function TeacherStudentDetailPage() {
             <div className={styles.kpiCard}>
               <span className={styles.kpiLabel}>Средний балл</span>
               <div className={styles.kpiValueRow}>
-                <span className={styles.kpiValue}>{kpis?.averageScore ?? 0}</span>
+                <span className={styles.kpiValue}>
+                  {kpis?.averageScore ?? 0}
+                </span>
                 <span className={styles.kpiSubValue}>/ 50</span>
               </div>
               <span className={styles.kpiDescription}>По шкале ЕНТ</span>
@@ -120,10 +132,16 @@ export function TeacherStudentDetailPage() {
             <div className={styles.kpiCard}>
               <span className={styles.kpiLabel}>Пройдено тестов</span>
               <div className={styles.kpiValueRow}>
-                <span className={styles.kpiValue}>{kpis?.completedTests ?? 0}</span>
-                <span className={styles.kpiSubValue}>из {kpis?.totalTests ?? 0}</span>
+                <span className={styles.kpiValue}>
+                  {kpis?.completedTests ?? 0}
+                </span>
+                <span className={styles.kpiSubValue}>
+                  из {kpis?.totalTests ?? 0}
+                </span>
               </div>
-              <span className={styles.kpiDescription}>Завершаемость {kpis?.completionRate ?? 0}%</span>
+              <span className={styles.kpiDescription}>
+                Завершаемость {kpis?.completionRate ?? 0}%
+              </span>
             </div>
 
             <div className={styles.kpiCard}>
@@ -132,16 +150,23 @@ export function TeacherStudentDetailPage() {
                 <StreakFlame streak={kpis?.studyStreak ?? 0} />
               </div>
               <div className={styles.kpiValueRow}>
-                <span className={styles.kpiValue}>{kpis?.studyStreak ?? 0}</span>
+                <span className={styles.kpiValue}>
+                  {kpis?.studyStreak ?? 0}
+                </span>
                 <span className={styles.kpiSubValue}>дн.</span>
               </div>
-              <span className={styles.kpiDescription}>Непрерывной подготовки</span>
+              <span className={styles.kpiDescription}>
+                Непрерывной подготовки
+              </span>
             </div>
           </section>
 
           {/* Score Timeline */}
           {scoreTimeline && scoreTimeline.length > 0 && (
-            <section className={styles.section} aria-label="Динамика результатов">
+            <section
+              className={styles.section}
+              aria-label="Динамика результатов"
+            >
               <div className={styles.sectionHeader}>
                 <h2 className={styles.sectionTitle}>Динамика баллов</h2>
                 <span className={styles.kpiLabel}>
@@ -152,10 +177,15 @@ export function TeacherStudentDetailPage() {
               <div className={styles.timelineCard}>
                 <div className={styles.timelineBars}>
                   {scoreTimeline.map((item, idx) => {
-                    const heightPercent = Math.max(8, Math.min(100, item.percentage));
+                    const heightPercent = Math.max(
+                      8,
+                      Math.min(100, item.percentage)
+                    );
                     return (
                       <div key={idx} className={styles.timelineColumn}>
-                        <span className={styles.timelineBarScore}>{item.score}</span>
+                        <span className={styles.timelineBarScore}>
+                          {item.score}
+                        </span>
                         <div className={styles.timelineBarTrack}>
                           <div
                             className={styles.timelineBarFill}
@@ -233,7 +263,11 @@ export function TeacherStudentDetailPage() {
 
                     <div className={styles.topicFooter}>
                       <span>{topic.percentage}%</span>
-                      <span>{topic.isMastered ? 'Освоено (≥70%)' : 'Зона роста (<70%)'}</span>
+                      <span>
+                        {topic.isMastered
+                          ? 'Освоено (≥70%)'
+                          : 'Зона роста (<70%)'}
+                      </span>
                     </div>
                   </div>
                 ))}
@@ -260,7 +294,9 @@ export function TeacherStudentDetailPage() {
                   {completedSessions.map((s) => (
                     <tr key={s.id} className={styles.tr}>
                       <td className={styles.td}>
-                        <code style={{ fontSize: '0.75rem' }}>{s.id.slice(0, 8)}...</code>
+                        <code style={{ fontSize: '0.75rem' }}>
+                          {s.id.slice(0, 8)}...
+                        </code>
                       </td>
                       <td className={styles.td}>
                         {formatActivityDate(s.finishedAt)}
@@ -268,9 +304,7 @@ export function TeacherStudentDetailPage() {
                       <td className={styles.td}>
                         <strong>{s.score?.totalScore ?? 0}</strong> / 50
                       </td>
-                      <td className={styles.td}>
-                        {s.score?.percentage ?? 0}%
-                      </td>
+                      <td className={styles.td}>{s.score?.percentage ?? 0}%</td>
                       <td className={styles.td}>
                         <span
                           style={{

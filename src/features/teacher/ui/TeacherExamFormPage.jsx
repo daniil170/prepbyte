@@ -80,10 +80,13 @@ export function TeacherExamFormPage() {
           &larr; Назад к экзаменам
         </Link>
         <h1 className={styles.title}>
-          {isEditMode ? 'Редактирование черновика экзамена' : 'Конструктор экзамена'}
+          {isEditMode
+            ? 'Редактирование черновика экзамена'
+            : 'Конструктор экзамена'}
         </h1>
         <p className={styles.subtitle}>
-          Настройте основные параметры тестирования, выберите группу и сформируйте список вопросов
+          Настройте основные параметры тестирования, выберите группу и
+          сформируйте список вопросов
         </p>
       </header>
 
@@ -95,7 +98,9 @@ export function TeacherExamFormPage() {
           <div className={styles.cardHeader}>
             <div>
               <h2 className={styles.cardTitle}>Параметры экзамена</h2>
-              <span className={styles.cardHint}>Основные настройки и ограничения сессии</span>
+              <span className={styles.cardHint}>
+                Основные настройки и ограничения сессии
+              </span>
             </div>
           </div>
 
@@ -141,7 +146,9 @@ export function TeacherExamFormPage() {
                 ))}
               </select>
               {validationErrors.groupId && (
-                <span className={styles.errorText}>{validationErrors.groupId}</span>
+                <span className={styles.errorText}>
+                  {validationErrors.groupId}
+                </span>
               )}
             </div>
 
@@ -172,9 +179,18 @@ export function TeacherExamFormPage() {
         {/* Quick Load Variant Card */}
         {availableVariants && availableVariants.length > 0 && (
           <div className={styles.card}>
-            <h2 className={styles.cardTitle}>⚡ Быстрая загрузка варианта (Пробник ЕНТ)</h2>
-            <p style={{ fontSize: '0.875rem', color: 'var(--color-text-muted)', marginBottom: 12 }}>
-              Выберите готовый вариант ЕНТ из банка заданий, чтобы автоматически заполнить экзамен всеми его вопросами.
+            <h2 className={styles.cardTitle}>
+              ⚡ Быстрая загрузка варианта (Пробник ЕНТ)
+            </h2>
+            <p
+              style={{
+                fontSize: '0.875rem',
+                color: 'var(--color-text-muted)',
+                marginBottom: 12,
+              }}
+            >
+              Выберите готовый вариант ЕНТ из банка заданий, чтобы автоматически
+              заполнить экзамен всеми его вопросами.
             </p>
             <div className={styles.row}>
               <div className={styles.formGroup}>
@@ -213,7 +229,9 @@ export function TeacherExamFormPage() {
           <div className={styles.cardHeader}>
             <div>
               <h2 className={styles.cardTitle}>Состав экзамена</h2>
-              <span className={styles.cardHint}>Порядок и перечень включенных в экзамен вопросов</span>
+              <span className={styles.cardHint}>
+                Порядок и перечень включенных в экзамен вопросов
+              </span>
             </div>
             <div className={styles.headerControls}>
               <span className={styles.counterBadge}>
@@ -255,7 +273,8 @@ export function TeacherExamFormPage() {
           ) : isListCollapsed ? (
             <div className={styles.collapsedSummaryBox}>
               <span>
-                📋 Все <strong>{selectedQuestions.length} вопросов</strong> загружены в экзамен.
+                📋 Все <strong>{selectedQuestions.length} вопросов</strong>{' '}
+                загружены в экзамен.
               </span>
               <button
                 type="button"
@@ -277,7 +296,9 @@ export function TeacherExamFormPage() {
                         {q.questionText || `Вопрос ID: ${q.id}`}
                       </div>
                       <div className={styles.questionMeta}>
-                        {q.topic && <span className={styles.tag}>{q.topic}</span>}
+                        {q.topic && (
+                          <span className={styles.tag}>{q.topic}</span>
+                        )}
                         {q.difficulty && (
                           <span
                             className={`${styles.tag} ${
@@ -332,8 +353,12 @@ export function TeacherExamFormPage() {
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <div>
-              <h2 className={styles.cardTitle}>Банк Вопросов (Добавление вопросов)</h2>
-              <span className={styles.cardHint}>Поиск и добавление заданий из общей базы</span>
+              <h2 className={styles.cardTitle}>
+                Банк Вопросов (Добавление вопросов)
+              </h2>
+              <span className={styles.cardHint}>
+                Поиск и добавление заданий из общей базы
+              </span>
             </div>
             <span className={styles.counterBadge}>
               Доступно: {pickerQuestions.length}
@@ -354,7 +379,9 @@ export function TeacherExamFormPage() {
               <select
                 className={styles.filterSelect}
                 value={variantFilter || 'all'}
-                onChange={(e) => setVariantFilter && setVariantFilter(e.target.value)}
+                onChange={(e) =>
+                  setVariantFilter && setVariantFilter(e.target.value)
+                }
               >
                 <option value="all">Все варианты</option>
                 {availableVariants.map((v) => (
@@ -403,7 +430,8 @@ export function TeacherExamFormPage() {
           {/* Available Questions List */}
           {pickerQuestions.length === 0 ? (
             <div className={styles.emptyPickerBox}>
-              Доступных вопросов не найдено (или все подходящие вопросы уже добавлены в экзамен).
+              Доступных вопросов не найдено (или все подходящие вопросы уже
+              добавлены в экзамен).
             </div>
           ) : (
             <div className={styles.scrollableContainer}>
@@ -411,9 +439,13 @@ export function TeacherExamFormPage() {
                 {pickerQuestions.map((q) => (
                   <div key={q.id} className={styles.pickerRow}>
                     <div className={styles.questionContent}>
-                      <div className={styles.questionText}>{q.questionText}</div>
+                      <div className={styles.questionText}>
+                        {q.questionText}
+                      </div>
                       <div className={styles.questionMeta}>
-                        {q.topic && <span className={styles.tag}>{q.topic}</span>}
+                        {q.topic && (
+                          <span className={styles.tag}>{q.topic}</span>
+                        )}
                         {q.difficulty && (
                           <span
                             className={`${styles.tag} ${
@@ -476,7 +508,10 @@ export function TeacherExamFormPage() {
         <div className={styles.modalBackdrop}>
           <div className={styles.modalContent}>
             <h3>Удалить черновик экзамена?</h3>
-            <p>Вы действительно хотите удалить этот черновик экзамена? Действие необратимо.</p>
+            <p>
+              Вы действительно хотите удалить этот черновик экзамена? Действие
+              необратимо.
+            </p>
             <div className={styles.modalActions}>
               <button
                 type="button"

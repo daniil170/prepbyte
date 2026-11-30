@@ -9,7 +9,9 @@ export function extractQuestionVariant(q) {
   if (q.variantSlug) return String(q.variantSlug).trim();
   if (q.variantId) return String(q.variantId).trim();
   if (typeof q.id === 'string') {
-    const match = q.id.match(/^((?:#[0-9]{5})|(?:v-[a-z0-9-]+)|(?:unt-[a-z0-9-]+))/i);
+    const match = q.id.match(
+      /^((?:#[0-9]{5})|(?:v-[a-z0-9-]+)|(?:unt-[a-z0-9-]+))/i
+    );
     if (match) return match[1].trim();
   }
   return null;
@@ -90,11 +92,12 @@ export function useExamBuilder({
           return [];
         };
 
-        const [fetchedGroups, fetchedQuestions, existingExam] = await Promise.all([
-          groupRepo.getTeacherGroups(userId),
-          fetchQuestionsPromise(),
-          examId ? examRepo.getExamById(examId) : Promise.resolve(null),
-        ]);
+        const [fetchedGroups, fetchedQuestions, existingExam] =
+          await Promise.all([
+            groupRepo.getTeacherGroups(userId),
+            fetchQuestionsPromise(),
+            examId ? examRepo.getExamById(examId) : Promise.resolve(null),
+          ]);
 
         if (isCancelled) return;
 
@@ -124,11 +127,13 @@ export function useExamBuilder({
 
             // Merge questionSnapshots into qMap if question not in bank
             if (existingExam.questionSnapshots) {
-              Object.entries(existingExam.questionSnapshots).forEach(([qId, snap]) => {
-                if (!qMap[qId]) {
-                  qMap[qId] = { id: qId, ...snap };
+              Object.entries(existingExam.questionSnapshots).forEach(
+                ([qId, snap]) => {
+                  if (!qMap[qId]) {
+                    qMap[qId] = { id: qId, ...snap };
+                  }
                 }
-              });
+              );
             }
           }
         } else if (fetchedGroups && fetchedGroups.length > 0) {
@@ -138,7 +143,9 @@ export function useExamBuilder({
         setQuestionsMap(qMap);
       } catch (err) {
         if (!isCancelled) {
-          setError(err.message || 'Ошибка загрузки данных для конструктора экзамена.');
+          setError(
+            err.message || 'Ошибка загрузки данных для конструктора экзамена.'
+          );
         }
       } finally {
         if (!isCancelled) {
@@ -157,7 +164,15 @@ export function useExamBuilder({
   // Selected questions objects array preserving questionIds order
   const selectedQuestions = useMemo(() => {
     return questionIds
-      .map((id) => questionsMap[id] || { id, questionText: `Вопрос ${id}`, topic: '', difficulty: '' })
+      .map(
+        (id) =>
+          questionsMap[id] || {
+            id,
+            questionText: `Вопрос ${id}`,
+            topic: '',
+            difficulty: '',
+          }
+      )
       .filter(Boolean);
   }, [questionIds, questionsMap]);
 
@@ -214,7 +229,8 @@ export function useExamBuilder({
       if (topicFilter !== 'all' && q.topic !== topicFilter) return false;
 
       // Filter by difficulty
-      if (difficultyFilter !== 'all' && q.difficulty !== difficultyFilter) return false;
+      if (difficultyFilter !== 'all' && q.difficulty !== difficultyFilter)
+        return false;
 
       // Filter by type (single/multiple)
       if (typeFilter === 'single' && q.multiple) return false;
@@ -228,7 +244,15 @@ export function useExamBuilder({
 
       return true;
     });
-  }, [availableQuestions, questionIds, searchQuery, topicFilter, difficultyFilter, typeFilter, variantFilter]);
+  }, [
+    availableQuestions,
+    questionIds,
+    searchQuery,
+    topicFilter,
+    difficultyFilter,
+    typeFilter,
+    variantFilter,
+  ]);
 
   // Unique topics from available questions for filter dropdown
   const availableTopics = useMemo(() => {
@@ -308,7 +332,9 @@ export function useExamBuilder({
   // Save draft
   const saveDraft = useCallback(async () => {
     if (!validateForm()) {
-      setError('Заполните все обязательные поля экзамена (название от 3 символов, целевую группу и хотя бы один вопрос).');
+      setError(
+        'Заполните все обязательные поля экзамена (название от 3 символов, целевую группу и хотя бы один вопрос).'
+      );
       return false;
     }
 
@@ -340,7 +366,17 @@ export function useExamBuilder({
     } finally {
       setIsSaving(false);
     }
-  }, [validateForm, groups, groupId, title, durationMinutes, questionIds, userId, examId, examRepo]);
+  }, [
+    validateForm,
+    groups,
+    groupId,
+    title,
+    durationMinutes,
+    questionIds,
+    userId,
+    examId,
+    examRepo,
+  ]);
 
   // Delete draft
   const deleteDraft = useCallback(async () => {

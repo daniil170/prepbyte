@@ -15,9 +15,30 @@ describe('useExamBuilder hook', () => {
   ];
 
   const mockQuestions = [
-    { id: 'q1', questionText: 'Вопрос 1', topic: 'math', difficulty: 'easy', multiple: false, status: 'active' },
-    { id: 'q2', questionText: 'Вопрос 2', topic: 'physics', difficulty: 'medium', multiple: true, status: 'active' },
-    { id: 'q3', questionText: 'Вопрос 3', topic: 'math', difficulty: 'hard', multiple: false, status: 'active' },
+    {
+      id: 'q1',
+      questionText: 'Вопрос 1',
+      topic: 'math',
+      difficulty: 'easy',
+      multiple: false,
+      status: 'active',
+    },
+    {
+      id: 'q2',
+      questionText: 'Вопрос 2',
+      topic: 'physics',
+      difficulty: 'medium',
+      multiple: true,
+      status: 'active',
+    },
+    {
+      id: 'q3',
+      questionText: 'Вопрос 3',
+      topic: 'math',
+      difficulty: 'hard',
+      multiple: false,
+      status: 'active',
+    },
   ];
 
   const mockExam = {
@@ -40,7 +61,10 @@ describe('useExamBuilder hook', () => {
     },
     examRepo: {
       getExamById: vi.fn().mockResolvedValue(mockExam),
-      saveExamDraft: vi.fn().mockImplementation(async (draft) => ({ id: draft.id || 'examNew', ...draft })),
+      saveExamDraft: vi.fn().mockImplementation(async (draft) => ({
+        id: draft.id || 'examNew',
+        ...draft,
+      })),
       deleteExam: vi.fn().mockResolvedValue(),
     },
   });
@@ -83,7 +107,10 @@ describe('useExamBuilder hook', () => {
     expect(result.current.title).toBe('Существующий экзамен');
     expect(result.current.durationMinutes).toBe(45);
     expect(result.current.questionIds).toEqual(['q1', 'q2']);
-    expect(result.current.selectedQuestions.map((q) => q.id)).toEqual(['q1', 'q2']);
+    expect(result.current.selectedQuestions.map((q) => q.id)).toEqual([
+      'q1',
+      'q2',
+    ]);
     // Picker excludes selected questions q1 & q2
     expect(result.current.pickerQuestions.map((q) => q.id)).toEqual(['q3']);
   });

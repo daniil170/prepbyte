@@ -30,7 +30,6 @@ describe('aiPromptTemplates domain module', () => {
       'id',
       'topic',
       'questionText',
-      'options',
       'correctAnswers',
       'explanation',
       'difficulty',
@@ -54,7 +53,7 @@ describe('aiPromptTemplates domain module', () => {
   it('builds custom user prompts with buildAiVariantPrompt', () => {
     const defaultPrompt = buildAiVariantPrompt();
     expect(defaultPrompt).toContain('unt-2026-gen');
-    expect(defaultPrompt).toContain('25% easy, 55% medium, 20% hard');
+    expect(defaultPrompt).toContain('25% easy, 50% medium, 25% hard');
 
     const customPrompt = buildAiVariantPrompt({
       variantSlug: 'custom-mock-01',

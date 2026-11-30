@@ -144,7 +144,15 @@ export function CalculatorModal({ isOpen, onClose }) {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, inputDigit, inputDot, performOperation, handleEquals, handleBackspace, onClose]);
+  }, [
+    isOpen,
+    inputDigit,
+    inputDot,
+    performOperation,
+    handleEquals,
+    handleBackspace,
+    onClose,
+  ]);
 
   if (!isOpen) return null;
 
@@ -166,10 +174,18 @@ export function CalculatorModal({ isOpen, onClose }) {
         </div>
 
         <div className={styles.keypad}>
-          <button type="button" className={`${styles.btn} ${styles.btnClear}`} onClick={clearAll}>
+          <button
+            type="button"
+            className={`${styles.btn} ${styles.btnClear}`}
+            onClick={clearAll}
+          >
             C
           </button>
-          <button type="button" className={`${styles.btn} ${styles.btnOp}`} onClick={handleBackspace}>
+          <button
+            type="button"
+            className={`${styles.btn} ${styles.btnOp}`}
+            onClick={handleBackspace}
+          >
             ⌫
           </button>
           <button
@@ -187,13 +203,25 @@ export function CalculatorModal({ isOpen, onClose }) {
             ×
           </button>
 
-          <button type="button" className={styles.btn} onClick={() => inputDigit(7)}>
+          <button
+            type="button"
+            className={styles.btn}
+            onClick={() => inputDigit(7)}
+          >
             7
           </button>
-          <button type="button" className={styles.btn} onClick={() => inputDigit(8)}>
+          <button
+            type="button"
+            className={styles.btn}
+            onClick={() => inputDigit(8)}
+          >
             8
           </button>
-          <button type="button" className={styles.btn} onClick={() => inputDigit(9)}>
+          <button
+            type="button"
+            className={styles.btn}
+            onClick={() => inputDigit(9)}
+          >
             9
           </button>
           <button
@@ -204,13 +232,25 @@ export function CalculatorModal({ isOpen, onClose }) {
             -
           </button>
 
-          <button type="button" className={styles.btn} onClick={() => inputDigit(4)}>
+          <button
+            type="button"
+            className={styles.btn}
+            onClick={() => inputDigit(4)}
+          >
             4
           </button>
-          <button type="button" className={styles.btn} onClick={() => inputDigit(5)}>
+          <button
+            type="button"
+            className={styles.btn}
+            onClick={() => inputDigit(5)}
+          >
             5
           </button>
-          <button type="button" className={styles.btn} onClick={() => inputDigit(6)}>
+          <button
+            type="button"
+            className={styles.btn}
+            onClick={() => inputDigit(6)}
+          >
             6
           </button>
           <button
@@ -221,20 +261,40 @@ export function CalculatorModal({ isOpen, onClose }) {
             +
           </button>
 
-          <button type="button" className={styles.btn} onClick={() => inputDigit(1)}>
+          <button
+            type="button"
+            className={styles.btn}
+            onClick={() => inputDigit(1)}
+          >
             1
           </button>
-          <button type="button" className={styles.btn} onClick={() => inputDigit(2)}>
+          <button
+            type="button"
+            className={styles.btn}
+            onClick={() => inputDigit(2)}
+          >
             2
           </button>
-          <button type="button" className={styles.btn} onClick={() => inputDigit(3)}>
+          <button
+            type="button"
+            className={styles.btn}
+            onClick={() => inputDigit(3)}
+          >
             3
           </button>
-          <button type="button" className={`${styles.btn} ${styles.btnEquals}`} onClick={handleEquals}>
+          <button
+            type="button"
+            className={`${styles.btn} ${styles.btnEquals}`}
+            onClick={handleEquals}
+          >
             =
           </button>
 
-          <button type="button" className={`${styles.btn} ${styles.btnZero}`} onClick={() => inputDigit(0)}>
+          <button
+            type="button"
+            className={`${styles.btn} ${styles.btnZero}`}
+            onClick={() => inputDigit(0)}
+          >
             0
           </button>
           <button type="button" className={styles.btn} onClick={inputDot}>

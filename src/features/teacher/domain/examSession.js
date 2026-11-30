@@ -1,3 +1,8 @@
+import {
+  evaluateAnswers as coreEvaluateAnswers,
+  normalizeMatchingMatches,
+} from '#scoring-core';
+
 export const EXAM_SESSION_STATUS = Object.freeze({
   WAITING: 'waiting',
   IN_PROGRESS: 'in_progress',
@@ -24,7 +29,10 @@ function resolveTime(now) {
  * @param {() => number} [options.random=Math.random] - Injected RNG function.
  * @returns {string[]} Permuted array of question IDs.
  */
-export function generateQuestionOrder(questionIds = [], { random = Math.random } = {}) {
+export function generateQuestionOrder(
+  questionIds = [],
+  { random = Math.random } = {}
+) {
   if (!Array.isArray(questionIds) || questionIds.length <= 1) {
     return Array.isArray(questionIds) ? [...questionIds] : [];
   }
@@ -41,145 +49,20 @@ export function generateQuestionOrder(questionIds = [], { random = Math.random }
 
 /**
  * Pure evaluation function for exam answers against question bank items.
- * Answers are evaluated strictly by question.id.
+ * Delegates to the single canonical UNT scoring engine (functions/scoringCore.js).
  *
- * @param {Record<string, number[]>} answers - Map of { [questionId]: optionIndices }.
+ * @param {Record<string, number[]|Record<string, number>>} answers - Map of { [questionId]: answer }.
  * @param {Array<object>} questions - Array of question entities.
+ * @param {object} [options]
+ * @param {boolean} [options.includeCorrect=true]
  * @returns {object} Detailed score calculation.
  */
-export function evaluateExamAnswers(answers = {}, questions = []) {
-  let totalScore = 0;
-  let maxPossibleScore = 0;
-  let correctAnswersCount = 0;
-  let part1Score = 0;
-  let part2Score = 0;
-  const byTopicBreakdown = {};
-  const detailedResults = [];
-
-  for (let idx = 0; idx < questions.length; idx++) {
-    const question = questions[idx];
-    if (!question || !question.id) continue;
-    const rawUserAnswers = answers[question.id];
-    const userAnswers = Array.isArray(rawUserAnswers)
-      ? rawUserAnswers
-      : typeof rawUserAnswers === 'number'
-        ? [rawUserAnswers]
-        : [];
-    const userSet = new Set(userAnswers);
-
-    const rawCorrectAnswers =
-      question.correctAnswers !== undefined
-        ? question.correctAnswers
-        : question.correctAnswer !== undefined
-          ? (Array.isArray(question.correctAnswer) ? question.correctAnswer : [question.correctAnswer])
-          : [];
-    const correctAnswers = Array.isArray(rawCorrectAnswers)
-      ? rawCorrectAnswers
-      : [];
-    const correctSet = new Set(correctAnswers);
-    const isMultipleChoice = Boolean(
-      question.type === 'multiple' ||
-        question.multiple === true ||
-        correctSet.size > 1 ||
-        (typeof question.number === 'number' && question.number >= 31 && question.number <= 40)
-    );
-    const maxPoints =
-      typeof question.maxPoints === 'number'
-        ? question.maxPoints
-        : typeof question.points === 'number'
-          ? question.points
-          : isMultipleChoice
-            ? 2
-            : 1;
-
-    let pointsAwarded = 0;
-    if (userSet.size === 0 || correctSet.size === 0) {
-      pointsAwarded = 0;
-    } else if (!isMultipleChoice) {
-      if (userSet.size === 1 && userSet.has(correctAnswers[0])) {
-        pointsAwarded = maxPoints;
-      }
-    } else {
-      let omissions = 0;
-      for (const ans of correctSet) {
-        if (!userSet.has(ans)) omissions++;
-      }
-      let falsePositives = 0;
-      for (const ans of userSet) {
-        if (!correctSet.has(ans)) falsePositives++;
-      }
-      const totalErrors = omissions + falsePositives;
-      if (totalErrors === 0) pointsAwarded = 2;
-      else if (totalErrors === 1) pointsAwarded = 1;
-      else pointsAwarded = 0;
-    }
-
-    const isCorrect = pointsAwarded === maxPoints;
-    const isPartiallyCorrect = pointsAwarded > 0 && pointsAwarded < maxPoints;
-    if (isCorrect) correctAnswersCount++;
-    totalScore += pointsAwarded;
-    maxPossibleScore += maxPoints;
-
-    if (idx < 30) {
-      part1Score += pointsAwarded;
-    } else {
-      part2Score += pointsAwarded;
-    }
-
-    const topic = question.topic || 'unknown';
-    if (!byTopicBreakdown[topic]) {
-      byTopicBreakdown[topic] = {
-        topic,
-        score: 0,
-        maxScore: 0,
-        percentage: 0,
-        totalQuestions: 0,
-      };
-    }
-    byTopicBreakdown[topic].score += pointsAwarded;
-    byTopicBreakdown[topic].maxScore += maxPoints;
-    byTopicBreakdown[topic].totalQuestions += 1;
-
-    detailedResults.push({
-      id: question.id,
-      topic,
-      questionText: question.questionText || '',
-      options: Array.isArray(question.options) ? question.options : [],
-      userAnswers: Array.from(userSet).sort((a, b) => a - b),
-      isMultipleChoice,
-      pointsAwarded,
-      maxPoints,
-      isCorrect,
-      isPartiallyCorrect,
-    });
-  }
-
-  for (const topic of Object.keys(byTopicBreakdown)) {
-    const entry = byTopicBreakdown[topic];
-    entry.percentage =
-      entry.maxScore > 0
-        ? Math.round((entry.score / entry.maxScore) * 100)
-        : 0;
-  }
-
-  const percentage =
-    maxPossibleScore > 0
-      ? Math.round((totalScore / maxPossibleScore) * 100)
-      : 0;
-  const passed = percentage >= 50;
-
-  return {
-    totalScore,
-    part1Score,
-    part2Score,
-    maxPossibleScore,
-    percentage,
-    passed,
-    correctAnswersCount,
-    byTopicBreakdown,
-    detailedResults,
-    questionResults: detailedResults,
-  };
+export function evaluateExamAnswers(
+  answers = {},
+  questions = [],
+  { includeCorrect = true } = {}
+) {
+  return coreEvaluateAnswers(answers, questions, { includeCorrect });
 }
 
 /**
@@ -218,7 +101,9 @@ export function createExamSession({
   now = Date.now,
 }) {
   if (!id || typeof id !== 'string') {
-    throw new Error('Идентификатор id обязателен для создания сессии экзамена.');
+    throw new Error(
+      'Идентификатор id обязателен для создания сессии экзамена.'
+    );
   }
   if (!examId || typeof examId !== 'string') {
     throw new Error('Идентификатор examId обязателен.');
@@ -230,12 +115,15 @@ export function createExamSession({
   const currentTime = resolveTime(now);
   const isImmediatelyActive = status === EXAM_SESSION_STATUS.IN_PROGRESS;
   const startedAt = isImmediatelyActive ? currentTime : null;
-  const expiresAt = isImmediatelyActive ? currentTime + durationSeconds * 1000 : null;
+  const expiresAt = isImmediatelyActive
+    ? currentTime + durationSeconds * 1000
+    : null;
 
   // Persistent individual question order generated ONCE upon creation
-  const effectiveQuestionOrder = Array.isArray(questionOrder) && questionOrder.length > 0
-    ? [...questionOrder]
-    : generateQuestionOrder(questionIds, { random });
+  const effectiveQuestionOrder =
+    Array.isArray(questionOrder) && questionOrder.length > 0
+      ? [...questionOrder]
+      : generateQuestionOrder(questionIds, { random });
 
   return Object.freeze({
     id,
@@ -285,8 +173,7 @@ export function startExamSession(
   }
 
   const currentTime = resolveTime(now);
-  const effectiveDuration =
-    durationSeconds || session.durationSeconds || 3600;
+  const effectiveDuration = durationSeconds || session.durationSeconds || 3600;
   const expiresAt = currentTime + effectiveDuration * 1000;
 
   return Object.freeze({
@@ -323,16 +210,29 @@ export function updateExamSessionAnswer(
     return session;
   }
 
-  const rawIndices = Array.isArray(optionIndices) ? optionIndices : [];
-  const cleanIndices = rawIndices
-    .filter((i) => typeof i === 'number' && Number.isInteger(i) && i >= 0)
-    .sort((a, b) => a - b);
+  let cleanAnswer;
+  if (
+    optionIndices &&
+    typeof optionIndices === 'object' &&
+    !Array.isArray(optionIndices)
+  ) {
+    const normalized = normalizeMatchingMatches(optionIndices, 6, 10);
+    cleanAnswer = {};
+    for (const [k, v] of Object.entries(normalized)) {
+      cleanAnswer[String(k)] = v;
+    }
+  } else {
+    const rawIndices = Array.isArray(optionIndices) ? optionIndices : [];
+    cleanAnswer = rawIndices
+      .filter((i) => typeof i === 'number' && Number.isInteger(i) && i >= 0)
+      .sort((a, b) => a - b);
+  }
 
   return Object.freeze({
     ...session,
     answers: {
       ...session.answers,
-      [questionId]: cleanIndices,
+      [questionId]: cleanAnswer,
     },
     updatedAt: resolveTime(now),
   });
@@ -411,7 +311,8 @@ function toTimestampMs(val) {
   if (typeof val === 'number') return val;
   if (!val) return null;
   if (typeof val.toMillis === 'function') return val.toMillis();
-  if (typeof val.seconds === 'number') return val.seconds * 1000 + Math.floor((val.nanoseconds || 0) / 1000000);
+  if (typeof val.seconds === 'number')
+    return val.seconds * 1000 + Math.floor((val.nanoseconds || 0) / 1000000);
   if (val instanceof Date) return val.getTime();
   if (typeof val === 'string') {
     const parsed = Date.parse(val);

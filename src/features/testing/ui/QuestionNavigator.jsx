@@ -13,10 +13,7 @@ export function QuestionNavigator({ questionCount, session, onNavigate }) {
   const count = questionCount || (session?.questionIds?.length ?? 40);
 
   const renderButton = (index) => {
-    const { answered, flagged, current } = getQuestionStatus(
-      session,
-      index
-    );
+    const { answered, flagged, current } = getQuestionStatus(session, index);
 
     let ariaLabel = `Вопрос ${index + 1}`;
     if (answered) {

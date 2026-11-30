@@ -40,7 +40,11 @@ export function canTransitionExamStatus(fromStatus, toStatus) {
  * @param {number|(() => number)} [options.now=Date.now]
  * @returns {object} Updated exam object.
  */
-export function transitionExamStatus(exam, nextStatus, { now = Date.now } = {}) {
+export function transitionExamStatus(
+  exam,
+  nextStatus,
+  { now = Date.now } = {}
+) {
   if (!exam || typeof exam !== 'object') {
     throw new Error('Экзамен обязателен для изменения статуса.');
   }

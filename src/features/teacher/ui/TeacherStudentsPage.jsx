@@ -14,7 +14,8 @@ export function TeacherStudentsPage() {
       // Group filter
       if (selectedGroupId !== 'all') {
         const isInGroup =
-          Array.isArray(student.groupIds) && student.groupIds.includes(selectedGroupId);
+          Array.isArray(student.groupIds) &&
+          student.groupIds.includes(selectedGroupId);
         if (!isInGroup) return false;
       }
 
@@ -71,7 +72,8 @@ export function TeacherStudentsPage() {
         <div>
           <h1 className={styles.title}>Ученики</h1>
           <p className={styles.subtitle}>
-            Список всех учеников с подробной статистикой и историей прохождения тестов
+            Список всех учеников с подробной статистикой и историей прохождения
+            тестов
           </p>
         </div>
 
@@ -147,15 +149,21 @@ export function TeacherStudentsPage() {
                         ))}
                       </div>
                     ) : (
-                      <span style={{ color: 'var(--color-text-muted)' }}>—</span>
+                      <span style={{ color: 'var(--color-text-muted)' }}>
+                        —
+                      </span>
                     )}
                   </td>
                   <td className={styles.td}>
-                    <span className={styles.scoreValue}>{st.completedTestsCount}</span>
+                    <span className={styles.scoreValue}>
+                      {st.completedTestsCount}
+                    </span>
                   </td>
                   <td className={styles.td}>
                     <span className={styles.scoreValue}>
-                      {st.averageScore !== null ? `${st.averageScore} / 50` : '—'}
+                      {st.averageScore !== null
+                        ? `${st.averageScore} / 50`
+                        : '—'}
                     </span>
                   </td>
                   <td className={styles.td}>
@@ -171,7 +179,9 @@ export function TeacherStudentsPage() {
                   <td className={styles.td}>
                     <span
                       className={
-                        st.isActiveInLast7Days ? styles.statusActive : styles.statusInactive
+                        st.isActiveInLast7Days
+                          ? styles.statusActive
+                          : styles.statusInactive
                       }
                     >
                       {st.isActiveInLast7Days ? 'Активен' : 'Неактивен'}

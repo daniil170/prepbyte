@@ -19,10 +19,7 @@ import {
   examToDocument,
 } from './examMappers';
 import { createExam } from '../domain/exam';
-import {
-  EXAM_STATUS,
-  transitionExamStatus,
-} from '../domain/examLifecycle';
+import { EXAM_STATUS, transitionExamStatus } from '../domain/examLifecycle';
 import {
   createExamSession,
   updateExamSessionAnswer,
@@ -49,7 +46,10 @@ function generateId(prefix = 'exam') {
   return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
 }
 
-export function createExamRepository(firestore = defaultDb, functionsInstance = defaultFunctions) {
+export function createExamRepository(
+  firestore = defaultDb,
+  functionsInstance = defaultFunctions
+) {
   const examsCollection = 'exams';
   const pinLookupCollection = 'exam_pin_lookup';
   const sessionsCollection = 'exam_sessions';
@@ -181,10 +181,7 @@ export function createExamRepository(firestore = defaultDb, functionsInstance = 
         }
       }
     } catch (err) {
-      if (
-        err.code === 'unauthenticated' ||
-        err.code === 'permission-denied'
-      ) {
+      if (err.code === 'unauthenticated' || err.code === 'permission-denied') {
         throw new Error(err.message || 'Ошибка сохранения черновика экзамена.');
       }
     }
@@ -407,9 +404,14 @@ export function createExamRepository(firestore = defaultDb, functionsInstance = 
     const snapshot = await getDoc(docRef);
 
     try {
-      const serverSession = await startExamSessionClient({ examId: examId.trim() });
+      const serverSession = await startExamSessionClient({
+        examId: examId.trim(),
+      });
       if (serverSession) {
-        return documentToExamSession(serverSession.id || sessionId, serverSession);
+        return documentToExamSession(
+          serverSession.id || sessionId,
+          serverSession
+        );
       }
     } catch {
       // Fallback for mock/test environments
@@ -575,7 +577,12 @@ export function createExamRepository(firestore = defaultDb, functionsInstance = 
     const exam = await getExamById(cleanId);
     return {
       success: true,
-      exam: exam || { id: cleanId, title: 'Экзамен', status: 'draft', totalQuestions: 0 },
+      exam: exam || {
+        id: cleanId,
+        title: 'Экзамен',
+        status: 'draft',
+        totalQuestions: 0,
+      },
       summary: {
         totalParticipants: 0,
         completedCount: 0,
@@ -586,7 +593,13 @@ export function createExamRepository(firestore = defaultDb, functionsInstance = 
         averagePercentage: 0,
         highestScore: 0,
         lowestScore: 0,
-        scoreDistribution: { '0-20%': 0, '21-40%': 0, '41-60%': 0, '61-80%': 0, '81-100%': 0 },
+        scoreDistribution: {
+          '0-20%': 0,
+          '21-40%': 0,
+          '41-60%': 0,
+          '61-80%': 0,
+          '81-100%': 0,
+        },
         topicPerformance: {},
         easiestQuestions: [],
         hardestQuestions: [],
@@ -598,7 +611,12 @@ export function createExamRepository(firestore = defaultDb, functionsInstance = 
   /**
    * Reports a browser violation to the server via Cloud Function.
    */
-  async function reportViolation(sessionId, type, eventId = null, metadata = {}) {
+  async function reportViolation(
+    sessionId,
+    type,
+    eventId = null,
+    metadata = {}
+  ) {
     if (isDebugMode()) return { success: true, skipped: true };
     if (!sessionId || !type) return null;
     const cleanSessionId = String(sessionId).trim();
@@ -606,7 +624,10 @@ export function createExamRepository(firestore = defaultDb, functionsInstance = 
 
     try {
       if (functionsInstance) {
-        const callable = httpsCallable(functionsInstance, 'reportExamViolation');
+        const callable = httpsCallable(
+          functionsInstance,
+          'reportExamViolation'
+        );
         const res = await callable({
           sessionId: cleanSessionId,
           type: cleanType,
@@ -647,7 +668,8 @@ export function createExamRepository(firestore = defaultDb, functionsInstance = 
     if (isDisqualified) {
       patch.status = 'disqualified';
       patch.disqualifiedAt = serverTimestamp();
-      patch.disqualificationReason = 'Превышен допустимый лимит нарушений (3/3).';
+      patch.disqualificationReason =
+        'Превышен допустимый лимит нарушений (3/3).';
     }
 
     await updateDoc(docRef, patch);
@@ -661,8 +683,12 @@ export function createExamRepository(firestore = defaultDb, functionsInstance = 
         ...currentSession,
         violationCount: newViolationCount,
         status: isDisqualified ? 'disqualified' : currentSession.status,
-        disqualifiedAt: isDisqualified ? Date.now() : currentSession.disqualifiedAt,
-        disqualificationReason: isDisqualified ? 'Превышен допустимый лимит нарушений (3/3).' : currentSession.disqualificationReason,
+        disqualifiedAt: isDisqualified
+          ? Date.now()
+          : currentSession.disqualifiedAt,
+        disqualificationReason: isDisqualified
+          ? 'Превышен допустимый лимит нарушений (3/3).'
+          : currentSession.disqualificationReason,
       },
     };
   }
@@ -670,14 +696,22 @@ export function createExamRepository(firestore = defaultDb, functionsInstance = 
   /**
    * Fetches detailed individual student exam analytics via Cloud Function.
    */
-  async function getStudentExamAnalytics(examId, studentId, attemptNumber = null) {
-    if (!examId || !studentId) throw new Error('Идентификаторы экзамена и ученика обязательны.');
+  async function getStudentExamAnalytics(
+    examId,
+    studentId,
+    attemptNumber = null
+  ) {
+    if (!examId || !studentId)
+      throw new Error('Идентификаторы экзамена и ученика обязательны.');
     const cleanExamId = String(examId).trim();
     const cleanStudentId = String(studentId).trim();
 
     try {
       if (functionsInstance) {
-        const callable = httpsCallable(functionsInstance, 'getStudentExamAnalytics');
+        const callable = httpsCallable(
+          functionsInstance,
+          'getStudentExamAnalytics'
+        );
         const res = await callable({
           examId: cleanExamId,
           studentId: cleanStudentId,

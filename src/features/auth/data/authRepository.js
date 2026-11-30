@@ -32,7 +32,9 @@ export function createAuthRepository(firebaseAuth = defaultFirebaseAuth) {
   }
 
   async function signInWithEmail({ email, password }) {
-    const normalizedEmail = String(email || '').trim().toLowerCase();
+    const normalizedEmail = String(email || '')
+      .trim()
+      .toLowerCase();
     try {
       const userCredential = await signInWithEmailAndPassword(
         firebaseAuth,
@@ -51,7 +53,9 @@ export function createAuthRepository(firebaseAuth = defaultFirebaseAuth) {
     firstName = null,
     lastName = null,
   }) {
-    const normalizedEmail = String(email || '').trim().toLowerCase();
+    const normalizedEmail = String(email || '')
+      .trim()
+      .toLowerCase();
     try {
       const userCredential = await createUserWithEmailAndPassword(
         firebaseAuth,

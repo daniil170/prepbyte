@@ -148,9 +148,15 @@ export function useTestSession(sessionId) {
         totalScore: evaluationResult.totalScore ?? 0,
         part1Score: evaluationResult.part1Score ?? 0,
         part2Score: evaluationResult.part2Score ?? 0,
+        part1MaxScore: evaluationResult.part1MaxScore ?? 30,
+        part2MaxScore: evaluationResult.part2MaxScore ?? 20,
         maxPossibleScore: evaluationResult.maxPossibleScore ?? 50,
         percentage: evaluationResult.percentage ?? 0,
         passed: Boolean(evaluationResult.passed),
+        correctAnswersCount: evaluationResult.correctAnswersCount ?? 0,
+        partialAnswersCount: evaluationResult.partialAnswersCount ?? 0,
+        incorrectAnswersCount: evaluationResult.incorrectAnswersCount ?? 0,
+        unansweredCount: evaluationResult.unansweredCount ?? 0,
         byTopicBreakdown: evaluationResult.byTopicBreakdown || {},
       };
       const questionSnapshots = evaluationResult.questionResults || [];
@@ -162,7 +168,10 @@ export function useTestSession(sessionId) {
       sessionRef.current = completed;
       setSession(completed);
 
-      if (typeof sessionRepository?.finishSession === 'function') {
+      if (
+        !evaluationResult.serverPersisted &&
+        typeof sessionRepository?.finishSession === 'function'
+      ) {
         await sessionRepository.finishSession(completed);
       }
 
@@ -170,7 +179,9 @@ export function useTestSession(sessionId) {
     } catch (err) {
       setSaveState('error');
       setErrorMessage(
-        err instanceof Error ? err.message : 'Не удалось отправить результаты тестирования.'
+        err instanceof Error
+          ? err.message
+          : 'Не удалось отправить результаты тестирования.'
       );
     }
   }, [submitSessionFn, sessionRepository, now]);
@@ -207,18 +218,64 @@ export function useTestSession(sessionId) {
 
         // Load questions: prefer immutable questionSnapshots if session is completed
         let loadedQuestions = [];
-        if (
-          loadedSession.status === 'completed' &&
-          Array.isArray(loadedSession.questionSnapshots) &&
-          loadedSession.questionSnapshots.length > 0
-        ) {
-          loadedQuestions = loadedSession.questionSnapshots;
-        } else if (
-          loadedSession.status === 'completed' &&
-          Array.isArray(loadedSession.questionResults) &&
-          loadedSession.questionResults.length > 0
-        ) {
-          loadedQuestions = loadedSession.questionResults;
+        if (loadedSession.status === 'completed') {
+          const existingSnaps = Array.isArray(loadedSession.questionSnapshots) &&
+            loadedSession.questionSnapshots.length > 0
+              ? loadedSession.questionSnapshots
+              : Array.isArray(loadedSession.questionResults)
+                ? loadedSession.questionResults
+                : [];
+          const missingReviewAnswers =
+            existingSnaps.length === 0 ||
+            existingSnaps.some(
+              (s) => !Array.isArray(s.correctAnswers) && !s.correctMatches
+            );
+
+          if (missingReviewAnswers && typeof submitSessionFn === 'function') {
+            try {
+              const review = await submitSessionFn({
+                sessionId: loadedSession.id,
+                answers: loadedSession.answers || {},
+              });
+              if (
+                review &&
+                Array.isArray(review.questionResults) &&
+                review.questionResults.length > 0
+              ) {
+                loadedSession = {
+                  ...loadedSession,
+                  score: {
+                    ...(typeof loadedSession.score === 'object'
+                      ? loadedSession.score
+                      : {}),
+                    totalScore: review.totalScore ?? loadedSession.score?.totalScore ?? 0,
+                    part1Score: review.part1Score ?? loadedSession.score?.part1Score ?? 0,
+                    part2Score: review.part2Score ?? loadedSession.score?.part2Score ?? 0,
+                    maxPossibleScore:
+                      review.maxPossibleScore ?? loadedSession.score?.maxPossibleScore ?? 50,
+                    percentage: review.percentage ?? loadedSession.score?.percentage ?? 0,
+                    passed: Boolean(review.passed ?? loadedSession.score?.passed),
+                    byTopicBreakdown:
+                      review.byTopicBreakdown ?? loadedSession.score?.byTopicBreakdown ?? {},
+                  },
+                  questionSnapshots: review.questionResults,
+                };
+              }
+            } catch {
+              // Ignore hydration error for offline unit tests
+            }
+          }
+
+          if (
+            Array.isArray(loadedSession.questionSnapshots) &&
+            loadedSession.questionSnapshots.length > 0
+          ) {
+            loadedQuestions = loadedSession.questionSnapshots;
+          } else if (Array.isArray(loadedSession.questionIds)) {
+            loadedQuestions = await questionRepository.getQuestionsByIds(
+              loadedSession.questionIds
+            );
+          }
         } else if (Array.isArray(loadedSession.questionIds)) {
           loadedQuestions = await questionRepository.getQuestionsByIds(
             loadedSession.questionIds
@@ -232,15 +289,19 @@ export function useTestSession(sessionId) {
           loadedSession.status === 'in_progress' &&
           isExpired(loadedSession, now)
         ) {
+          let wasServerPersisted = false;
           try {
             const evaluationResult = await submitSessionFn({
               sessionId: loadedSession.id,
               answers: loadedSession.answers || {},
             });
+            wasServerPersisted = Boolean(evaluationResult?.serverPersisted);
             const score = {
               totalScore: evaluationResult.totalScore ?? 0,
               part1Score: evaluationResult.part1Score ?? 0,
               part2Score: evaluationResult.part2Score ?? 0,
+              part1MaxScore: evaluationResult.part1MaxScore ?? 30,
+              part2MaxScore: evaluationResult.part2MaxScore ?? 20,
               maxPossibleScore: evaluationResult.maxPossibleScore ?? 50,
               percentage: evaluationResult.percentage ?? 0,
               passed: Boolean(evaluationResult.passed),
@@ -253,7 +314,10 @@ export function useTestSession(sessionId) {
           } catch {
             loadedSession = domainFinishSession(loadedSession, now);
           }
-          if (typeof sessionRepository?.finishSession === 'function') {
+          if (
+            !wasServerPersisted &&
+            typeof sessionRepository?.finishSession === 'function'
+          ) {
             await sessionRepository.finishSession(loadedSession);
           }
         }
@@ -282,7 +346,14 @@ export function useTestSession(sessionId) {
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
       if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
     };
-  }, [sessionId, user, sessionRepository, questionRepository, submitSessionFn, now]);
+  }, [
+    sessionId,
+    user,
+    sessionRepository,
+    questionRepository,
+    submitSessionFn,
+    now,
+  ]);
 
   // Flush pending save on visibilitychange or pagehide
   useEffect(() => {
@@ -346,7 +417,7 @@ export function useTestSession(sessionId) {
 
   // Actions
   const select = useCallback(
-    (optionIndex) => {
+    (optionIndex, meta = {}) => {
       if (!sessionRef.current || !currentQuestion) {
         return;
       }
@@ -355,7 +426,7 @@ export function useTestSession(sessionId) {
         sessionRef.current,
         currentQuestion.id,
         optionIndex,
-        { multiple }
+        { multiple, leftIndex: meta?.leftIndex }
       );
       if (updated !== sessionRef.current) {
         setSession(updated);

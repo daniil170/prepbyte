@@ -1,11 +1,15 @@
-import { useRef, useState, useCallback, useEffect } from 'react';
+import { useRef, useState, useCallback } from 'react';
 import styles from './DraggableGlassNav.module.css';
 
 /**
  * Apple-style Liquid Glass Navbar with click-and-drag horizontal scroll,
  * tactile elastic spring offset, mouse wheel support, and smooth visual effects.
  */
-export function DraggableGlassNav({ children, className = '', ariaLabel = 'Навигация' }) {
+export function DraggableGlassNav({
+  children,
+  className = '',
+  ariaLabel = 'Навигация',
+}) {
   const navRef = useRef(null);
   const [isDragging, setIsDragging] = useState(false);
   const [startX, setStartX] = useState(0);
@@ -89,7 +93,9 @@ export function DraggableGlassNav({ children, className = '', ariaLabel = 'На�
         className={styles.innerTrack}
         style={{
           transform: `translateX(${elasticOffset}px)`,
-          transition: isDragging ? 'none' : 'transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+          transition: isDragging
+            ? 'none'
+            : 'transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
         }}
       >
         {children}

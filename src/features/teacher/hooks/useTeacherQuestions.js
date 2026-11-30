@@ -100,10 +100,7 @@ export function useTeacherQuestions() {
       }
 
       // 3. Difficulty Filter
-      if (
-        selectedDifficulty !== 'all' &&
-        q.difficulty !== selectedDifficulty
-      ) {
+      if (selectedDifficulty !== 'all' && q.difficulty !== selectedDifficulty) {
         return false;
       }
 

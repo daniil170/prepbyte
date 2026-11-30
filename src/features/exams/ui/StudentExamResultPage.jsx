@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { getTopicLabel } from '@features/question-bank';
 import styles from './StudentExamResultPage.module.css';
 
 export function StudentExamResultPage({ session, exam }) {
@@ -23,9 +24,13 @@ export function StudentExamResultPage({ session, exam }) {
           <span className={styles.scoreValue}>
             {totalScore} / {maxScore}
           </span>
-          <span className={styles.scoreLabel}>Набрано баллов ({percentage}%)</span>
+          <span className={styles.scoreLabel}>
+            Набрано баллов ({percentage}%)
+          </span>
           <span className={passed ? styles.badgePassed : styles.badgeFailed}>
-            {passed ? '✓ Порог ЕНТ пройден (50%+)' : '✗ Порог ЕНТ не набран (<50%)'}
+            {passed
+              ? '✓ Порог ЕНТ пройден (50%+)'
+              : '✗ Порог ЕНТ не набран (<50%)'}
           </span>
         </div>
 
@@ -38,7 +43,9 @@ export function StudentExamResultPage({ session, exam }) {
               {Object.values(breakdown).map((t) => (
                 <div key={t.topic} className={styles.topicItem}>
                   <div className={styles.topicHeaderRow}>
-                    <span className={styles.topicName}>{t.topic}</span>
+                    <span className={styles.topicName}>
+                      {getTopicLabel(t.topic) || t.topic}
+                    </span>
                     <strong className={styles.topicScoreText}>
                       {t.score} / {t.maxScore} б. ({t.percentage}%)
                     </strong>

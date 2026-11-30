@@ -1,0 +1,965 @@
+{
+  "variantId": "drive-var-07-pdf",
+  "title": "ЕНТ Информатика — Пробный вариант №7 (PDF)",
+  "source": "pdf_07.pdf",
+  "totalQuestions": 40,
+  "maxPoints": 50,
+  "createdAt": "2026-11-28T08:40:14.896Z",
+  "questions": [
+    {
+      "id": "#20107-001",
+      "topic": "cpu_memory",
+      "questionText": "Разрядность шины данных процессора определяет:",
+      "options": [
+        "Максимальный объем адресуемой памяти",
+        "Количество бит, передаваемых за один такт",
+        "Тактовую частоту процессора",
+        "Количество ядер процессора"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 1,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-002",
+      "topic": "network_protocols",
+      "questionText": "Сетевое устройство канального уровня, передающее кадры только на тот порт, где находится получатель по его MAC - адресу:",
+      "options": [
+        "Хаб   ( Концентратор)",
+        "Коммутатор   ( Switch )",
+        "Репитер   ( Повторитель)",
+        "Модем"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 2,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-003",
+      "topic": "security_basics",
+      "questionText": "Вредоносная программа, шифрующая пользовательские файлы и требующая выкуп за расшифровку:",
+      "options": [
+        "Spyware",
+        "Ransomware",
+        "Rootkit",
+        "Keylogger"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 3,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-004",
+      "topic": "cpu_memory",
+      "questionText": "Сколько различных символов можно закодировать с помощью 7 бит?",
+      "options": [
+        "7",
+        "64",
+        "128",
+        "256"
+      ],
+      "correctAnswers": [
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 4,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-005",
+      "topic": "number_systems",
+      "questionText": "Переведите двоичное число 111010₂ в шестнадцатеричную систему счисления:",
+      "options": [
+        "3A",
+        "72",
+        "3B",
+        "38"
+      ],
+      "correctAnswers": [
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 5,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-006",
+      "topic": "number_systems",
+      "questionText": "Какая таблица истинности соответствует логической функции ¬A   ∨   B?",
+      "options": [
+        "0, 1, 1, 1",
+        "1, 0, 1, 1",
+        "1, 1, 0, 1",
+        "0, 0, 0, 1"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 6,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-007",
+      "topic": "python_functions",
+      "questionText": "Что выведет следующий код на Python? a =   [ 1, 2, 3 ] b = a b.append(4 ) print(len(a))",
+      "options": [
+        "3",
+        "4",
+        "1",
+        "Вызовет ошибку"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 7,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-008",
+      "topic": "python_loops",
+      "questionText": "Функция range(2, 10, 3 )   в цикле сгенерирует значения:",
+      "options": [
+        "2, 5, 8",
+        "2, 3, 4, 5, 6, 7, 8, 9, 10",
+        "3, 6, 9",
+        "2, 5, 8, 11"
+      ],
+      "correctAnswers": [
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 8,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-009",
+      "topic": "python_functions",
+      "questionText": "Какой блок в конструкции обработки исключений в Python выполняется всегда, независимо от того, возникла ошибка или нет?",
+      "options": [
+        "try",
+        "except",
+        "finally",
+        "else"
+      ],
+      "correctAnswers": [
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 9,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-010",
+      "topic": "python_functions",
+      "questionText": "Временная сложность бинарного поиска в отсортированном массиве из N элементов равна:",
+      "options": [
+        "O ( 1 )",
+        "O(log N )",
+        "O ( N )",
+        "O ( N log N )"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 10,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-011",
+      "topic": "python_loops",
+      "questionText": "Граф, содержащий путь, начинающийся и заканчивающийся в одной и той же вершине, содержит:",
+      "options": [
+        "Петлю или цикл",
+        "Корень",
+        "Лист",
+        "Изолированную вершину"
+      ],
+      "correctAnswers": [
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 11,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-012",
+      "topic": "python_functions",
+      "questionText": "Метод сортировки, при котором массив рекурсивно делится пополам, пока не останутся одиночные элементы, после чего они собираются в упорядоченном виде:",
+      "options": [
+        "Быстрая сортировка",
+        "Сортировка слиянием   ( Merge Sort)",
+        "Сортировка пузырьком",
+        "Сортировка расческой"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 12,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-013",
+      "topic": "cpu_memory",
+      "questionText": "Какая подсистема ОС распределяет процессорное время между запущенными процессами?",
+      "options": [
+        "Файловая система",
+        "Планировщик задач (диспетчер)",
+        "Драйвер устройств",
+        "Подсистема ввода-вывода"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 13,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-014",
+      "topic": "html_css",
+      "questionText": "Какое свойство в CSS используется для изменения цвета текста?",
+      "options": [
+        "text-color",
+        "color",
+        "font-color",
+        "background-color"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 14,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-015",
+      "topic": "cpu_memory",
+      "questionText": "Какое ключевое слово SQL используется для предотвращения дублирования повторяющихся строк в результате запроса?",
+      "options": [
+        "UNIQUE",
+        "DISTINCT",
+        "DIFFERENT",
+        "NOREPEAT"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 15,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-016",
+      "topic": "cpu_memory",
+      "questionText": "Какой тип данных в SQL предназначен для хранения строк переменной длины?",
+      "options": [
+        "CHAR",
+        "VARCHAR",
+        "TEXT_FIXED",
+        "INT"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 16,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-017",
+      "topic": "sql_queries",
+      "questionText": "Какой тип связи в реляционной БД требует создания промежуточной таблицы-связки?",
+      "options": [
+        "1 : 1",
+        "1 : M",
+        "M : M",
+        "Связи не требуется"
+      ],
+      "correctAnswers": [
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 17,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-018",
+      "topic": "python_loops",
+      "questionText": "Концепция Lean Startup («Бережливый стартап») основана на цикле:",
+      "options": [
+        "Создать — Оценить — Научиться",
+        "Занять — Потратить — Продать",
+        "Придумать — Запатентовать — Закрыть",
+        "Нанять — Делегировать — Масштабировать"
+      ],
+      "correctAnswers": [
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 18,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-019",
+      "topic": "cpu_memory",
+      "questionText": "Векторные изображения формируются из:",
+      "options": [
+        "Пикселей",
+        "Геометрических примитивов (линий, кривых, точек)",
+        "Вокселей",
+        "Физических частиц"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 19,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-020",
+      "topic": "html_css",
+      "questionText": "Какой тег HTML создает поле ввода пароля (со скрытыми символами)?",
+      "options": [
+        "<input type=\"hidden\">",
+        "<input type=\"password\">",
+        "<password>",
+        "<input type=\"secure\">"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 20,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-021",
+      "topic": "number_systems",
+      "questionText": "Какое логическое выражение описывает логический элемент «И - НЕ» ( NAND ) ?",
+      "options": [
+        "¬ ( A   ∨   B )",
+        "¬ ( A   ∧   B )",
+        "A   ∧   ¬B",
+        "¬A   ∧   ¬B"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 21,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-022",
+      "topic": "cpu_memory",
+      "questionText": "Сколько байт потребуется для хранения растрового монохромного (черно-белого, 2 цвета) изображения размером 800 × 600 пикселей?",
+      "options": [
+        "60 000 байт",
+        "480 000 байт",
+        "120 000 байт",
+        "6 000 байт"
+      ],
+      "correctAnswers": [
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 22,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-023",
+      "topic": "number_systems",
+      "questionText": "Найдите значение выражения: 101₂ × 11₂:",
+      "options": [
+        "1111₂",
+        "1110₂",
+        "1001₂",
+        "1011₂"
+      ],
+      "correctAnswers": [
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 23,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-024",
+      "topic": "python_loops",
+      "questionText": "Что будет выведено в результате выполнения кода?\n```python\ndef check(n):\n    return n % 2 == 0 a =   [ 1, 2, 3, 4, 5, 6 ] print([x for x in a if check(x)])\n```",
+      "options": [
+        "[ 1, 3, 5 ]",
+        "[ 2, 4, 6 ]",
+        "[ True, False]",
+        "[ 2, 4 ]"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 24,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-025",
+      "topic": "spreadsheet_formulas",
+      "questionText": "Какая формула в ячейке Excel вычисляет минимальное значение в диапазоне от A1 до A20?",
+      "options": [
+        "= MINIMAL ( A1 : A20 )",
+        "= MIN ( A1 : A20 )",
+        "= LEAST ( A1 : A20 )",
+        "= LOWER ( A1 : A20 )"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 25,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-026",
+      "topic": "cryptography_basics",
+      "questionText": "Принцип шифрования с открытым ключом предполагает использование:",
+      "options": [
+        "Одного секретного ключа",
+        "Пары ключей: открытого и закрытого",
+        "Хеш-функции без ключа",
+        "Пароля пользователя"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 26,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-027",
+      "topic": "python_functions",
+      "questionText": "Какая библиотека языка Python является стандартом для работы с массивами и матричными вычислениями в Data Science?",
+      "options": [
+        "NumPy",
+        "Requests",
+        "Pygame",
+        "Tkinter"
+      ],
+      "correctAnswers": [
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 27,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-028",
+      "topic": "network_protocols",
+      "questionText": "Сетевая маска 255.255.255.0 в префиксной нотации записывается как:",
+      "options": [
+        "/8",
+        "/16",
+        "/24",
+        "/32"
+      ],
+      "correctAnswers": [
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 28,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-029",
+      "topic": "python_functions",
+      "questionText": "Процесс обучения нейросети с подстройкой весовых коэффициентов методом обратного распространения ошибки называется:",
+      "options": [
+        "Backpropagation",
+        "Feedforward",
+        "Convolution",
+        "Pooling"
+      ],
+      "correctAnswers": [
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 29,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-030",
+      "topic": "python_functions",
+      "questionText": "Что выведет следующий фрагмент? s =   { 1, 2, 2, 3, 3, 3 } print(len(s))",
+      "options": [
+        "6",
+        "3",
+        "1",
+        "2"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 30,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20107-031",
+      "topic": "cpu_memory",
+      "questionText": "Соотнесите типы кабелей с их характеристиками:",
+      "options": [],
+      "correctAnswers": [
+        0,
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 31,
+      "type": "matching",
+      "multiple": false,
+      "points": 2,
+      "maxPoints": 2,
+      "matching": {
+        "prompt": "Соотнесите типы кабелей с их характеристиками:",
+        "left": [
+          "Оптоволоконный кабель",
+          "Витая пара   ( UTP )"
+        ],
+        "right": [
+          "Передача световых импульсов, наивысшая скорость и помехозащищенность",
+          "Медные проводники, дальность сегмента без повторителя до 100 м",
+          "Центральная медная жила с толстой оплеткой"
+        ]
+      },
+      "correctMatches": {
+        "0": 0,
+        "1": 1
+      }
+    },
+    {
+      "id": "#20107-032",
+      "topic": "sql_queries",
+      "questionText": "Соотнесите SQL команды с типами языковых подмножеств:",
+      "options": [],
+      "correctAnswers": [
+        1,
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 32,
+      "type": "matching",
+      "multiple": false,
+      "points": 2,
+      "maxPoints": 2,
+      "matching": {
+        "prompt": "Соотнесите SQL команды с типами языковых подмножеств:",
+        "left": [
+          "SELECT, INSERT, UPDATE",
+          "CREATE, DROP, ALTER"
+        ],
+        "right": [
+          "DDL   ( Data Definition Language)",
+          "DML   ( Data Manipulation Language)",
+          "DCL   ( Data Control Language)"
+        ]
+      },
+      "correctMatches": {
+        "0": 1,
+        "1": 0
+      }
+    },
+    {
+      "id": "#20107-033",
+      "topic": "html_css",
+      "questionText": "Соотнесите теги списков HTML с их типами:",
+      "options": [],
+      "correctAnswers": [
+        0,
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 33,
+      "type": "matching",
+      "multiple": false,
+      "points": 2,
+      "maxPoints": 2,
+      "matching": {
+        "prompt": "Соотнесите теги списков HTML с их типами:",
+        "left": [
+          "<ol>",
+          "<ul>"
+        ],
+        "right": [
+          "Нумерованный список",
+          "Маркированный список",
+          "Список определений"
+        ]
+      },
+      "correctMatches": {
+        "0": 0,
+        "1": 1
+      }
+    },
+    {
+      "id": "#20107-034",
+      "topic": "number_systems",
+      "questionText": "Соотнесите логические функции с их математическими законами:",
+      "options": [],
+      "correctAnswers": [
+        0,
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 34,
+      "type": "matching",
+      "multiple": false,
+      "points": 2,
+      "maxPoints": 2,
+      "matching": {
+        "prompt": "Соотнесите логические функции с их математическими законами:",
+        "left": [
+          "A   ∨   ( B   ∨   C )   =   ( A   ∨   B )   ∨   C",
+          "A   ∧   ( B   ∨   C )   =   ( A   ∧   B )   ∨   ( A   ∧   C )"
+        ],
+        "right": [
+          "Сочетательный (ассоциативный) закон",
+          "Распределительный (дистрибутивный) закон",
+          "Переместительный закон"
+        ]
+      },
+      "correctMatches": {
+        "0": 0,
+        "1": 1
+      }
+    },
+    {
+      "id": "#20107-035",
+      "topic": "python_functions",
+      "questionText": "Соотнесите структуры данных с их описанием:",
+      "options": [],
+      "correctAnswers": [
+        0,
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 35,
+      "type": "matching",
+      "multiple": false,
+      "points": 2,
+      "maxPoints": 2,
+      "matching": {
+        "prompt": "Соотнесите структуры данных с их описанием:",
+        "left": [
+          "Позиция A",
+          "Позиция B"
+        ],
+        "right": [
+          "Вариант 1",
+          "Вариант 2",
+          "Вариант 3"
+        ]
+      },
+      "correctMatches": {
+        "0": 0,
+        "1": 1
+      }
+    },
+    {
+      "id": "#20107-036",
+      "topic": "network_protocols",
+      "questionText": "Какие порты являются стандартными для протоколов интернета?",
+      "options": [
+        "80 — HTTP",
+        "443 — HTTPS",
+        "21 — FTP",
+        "25 — DNS",
+        "53 — SSH"
+      ],
+      "correctAnswers": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 36,
+      "type": "multiple",
+      "multiple": true,
+      "points": 2,
+      "maxPoints": 2
+    },
+    {
+      "id": "#20107-037",
+      "topic": "python_functions",
+      "questionText": "Какие из перечисленных методов принадлежат спискам в Python?",
+      "options": [
+        "append()",
+        "sort()",
+        "push()",
+        "reverse()",
+        "add()"
+      ],
+      "correctAnswers": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 37,
+      "type": "multiple",
+      "multiple": true,
+      "points": 2,
+      "maxPoints": 2
+    },
+    {
+      "id": "#20107-038",
+      "topic": "cpu_memory",
+      "questionText": "Какие свойства информации являются базовыми в курсе информатики?",
+      "options": [
+        "Достоверность",
+        "Актуальность",
+        "Полнота",
+        "Прибыльность",
+        "Эластичность"
+      ],
+      "correctAnswers": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 38,
+      "type": "multiple",
+      "multiple": true,
+      "points": 2,
+      "maxPoints": 2
+    },
+    {
+      "id": "#20107-039",
+      "topic": "spreadsheet_formulas",
+      "questionText": "Какие функции используются для агрегации данных в электронных таблицах и SQL?",
+      "options": [
+        "SUM",
+        "MAX",
+        "COUNT",
+        "SPLIT",
+        "TRIM"
+      ],
+      "correctAnswers": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 39,
+      "type": "multiple",
+      "multiple": true,
+      "points": 2,
+      "maxPoints": 2
+    },
+    {
+      "id": "#20107-040",
+      "topic": "number_systems",
+      "questionText": "Какие из приведенных двоичных чисел нечетные?",
+      "options": [
+        "10101₂",
+        "11110₂",
+        "10001₂",
+        "11000₂",
+        "11111₂"
+      ],
+      "correctAnswers": [
+        0,
+        2,
+        4
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 40,
+      "type": "multiple",
+      "multiple": true,
+      "points": 2,
+      "maxPoints": 2
+    }
+  ]
+}

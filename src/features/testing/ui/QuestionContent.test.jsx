@@ -18,7 +18,12 @@ describe('QuestionContent', () => {
 
     expect(screen.getByText(/Что выведет фрагмент кода\?/)).toBeInTheDocument();
     expect(screen.getByText('python')).toBeInTheDocument();
-    expect(screen.getByText(/for i in range\(3\):/)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        (_, el) =>
+          el?.tagName === 'CODE' && /for i in range\(3\):/.test(el.textContent || '')
+      )
+    ).toBeInTheDocument();
   });
 
   it('returns null on empty text', () => {

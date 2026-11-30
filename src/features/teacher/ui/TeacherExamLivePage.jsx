@@ -40,10 +40,19 @@ export function TeacherExamLivePage() {
         <div className={styles.headerInfo}>
           <h1 className={styles.title}>{exam.title}</h1>
           <div className={styles.metaRow}>
-            <span>Группа: <strong>{group?.name || exam.groupName || 'Группа'}</strong></span>
-            <span>Заданий: <strong>{exam.totalQuestions}</strong></span>
-            <span>Длительность: <strong>{exam.durationMinutes} мин</strong></span>
-            <span>Статус: <strong>{exam.status}</strong></span>
+            <span>
+              Группа:{' '}
+              <strong>{group?.name || exam.groupName || 'Группа'}</strong>
+            </span>
+            <span>
+              Заданий: <strong>{exam.totalQuestions}</strong>
+            </span>
+            <span>
+              Длительность: <strong>{exam.durationMinutes} мин</strong>
+            </span>
+            <span>
+              Статус: <strong>{exam.status}</strong>
+            </span>
           </div>
         </div>
 
@@ -154,10 +163,13 @@ export function TeacherExamLivePage() {
                       <strong>{s.studentName || s.studentId}</strong>
                     </td>
                     <td className={styles.td}>
-                      {s.status === 'waiting' && exam.status !== EXAM_STATUS.ACTIVE && (
-                        <span className={styles.statusWaiting}>Ожидает</span>
-                      )}
-                      {(s.status === 'in_progress' || (s.status === 'waiting' && exam.status === EXAM_STATUS.ACTIVE)) && (
+                      {s.status === 'waiting' &&
+                        exam.status !== EXAM_STATUS.ACTIVE && (
+                          <span className={styles.statusWaiting}>Ожидает</span>
+                        )}
+                      {(s.status === 'in_progress' ||
+                        (s.status === 'waiting' &&
+                          exam.status === EXAM_STATUS.ACTIVE)) && (
                         <span className={styles.statusInProgress}>
                           ● В процессе
                         </span>
@@ -177,7 +189,8 @@ export function TeacherExamLivePage() {
                       {answeredCount} / {exam.totalQuestions}
                     </td>
                     <td className={styles.td}>
-                      {s.status === 'submitted' && typeof s.totalScore === 'number' ? (
+                      {s.status === 'submitted' &&
+                      typeof s.totalScore === 'number' ? (
                         <span className={styles.scoreBadge}>
                           {s.totalScore} б. ({s.percentage}%)
                         </span>
@@ -192,11 +205,14 @@ export function TeacherExamLivePage() {
                             minute: '2-digit',
                           })
                         : s.startedAt
-                        ? `Начал в ${new Date(s.startedAt).toLocaleTimeString([], {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}`
-                        : '—'}
+                          ? `Начал в ${new Date(s.startedAt).toLocaleTimeString(
+                              [],
+                              {
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              }
+                            )}`
+                          : '—'}
                     </td>
                   </tr>
                 );

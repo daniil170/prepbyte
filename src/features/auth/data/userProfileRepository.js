@@ -114,7 +114,11 @@ export function createUserProfileRepository(firestore = defaultDb) {
         (authUser.email ? authUser.email.split('@')[0] : 'Ученик'),
       role:
         authUser.role ||
-        (authUser.isAdmin ? 'admin' : authUser.isTeacher ? 'teacher' : 'student'),
+        (authUser.isAdmin
+          ? 'admin'
+          : authUser.isTeacher
+            ? 'teacher'
+            : 'student'),
       teacherId: null,
       groupIds: [],
       school: additionalProfileData.school || 'Pifagor School',
@@ -140,19 +144,29 @@ export function createUserProfileRepository(firestore = defaultDb) {
     };
 
     if (updates.firstName !== undefined) {
-      allowedPayload.firstName = updates.firstName ? String(updates.firstName).trim() : null;
+      allowedPayload.firstName = updates.firstName
+        ? String(updates.firstName).trim()
+        : null;
     }
     if (updates.lastName !== undefined) {
-      allowedPayload.lastName = updates.lastName ? String(updates.lastName).trim() : null;
+      allowedPayload.lastName = updates.lastName
+        ? String(updates.lastName).trim()
+        : null;
     }
     if (updates.className !== undefined) {
-      allowedPayload.className = updates.className ? String(updates.className).trim() : null;
+      allowedPayload.className = updates.className
+        ? String(updates.className).trim()
+        : null;
     }
     if (updates.displayName !== undefined) {
-      allowedPayload.displayName = updates.displayName ? String(updates.displayName).trim() : null;
+      allowedPayload.displayName = updates.displayName
+        ? String(updates.displayName).trim()
+        : null;
     }
     if (updates.school !== undefined) {
-      allowedPayload.school = updates.school ? String(updates.school).trim() : null;
+      allowedPayload.school = updates.school
+        ? String(updates.school).trim()
+        : null;
     }
     if (updates.grade !== undefined) {
       allowedPayload.grade =
@@ -182,7 +196,11 @@ export function createUserProfileRepository(firestore = defaultDb) {
     await updateDoc(docRef, payload);
   }
 
-  async function removeStudentFromGroup(studentId, groupId, { clearTeacher = false } = {}) {
+  async function removeStudentFromGroup(
+    studentId,
+    groupId,
+    { clearTeacher = false } = {}
+  ) {
     if (!studentId || !groupId) {
       throw new Error('studentId и groupId обязательны для открепления.');
     }
@@ -201,7 +219,11 @@ export function createUserProfileRepository(firestore = defaultDb) {
   }
 
   async function findStudentsByEmailOrId(searchQuery) {
-    if (!searchQuery || typeof searchQuery !== 'string' || !searchQuery.trim()) {
+    if (
+      !searchQuery ||
+      typeof searchQuery !== 'string' ||
+      !searchQuery.trim()
+    ) {
       return [];
     }
 

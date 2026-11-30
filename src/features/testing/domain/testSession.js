@@ -55,24 +55,38 @@ export function createSession({
   });
 }
 
+export function isQuestionAnswerSelected(answerValue) {
+  if (Array.isArray(answerValue)) {
+    return answerValue.length > 0;
+  }
+  if (answerValue && typeof answerValue === 'object') {
+    return Object.values(answerValue).some(
+      (v) => typeof v === 'number' && Number.isInteger(v) && v >= 0
+    );
+  }
+  return false;
+}
+
 /**
- * Selects an option index for a question.
+ * Selects an option index (or matching pair map) for a question.
  * In single-choice mode, replaces previous answer.
  * In multi-choice mode, toggles the option index, maintaining sorted uniqueness.
+ * In matching mode (`leftIndex` provided or `optionIndex` is an object map), updates pair choice.
  * Ignored if session is not 'in_progress'.
  *
  * @param {object} session
  * @param {string} questionId
- * @param {number} optionIndex
+ * @param {number|object} optionIndex
  * @param {object} [options]
  * @param {boolean} [options.multiple=false]
+ * @param {number} [options.leftIndex]
  * @returns {object} New session object.
  */
 export function selectAnswer(
   session,
   questionId,
   optionIndex,
-  { multiple = false } = {}
+  { multiple = false, leftIndex } = {}
 ) {
   if (!session || session.status !== 'in_progress') {
     return session;
@@ -80,11 +94,56 @@ export function selectAnswer(
   if (!session.questionIds.includes(questionId)) {
     return session;
   }
+
+  // Matching pair update: selectAnswer(session, qid, rightIndex, { leftIndex })
+  if (typeof leftIndex === 'number' && Number.isInteger(leftIndex) && leftIndex >= 0) {
+    const prevRaw = session.answers[questionId];
+    const currentMap =
+      prevRaw && typeof prevRaw === 'object' && !Array.isArray(prevRaw)
+        ? { ...prevRaw }
+        : {};
+    const key = String(leftIndex);
+
+    if (optionIndex === null || optionIndex === undefined || optionIndex < 0) {
+      delete currentMap[key];
+    } else if (typeof optionIndex === 'number' && Number.isInteger(optionIndex)) {
+      if (currentMap[key] === optionIndex) {
+        delete currentMap[key];
+      } else {
+        currentMap[key] = optionIndex;
+      }
+    }
+
+    return Object.freeze({
+      ...session,
+      answers: {
+        ...session.answers,
+        [questionId]: currentMap,
+      },
+    });
+  }
+
+  if (
+    optionIndex &&
+    typeof optionIndex === 'object' &&
+    !Array.isArray(optionIndex)
+  ) {
+    return Object.freeze({
+      ...session,
+      answers: {
+        ...session.answers,
+        [questionId]: { ...optionIndex },
+      },
+    });
+  }
+
   if (typeof optionIndex !== 'number' || optionIndex < 0) {
     return session;
   }
 
-  const currentAnswers = session.answers[questionId] || [];
+  const currentAnswers = Array.isArray(session.answers[questionId])
+    ? session.answers[questionId]
+    : [];
   let updatedOptions;
 
   if (multiple) {
@@ -267,8 +326,7 @@ export function countAnswered(session) {
 
   let count = 0;
   for (const qId of session.questionIds) {
-    const chosen = session.answers[qId];
-    if (Array.isArray(chosen) && chosen.length > 0) {
+    if (isQuestionAnswerSelected(session.answers[qId])) {
       count++;
     }
   }
@@ -293,7 +351,7 @@ export function getQuestionStatus(session, index) {
   }
 
   const answers = session.answers ? session.answers[questionId] : undefined;
-  const answered = Array.isArray(answers) && answers.length > 0;
+  const answered = isQuestionAnswerSelected(answers);
   const flagged = Array.isArray(session.flagged)
     ? session.flagged.includes(questionId)
     : false;

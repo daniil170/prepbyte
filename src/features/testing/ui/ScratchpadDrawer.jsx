@@ -50,7 +50,11 @@ export function ScratchpadDrawer({ isOpen, onClose, sessionId }) {
   if (!isOpen) return null;
 
   return (
-    <aside className={styles.drawer} role="complementary" aria-label="Черновик для вычислений">
+    <aside
+      className={styles.drawer}
+      role="complementary"
+      aria-label="Черновик для вычислений"
+    >
       <div className={styles.header}>
         <div className={styles.titleGroup}>
           <h2 className={styles.title}>Белый лист / Черновик</h2>
@@ -70,7 +74,11 @@ export function ScratchpadDrawer({ isOpen, onClose, sessionId }) {
         <button
           type="button"
           className={styles.quickBtn}
-          onClick={() => insertSnippet('2^0=1, 2^1=2, 2^2=4, 2^3=8, 2^4=16, 2^5=32, 2^6=64, 2^7=128, 2^8=256, 2^9=512, 2^10=1024')}
+          onClick={() =>
+            insertSnippet(
+              '2^0=1, 2^1=2, 2^2=4, 2^3=8, 2^4=16, 2^5=32, 2^6=64, 2^7=128, 2^8=256, 2^9=512, 2^10=1024'
+            )
+          }
           title="Степени двойки"
         >
           2ⁿ
@@ -78,7 +86,11 @@ export function ScratchpadDrawer({ isOpen, onClose, sessionId }) {
         <button
           type="button"
           className={styles.quickBtn}
-          onClick={() => insertSnippet('| A | B | A and B | A or B | not A |\n|---|---|---------|--------|-------|\n| 0 | 0 |    0    |   0    |   1   |\n| 0 | 1 |    0    |   1    |   1   |\n| 1 | 0 |    0    |   1    |   0   |\n| 1 | 1 |    1    |   1    |   0   |')}
+          onClick={() =>
+            insertSnippet(
+              '| A | B | A and B | A or B | not A |\n|---|---|---------|--------|-------|\n| 0 | 0 |    0    |   0    |   1   |\n| 0 | 1 |    0    |   1    |   1   |\n| 1 | 0 |    0    |   1    |   0   |\n| 1 | 1 |    1    |   1    |   0   |'
+            )
+          }
           title="Таблица истинности"
         >
           Истинность
@@ -86,7 +98,9 @@ export function ScratchpadDrawer({ isOpen, onClose, sessionId }) {
         <button
           type="button"
           className={styles.quickBtn}
-          onClick={() => insertSnippet('i | value | result\n--|-------|-------')}
+          onClick={() =>
+            insertSnippet('i | value | result\n--|-------|-------')
+          }
           title="Трассировка цикла"
         >
           Трассировка
@@ -105,11 +119,7 @@ export function ScratchpadDrawer({ isOpen, onClose, sessionId }) {
 
       <div className={styles.footer}>
         <span>Автосохранение включено</span>
-        <button
-          type="button"
-          className={styles.clearBtn}
-          onClick={handleClear}
-        >
+        <button type="button" className={styles.clearBtn} onClick={handleClear}>
           Очистить
         </button>
       </div>

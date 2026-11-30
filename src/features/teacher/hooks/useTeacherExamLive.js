@@ -5,10 +5,7 @@ import { EXAM_STATUS } from '../domain/examLifecycle';
 
 export function useTeacherExamLive(
   examId,
-  {
-    examRepo = defaultExamRepo,
-    groupRepo = defaultGroupRepo,
-  } = {}
+  { examRepo = defaultExamRepo, groupRepo = defaultGroupRepo } = {}
 ) {
   const [exam, setExam] = useState(null);
   const [group, setGroup] = useState(null);

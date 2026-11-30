@@ -5,17 +5,37 @@ const SCORE_PROGRESSION_DATA = [
   { attempt: 'Вариант 1', score: 26, date: '1 нед.', note: 'Диагностика' },
   { attempt: 'Вариант 3', score: 32, date: '2 нед.', note: 'Алгоритмы' },
   { attempt: 'Вариант 5', score: 38, date: '3 нед.', note: 'SQL и БД' },
-  { attempt: 'Вариант 8', score: 43, date: '4 нед.', note: 'Сети и Архитектура' },
-  { attempt: 'Вариант 12', score: 48, date: 'Финал', note: 'Боевая готовность' },
+  {
+    attempt: 'Вариант 8',
+    score: 43,
+    date: '4 нед.',
+    note: 'Сети и Архитектура',
+  },
+  {
+    attempt: 'Вариант 12',
+    score: 48,
+    date: 'Финал',
+    note: 'Боевая готовность',
+  },
 ];
 
 const TOPIC_RADAR_DATA = [
   { topic: 'Python и Алгоритмы', score: 94, questions: 12, category: 'core' },
   { topic: 'SQL и Базы данных', score: 90, questions: 8, category: 'db' },
   { topic: 'Компьютерные сети', score: 86, questions: 6, category: 'network' },
-  { topic: 'Архитектура ЭВМ & Системы', score: 88, questions: 6, category: 'arch' },
+  {
+    topic: 'Архитектура ЭВМ & Системы',
+    score: 88,
+    questions: 6,
+    category: 'arch',
+  },
   { topic: 'Формулы информации', score: 92, questions: 4, category: 'math' },
-  { topic: 'Информационная безопасность', score: 95, questions: 4, category: 'sec' },
+  {
+    topic: 'Информационная безопасность',
+    score: 95,
+    questions: 4,
+    category: 'sec',
+  },
 ];
 
 const EXAM_STRUCTURE_BREAKDOWN = [
@@ -56,7 +76,8 @@ export function InteractiveLandingCharts() {
   const maxScore = 50;
 
   const points = SCORE_PROGRESSION_DATA.map((d, index) => {
-    const x = paddingX + (index / (SCORE_PROGRESSION_DATA.length - 1)) * graphWidth;
+    const x =
+      paddingX + (index / (SCORE_PROGRESSION_DATA.length - 1)) * graphWidth;
     const y = paddingY + graphHeight - (d.score / maxScore) * graphHeight;
     return { ...d, x, y };
   });
@@ -70,7 +91,11 @@ export function InteractiveLandingCharts() {
   return (
     <div className={styles.container}>
       {/* Tab Selector */}
-      <div className={styles.tabBar} role="tablist" aria-label="Интерактивные аналитические графики">
+      <div
+        className={styles.tabBar}
+        role="tablist"
+        aria-label="Интерактивные аналитические графики"
+      >
         <button
           type="button"
           role="tab"
@@ -115,8 +140,9 @@ export function InteractiveLandingCharts() {
           </div>
 
           <p className={styles.chartDesc}>
-            Анализ динамики учеников при решении верифицированных вариантов: алгоритм адаптивно ликвидирует
-            пробелы в темах, повышая средний балл с 26 до 48 за 4 недели целевой подготовки.
+            Анализ динамики учеников при решении верифицированных вариантов:
+            алгоритм адаптивно ликвидирует пробелы в темах, повышая средний балл
+            с 26 до 48 за 4 недели целевой подготовки.
           </p>
 
           <div className={styles.svgWrapper}>
@@ -126,13 +152,25 @@ export function InteractiveLandingCharts() {
               aria-label="График динамики баллов от 26 до 48"
             >
               <defs>
-                <linearGradient id="prepbyte-area-gradient" x1="0" y1="0" x2="0" y2="1">
+                <linearGradient
+                  id="prepbyte-area-gradient"
+                  x1="0"
+                  y1="0"
+                  x2="0"
+                  y2="1"
+                >
                   <stop offset="0%" stopColor="#22c55e" stopOpacity="0.32" />
                   <stop offset="60%" stopColor="#22c55e" stopOpacity="0.08" />
                   <stop offset="100%" stopColor="#22c55e" stopOpacity="0" />
                 </linearGradient>
 
-                <linearGradient id="prepbyte-line-gradient" x1="0" y1="0" x2="1" y2="0">
+                <linearGradient
+                  id="prepbyte-line-gradient"
+                  x1="0"
+                  y1="0"
+                  x2="1"
+                  y2="0"
+                >
                   <stop offset="0%" stopColor="#eab308" />
                   <stop offset="50%" stopColor="#22c55e" />
                   <stop offset="100%" stopColor="#4ade80" />
@@ -141,7 +179,8 @@ export function InteractiveLandingCharts() {
 
               {/* Horizontal Reference Grid lines */}
               {[10, 20, 30, 40, 50].map((score) => {
-                const y = paddingY + graphHeight - (score / maxScore) * graphHeight;
+                const y =
+                  paddingY + graphHeight - (score / maxScore) * graphHeight;
                 return (
                   <g key={score} className={styles.gridGroup}>
                     <line
@@ -246,11 +285,17 @@ export function InteractiveLandingCharts() {
 
           <div className={styles.chartFootnote}>
             <span className={styles.footnoteItem}>
-              <span className={styles.legendDot} style={{ backgroundColor: '#22c55e' }} />
+              <span
+                className={styles.legendDot}
+                style={{ backgroundColor: '#22c55e' }}
+              />
               Фактический балл
             </span>
             <span className={styles.footnoteItem}>
-              <span className={styles.legendDot} style={{ backgroundColor: 'var(--color-border-strong)' }} />
+              <span
+                className={styles.legendDot}
+                style={{ backgroundColor: 'var(--color-border-strong)' }}
+              />
               Порог 50 баллов ЕНТ
             </span>
             <span className={styles.footnoteRight}>
@@ -266,7 +311,9 @@ export function InteractiveLandingCharts() {
           <div className={styles.chartHeader}>
             <div>
               <div className={styles.chartBadge}>Баланс знаний</div>
-              <h3 className={styles.chartTitle}>Освоение профильных дисциплин</h3>
+              <h3 className={styles.chartTitle}>
+                Освоение профильных дисциплин
+              </h3>
             </div>
             <div className={styles.kpiValueWrapper}>
               <span className={styles.kpiBigNumber}>92%</span>
@@ -275,8 +322,9 @@ export function InteractiveLandingCharts() {
           </div>
 
           <p className={styles.chartDesc}>
-            PrepByte контролирует процент решения по всем 12 модулям ЕНТ. Ни одна критическая тема не останется
-            без разбора типичных дистракторов и боевых тестов.
+            PrepByte контролирует процент решения по всем 12 модулям ЕНТ. Ни
+            одна критическая тема не останется без разбора типичных дистракторов
+            и боевых тестов.
           </p>
 
           <div className={styles.topicsList}>
@@ -313,7 +361,9 @@ export function InteractiveLandingCharts() {
           <div className={styles.chartHeader}>
             <div>
               <div className={styles.chartBadge}>Спецификация теста</div>
-              <h3 className={styles.chartTitle}>Структура экзаменационного варианта</h3>
+              <h3 className={styles.chartTitle}>
+                Структура экзаменационного варианта
+              </h3>
             </div>
             <div className={styles.kpiValueWrapper}>
               <span className={styles.kpiBigNumber}>40</span>
@@ -322,8 +372,9 @@ export function InteractiveLandingCharts() {
           </div>
 
           <p className={styles.chartDesc}>
-            Каждый сгенерированный вариант на 100% повторяет реальный тест Единого национального тестирования
-            по весу заданий, таймингу и алгоритму частичного оценивания.
+            Каждый сгенерированный вариант на 100% повторяет реальный тест
+            Единого национального тестирования по весу заданий, таймингу и
+            алгоритму частичного оценивания.
           </p>
 
           <div className={styles.structureGrid}>

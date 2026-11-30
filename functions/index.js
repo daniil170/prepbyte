@@ -1,167 +1,49 @@
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
+import {
+  evaluateAnswers as coreEvaluateAnswers,
+  sanitizeStudentAnswers as coreSanitizeStudentAnswers,
+} from './scoringCore.js';
 
 initializeApp();
 const db = getFirestore();
 
 /**
  * Authoritatively calculates exam scores from protected question definitions.
+ * Delegates directly to the canonical scoring engine in ./scoringCore.js.
  *
- * @param {object} answers - User submitted answer map { [questionId]: [selectedOptionIndices] }
- * @param {Array<object>} protectedQuestions - Questions with topic and correctAnswers
+ * @param {object} answers - User submitted answer map { [questionId]: answer }
+ * @param {Array<object>} protectedQuestions - Questions with topic, options, matching, and correctAnswers
+ * @param {object} [options]
+ * @param {boolean} [options.includeCorrect=true] - Whether to include correctAnswers and explanation in snapshots
  * @returns {object} Evaluation result with score, breakdown, and pass status
  */
-export function evaluateAnswers(answers = {}, protectedQuestions = []) {
-  let totalScore = 0;
-  let maxPossibleScore = 0;
-  let correctAnswersCount = 0;
-  let part1Score = 0;
-  let part2Score = 0;
-  const byTopicBreakdown = {};
-  const questionResults = [];
-  const questionsList = Array.isArray(protectedQuestions) ? protectedQuestions : [];
-
-  for (let idx = 0; idx < questionsList.length; idx++) {
-    const question = questionsList[idx];
-    if (!question || !question.id) continue;
-    const userAnswers = Array.isArray(answers[question.id]) ? answers[question.id] : [];
-    const userSet = new Set(userAnswers);
-    const correctAnswers = Array.isArray(question.correctAnswers) ? question.correctAnswers : [];
-    const correctSet = new Set(correctAnswers);
-    const isMultipleChoice = Boolean(
-      question.type === 'multiple' ||
-      question.multiple === true ||
-      correctSet.size > 1 ||
-      (typeof question.number === 'number' && question.number >= 31 && question.number <= 40)
-    );
-    const maxPoints = isMultipleChoice ? 2 : 1;
-
-    let pointsAwarded = 0;
-    if (userSet.size === 0 || correctSet.size === 0) {
-      pointsAwarded = 0;
-    } else if (!isMultipleChoice) {
-      if (userSet.size === 1 && userSet.has(correctAnswers[0])) {
-        pointsAwarded = 1;
-      }
-    } else {
-      let omissions = 0;
-      for (const ans of correctSet) {
-        if (!userSet.has(ans)) omissions++;
-      }
-      let falsePositives = 0;
-      for (const ans of userSet) {
-        if (!correctSet.has(ans)) falsePositives++;
-      }
-      const totalErrors = omissions + falsePositives;
-      if (totalErrors === 0) pointsAwarded = 2;
-      else if (totalErrors === 1) pointsAwarded = 1;
-      else pointsAwarded = 0;
-    }
-
-    const isCorrect = pointsAwarded === maxPoints;
-    const isPartiallyCorrect = pointsAwarded > 0 && pointsAwarded < maxPoints;
-
-    if (isCorrect) correctAnswersCount++;
-    totalScore += pointsAwarded;
-    maxPossibleScore += maxPoints;
-
-    // Part 1: questions 1..30 (index 0..29), Part 2: questions 31..40 (index 30..39)
-    if (idx < 30) {
-      part1Score += pointsAwarded;
-    } else {
-      part2Score += pointsAwarded;
-    }
-
-    // questionResults WITHOUT correctAnswers!
-    questionResults.push({
-      id: question.id,
-      topic: question.topic || 'unknown',
-      questionText: question.questionText || '',
-      options: Array.isArray(question.options) ? question.options : [],
-      userAnswers: Array.from(userSet).sort((a, b) => a - b),
-      isMultipleChoice,
-      pointsAwarded,
-      maxPoints,
-      isCorrect,
-      isPartiallyCorrect,
-    });
-
-    const topic = question.topic || 'unknown';
-    if (!byTopicBreakdown[topic]) {
-      byTopicBreakdown[topic] = {
-        topic,
-        score: 0,
-        maxScore: 0,
-        percentage: 0,
-        totalQuestions: 0,
-        correctCount: 0,
-        partialCount: 0,
-        incorrectCount: 0,
-      };
-    }
-    byTopicBreakdown[topic].score += pointsAwarded;
-    byTopicBreakdown[topic].maxScore += maxPoints;
-    byTopicBreakdown[topic].totalQuestions += 1;
-    if (isCorrect) {
-      byTopicBreakdown[topic].correctCount += 1;
-    } else if (isPartiallyCorrect) {
-      byTopicBreakdown[topic].partialCount += 1;
-    } else {
-      byTopicBreakdown[topic].incorrectCount += 1;
-    }
-  }
-
-  for (const topic of Object.keys(byTopicBreakdown)) {
-    const entry = byTopicBreakdown[topic];
-    entry.percentage = entry.maxScore > 0 ? Math.round((entry.score / entry.maxScore) * 100) : 0;
-  }
-
-  const percentage = maxPossibleScore > 0 ? Math.round((totalScore / maxPossibleScore) * 100) : 0;
-  const passed = percentage >= 50;
-
-  return {
-    totalScore,
-    part1Score,
-    part2Score,
-    maxPossibleScore,
-    percentage,
-    passed,
-    correctAnswersCount,
-    byTopicBreakdown,
-    questionResults,
-  };
+export function evaluateAnswers(
+  answers = {},
+  protectedQuestions = [],
+  { includeCorrect = true } = {}
+) {
+  const safeQuestions = Array.isArray(protectedQuestions) ? protectedQuestions : [];
+  return coreEvaluateAnswers(answers, safeQuestions, { includeCorrect });
 }
 
 /**
  * Sanitizes student answers by ensuring:
  * 1. Only questions in authorized question list are processed.
- * 2. Option indices are strictly non-negative integers within allowed options count.
+ * 2. Option indices / matching pair mappings are validated against bounds.
  * 3. Malformed structures, strings, nulls, and duplicate values are filtered out.
  */
-export function sanitizeStudentAnswers(rawAnswers, authorizedQuestionIds, questionOptionsMap = new Map()) {
-  const sanitized = {};
-  const answersObj = (rawAnswers && typeof rawAnswers === 'object' && !Array.isArray(rawAnswers))
-    ? rawAnswers
-    : {};
-
-  for (const qid of authorizedQuestionIds) {
-    const maxOptions = questionOptionsMap.get(qid) || 10;
-    const rawVal = answersObj[qid];
-
-    if (Array.isArray(rawVal)) {
-      const validIndices = rawVal.filter(
-        (idx) => typeof idx === 'number' && Number.isInteger(idx) && idx >= 0 && idx < maxOptions
-      );
-      sanitized[qid] = [...new Set(validIndices)].sort((a, b) => a - b);
-    } else if (typeof rawVal === 'number' && Number.isInteger(rawVal) && rawVal >= 0 && rawVal < maxOptions) {
-      sanitized[qid] = [rawVal];
-    } else {
-      sanitized[qid] = [];
-    }
-  }
-
-  return sanitized;
+export function sanitizeStudentAnswers(
+  rawAnswers,
+  authorizedQuestionIds,
+  questionOptionsMap = new Map()
+) {
+  return coreSanitizeStudentAnswers(
+    rawAnswers,
+    authorizedQuestionIds,
+    questionOptionsMap
+  );
 }
 
 /**
@@ -176,12 +58,18 @@ export function sanitizeStudentAnswers(rawAnswers, authorizedQuestionIds, questi
  */
 export const startExamSession = onCall(async (request) => {
   if (!request.auth || !request.auth.uid) {
-    throw new HttpsError('unauthenticated', 'Для начала экзамена требуется аутентификация.');
+    throw new HttpsError(
+      'unauthenticated',
+      'Для начала экзамена требуется аутентификация.'
+    );
   }
 
   const { examId } = request.data || {};
   if (!examId || typeof examId !== 'string' || !examId.trim()) {
-    throw new HttpsError('invalid-argument', 'Идентификатор экзамена (examId) обязателен.');
+    throw new HttpsError(
+      'invalid-argument',
+      'Идентификатор экзамена (examId) обязателен.'
+    );
   }
 
   const cleanExamId = examId.trim();
@@ -199,7 +87,9 @@ export const startExamSession = onCall(async (request) => {
     ref: d.ref,
     ...d.data(),
   }));
-  existingSessions.sort((a, b) => (a.attemptNumber || 1) - (b.attemptNumber || 1));
+  existingSessions.sort(
+    (a, b) => (a.attemptNumber || 1) - (b.attemptNumber || 1)
+  );
 
   // Find active session (in_progress or waiting)
   let activeSession = existingSessions.find(
@@ -258,7 +148,10 @@ export const startExamSession = onCall(async (request) => {
 
   // Count finished sessions (submitted, disqualified, abandoned)
   const finishedSessions = existingSessions.filter(
-    (s) => s.status === 'submitted' || s.status === 'disqualified' || s.status === 'abandoned'
+    (s) =>
+      s.status === 'submitted' ||
+      s.status === 'disqualified' ||
+      s.status === 'abandoned'
   );
 
   const maxAttempts = 3;
@@ -278,7 +171,10 @@ export const startExamSession = onCall(async (request) => {
 
   const groupId = examData.groupId;
   if (!groupId) {
-    throw new HttpsError('failed-precondition', 'У экзамена отсутствует привязка к группе.');
+    throw new HttpsError(
+      'failed-precondition',
+      'У экзамена отсутствует привязка к группе.'
+    );
   }
 
   const groupSnap = await db.collection('groups').doc(groupId).get();
@@ -287,7 +183,9 @@ export const startExamSession = onCall(async (request) => {
   }
 
   const groupData = groupSnap.data();
-  const studentIds = Array.isArray(groupData.studentIds) ? groupData.studentIds : [];
+  const studentIds = Array.isArray(groupData.studentIds)
+    ? groupData.studentIds
+    : [];
 
   if (!studentIds.includes(studentId)) {
     throw new HttpsError(
@@ -296,21 +194,30 @@ export const startExamSession = onCall(async (request) => {
     );
   }
 
-  const questionIds = Array.isArray(examData.questionIds) ? examData.questionIds : [];
+  const questionIds = Array.isArray(examData.questionIds)
+    ? examData.questionIds
+    : [];
   if (questionIds.length === 0) {
-    throw new HttpsError('failed-precondition', 'В экзамене отсутствуют вопросы.');
+    throw new HttpsError(
+      'failed-precondition',
+      'В экзамене отсутствуют вопросы.'
+    );
   }
 
   const nextAttemptNumber = finishedSessions.length + 1;
   const sessionId =
-    nextAttemptNumber === 1 && !existingSessions.some((s) => s.id === `${cleanExamId}_${studentId}`)
+    nextAttemptNumber === 1 &&
+    !existingSessions.some((s) => s.id === `${cleanExamId}_${studentId}`)
       ? `${cleanExamId}_${studentId}`
       : `${cleanExamId}_${studentId}_${nextAttemptNumber}`;
 
   const sessionDocRef = db.collection('exam_sessions').doc(sessionId);
 
-  const durationSeconds = Number(examData.durationSeconds) || (Number(examData.durationMinutes) || 60) * 60;
-  const initialStatus = examData.status === 'active' ? 'in_progress' : 'waiting';
+  const durationSeconds =
+    Number(examData.durationSeconds) ||
+    (Number(examData.durationMinutes) || 60) * 60;
+  const initialStatus =
+    examData.status === 'active' ? 'in_progress' : 'waiting';
   const serverNowMs = Date.now();
   const startedAt = initialStatus === 'in_progress' ? serverNowMs : null;
   const expiresAt = startedAt ? startedAt + durationSeconds * 1000 : null;
@@ -318,7 +225,8 @@ export const startExamSession = onCall(async (request) => {
   const sessionDocData = {
     examId: cleanExamId,
     studentId,
-    studentName: request.auth.token?.name || request.auth.token?.email || studentId,
+    studentName:
+      request.auth.token?.name || request.auth.token?.email || studentId,
     groupId,
     questionOrder: [...questionIds],
     status: initialStatus,
@@ -375,12 +283,18 @@ export const startExamSession = onCall(async (request) => {
 export const submitExamSession = onCall(async (request) => {
   // 1. Authentication validation
   if (!request.auth || !request.auth.uid) {
-    throw new HttpsError('unauthenticated', 'Для отправки экзамена требуется аутентификация.');
+    throw new HttpsError(
+      'unauthenticated',
+      'Для отправки экзамена требуется аутентификация.'
+    );
   }
 
   const { sessionId, answers = {} } = request.data || {};
   if (!sessionId || typeof sessionId !== 'string' || !sessionId.trim()) {
-    throw new HttpsError('invalid-argument', 'Идентификатор сессии (sessionId) обязателен.');
+    throw new HttpsError(
+      'invalid-argument',
+      'Идентификатор сессии (sessionId) обязателен.'
+    );
   }
 
   const cleanSessionId = sessionId.trim();
@@ -399,15 +313,23 @@ export const submitExamSession = onCall(async (request) => {
     }
 
     if (!sessionSnap.exists) {
-      throw new HttpsError('not-found', `Сессия [${cleanSessionId}] не найдена.`);
+      throw new HttpsError(
+        'not-found',
+        `Сессия [${cleanSessionId}] не найдена.`
+      );
     }
 
     const sessionData = sessionSnap.data();
 
     // 3. Ownership verification: request.auth.uid MUST match session owner
-    const sessionOwnerId = isTestSession ? sessionData.userId : sessionData.studentId;
+    const sessionOwnerId = isTestSession
+      ? sessionData.userId
+      : sessionData.studentId;
     if (sessionOwnerId !== request.auth.uid) {
-      throw new HttpsError('permission-denied', 'Вы не являетесь владельцем этой экзаменационной сессии.');
+      throw new HttpsError(
+        'permission-denied',
+        'Вы не являетесь владельцем этой экзаменационной сессии.'
+      );
     }
 
     // 4. Idempotency: Return existing authoritative score if already submitted
@@ -416,43 +338,122 @@ export const submitExamSession = onCall(async (request) => {
       : sessionData.status === 'submitted';
 
     if (isSubmitted) {
-      const scoreObj = typeof sessionData.score === 'object' && sessionData.score !== null ? sessionData.score : {};
+      const scoreObj =
+        typeof sessionData.score === 'object' && sessionData.score !== null
+          ? sessionData.score
+          : {};
+      const existingResults =
+        sessionData.questionResults ?? sessionData.questionSnapshots ?? [];
+      const needsHydration =
+        Array.isArray(existingResults) &&
+        existingResults.some(
+          (r) => !Array.isArray(r.correctAnswers) && !r.correctMatches
+        );
+
+      let hydratedResults = existingResults;
+      if (needsHydration && existingResults.length > 0) {
+        const idsToHydrate = [
+          ...new Set(existingResults.map((r) => r.id).filter(Boolean)),
+        ];
+        const ansRefs = idsToHydrate.map((qid) =>
+          db.collection('question_answers').doc(qid)
+        );
+        const ansSnaps = await Promise.all(
+          ansRefs.map((ref) => transaction.get(ref))
+        );
+        const ansMap = new Map();
+        ansSnaps.forEach((snap) => {
+          if (snap.exists) ansMap.set(snap.id, snap.data());
+        });
+        hydratedResults = existingResults.map((r) => {
+          const ans = ansMap.get(r.id);
+          if (!ans) return r;
+          return {
+            ...r,
+            correctAnswers:
+              Array.isArray(r.correctAnswers) && r.correctAnswers.length > 0
+                ? r.correctAnswers
+                : Array.isArray(ans.correctAnswers)
+                  ? ans.correctAnswers
+                  : [],
+            ...(ans.correctMatches && !r.correctMatches
+              ? { correctMatches: ans.correctMatches }
+              : {}),
+            explanation: r.explanation || ans.explanation || '',
+          };
+        });
+      }
+
       return {
         sessionId: cleanSessionId,
         status: sessionData.status,
-        score: scoreObj.totalScore ?? sessionData.totalScore ?? sessionData.score ?? 0,
+        score:
+          scoreObj.totalScore ??
+          sessionData.totalScore ??
+          sessionData.score ??
+          0,
         totalScore: sessionData.totalScore ?? scoreObj.totalScore ?? 0,
         part1Score: sessionData.part1Score ?? scoreObj.part1Score ?? 0,
         part2Score: sessionData.part2Score ?? scoreObj.part2Score ?? 0,
-        maxPossibleScore: sessionData.maxPossibleScore ?? scoreObj.maxPossibleScore ?? 50,
+        part1MaxScore:
+          sessionData.part1MaxScore ?? scoreObj.part1MaxScore ?? 30,
+        part2MaxScore:
+          sessionData.part2MaxScore ?? scoreObj.part2MaxScore ?? 20,
+        maxPossibleScore:
+          sessionData.maxPossibleScore ?? scoreObj.maxPossibleScore ?? 50,
         percentage: sessionData.percentage ?? scoreObj.percentage ?? 0,
-        correctAnswersCount: sessionData.correctAnswersCount ?? scoreObj.correctAnswersCount ?? 0,
+        correctAnswersCount:
+          sessionData.correctAnswersCount ?? scoreObj.correctAnswersCount ?? 0,
+        partialAnswersCount:
+          sessionData.partialAnswersCount ?? scoreObj.partialAnswersCount ?? 0,
+        incorrectAnswersCount:
+          sessionData.incorrectAnswersCount ??
+          scoreObj.incorrectAnswersCount ??
+          0,
+        unansweredCount:
+          sessionData.unansweredCount ?? scoreObj.unansweredCount ?? 0,
         passed: Boolean(sessionData.passed ?? scoreObj.passed),
-        byTopicBreakdown: sessionData.byTopicBreakdown ?? scoreObj.byTopicBreakdown ?? {},
-        questionResults: sessionData.questionResults ?? sessionData.questionSnapshots ?? [],
+        byTopicBreakdown:
+          sessionData.byTopicBreakdown ?? scoreObj.byTopicBreakdown ?? {},
+        questionResults: hydratedResults,
         alreadySubmitted: true,
+        serverPersisted: true,
       };
     }
 
     // 5. Lifecycle precondition check
     if (isTestSession) {
       if (sessionData.status !== 'in_progress') {
-        throw new HttpsError('failed-precondition', `Невозможно отправить сессию со статусом [${sessionData.status}].`);
+        throw new HttpsError(
+          'failed-precondition',
+          `Невозможно отправить сессию со статусом [${sessionData.status}].`
+        );
       }
     } else {
-      if (sessionData.status !== 'waiting' && sessionData.status !== 'in_progress') {
-        throw new HttpsError('failed-precondition', `Невозможно отправить сессию со статусом [${sessionData.status}].`);
+      if (
+        sessionData.status !== 'waiting' &&
+        sessionData.status !== 'in_progress'
+      ) {
+        throw new HttpsError(
+          'failed-precondition',
+          `Невозможно отправить сессию со статусом [${sessionData.status}].`
+        );
       }
     }
 
     // 6. Authoritative question order
     let questionIds = [];
     if (isTestSession) {
-      questionIds = Array.isArray(sessionData.questionIds) ? sessionData.questionIds : [];
+      questionIds = Array.isArray(sessionData.questionIds)
+        ? sessionData.questionIds
+        : [];
     } else {
       const examId = sessionData.examId;
       if (!examId) {
-        throw new HttpsError('failed-precondition', 'В сессии отсутствует идентификатор экзамена.');
+        throw new HttpsError(
+          'failed-precondition',
+          'В сессии отсутствует идентификатор экзамена.'
+        );
       }
       const examDocRef = db.collection('exams').doc(examId);
       const examSnap = await transaction.get(examDocRef);
@@ -460,23 +461,38 @@ export const submitExamSession = onCall(async (request) => {
         throw new HttpsError('not-found', `Экзамен [${examId}] не найден.`);
       }
       const examData = examSnap.data();
-      questionIds = Array.isArray(sessionData.questionOrder) && sessionData.questionOrder.length > 0
-        ? sessionData.questionOrder
-        : (Array.isArray(examData?.questionIds) ? examData.questionIds : []);
+      questionIds =
+        Array.isArray(sessionData.questionOrder) &&
+        sessionData.questionOrder.length > 0
+          ? sessionData.questionOrder
+          : Array.isArray(examData?.questionIds)
+            ? examData.questionIds
+            : [];
     }
 
     if (questionIds.length === 0) {
-      throw new HttpsError('failed-precondition', 'В экзамене отсутствуют вопросы для оценивания.');
+      throw new HttpsError(
+        'failed-precondition',
+        'В экзамене отсутствуют вопросы для оценивания.'
+      );
     }
 
     const uniqueIds = [...new Set(questionIds)];
 
     // 7. Load protected correct answers and question metadata within transaction
-    const answerRefs = uniqueIds.map((qid) => db.collection('question_answers').doc(qid));
-    const questionRefs = uniqueIds.map((qid) => db.collection('questions').doc(qid));
+    const answerRefs = uniqueIds.map((qid) =>
+      db.collection('question_answers').doc(qid)
+    );
+    const questionRefs = uniqueIds.map((qid) =>
+      db.collection('questions').doc(qid)
+    );
 
-    const answerSnaps = await Promise.all(answerRefs.map((ref) => transaction.get(ref)));
-    const questionSnaps = await Promise.all(questionRefs.map((ref) => transaction.get(ref)));
+    const answerSnaps = await Promise.all(
+      answerRefs.map((ref) => transaction.get(ref))
+    );
+    const questionSnaps = await Promise.all(
+      questionRefs.map((ref) => transaction.get(ref))
+    );
 
     const answerMap = new Map();
     answerSnaps.forEach((snap) => {
@@ -489,14 +505,34 @@ export const submitExamSession = onCall(async (request) => {
       if (snap.exists) {
         const data = snap.data();
         questionMap.set(snap.id, data);
-        optionsCountMap.set(snap.id, Array.isArray(data?.options) ? data.options.length : 10);
+        const isMatching =
+          data?.type === 'matching' ||
+          Boolean(data?.matching && Array.isArray(data.matching.left));
+        optionsCountMap.set(
+          snap.id,
+          isMatching
+            ? {
+                type: 'matching',
+                isNative: Boolean(data?.matching),
+                leftCount: data?.matching?.left?.length || 2,
+                rightCount: data?.matching?.right?.length || 6,
+                optionsCount:
+                  Array.isArray(data?.options) && data.options.length > 0
+                    ? data.options.length
+                    : 10,
+              }
+            : Array.isArray(data?.options) && data.options.length > 0
+              ? data.options.length
+              : 10
+        );
       }
     });
 
     // 8. Sanitize client submitted answers
-    const submittedAnswers = answers && typeof answers === 'object' && Object.keys(answers).length > 0
-      ? answers
-      : sessionData.answers;
+    const submittedAnswers =
+      answers && typeof answers === 'object' && Object.keys(answers).length > 0
+        ? answers
+        : sessionData.answers;
 
     const sanitizedAnswers = sanitizeStudentAnswers(
       submittedAnswers,
@@ -504,38 +540,57 @@ export const submitExamSession = onCall(async (request) => {
       optionsCountMap
     );
 
-    const protectedQuestions = questionIds.map((id) => {
+    const protectedQuestions = questionIds.map((id, idx) => {
       const ansData = answerMap.get(id);
       const qData = questionMap.get(id);
-      const resolvedCorrectAnswers =
-        Array.isArray(ansData?.correctAnswers)
-          ? ansData.correctAnswers
-          : Array.isArray(qData?.correctAnswers)
-            ? qData.correctAnswers
-            : [];
+      const resolvedCorrectAnswers = Array.isArray(ansData?.correctAnswers)
+        ? ansData.correctAnswers
+        : Array.isArray(qData?.correctAnswers)
+          ? qData.correctAnswers
+          : [];
+      const resolvedCorrectMatches =
+        ansData?.correctMatches ?? qData?.matching?.correctMatches;
+      const qNumber =
+        typeof qData?.number === 'number' ? qData.number : idx + 1;
       return {
         id,
+        number: qNumber,
         topic: qData?.topic || 'unknown',
+        difficulty: qData?.difficulty || 'medium',
         questionText: qData?.questionText || '',
         options: Array.isArray(qData?.options) ? qData.options : [],
+        ...(qData?.matching ? { matching: qData.matching } : {}),
+        ...(qData?.contextId ? { contextId: qData.contextId } : {}),
+        ...(qData?.contextTitle ? { contextTitle: qData.contextTitle } : {}),
+        ...(qData?.contextText ? { contextText: qData.contextText } : {}),
         multiple: qData?.multiple,
         type: qData?.type,
         correctAnswers: resolvedCorrectAnswers,
+        ...(resolvedCorrectMatches !== undefined
+          ? { correctMatches: resolvedCorrectMatches }
+          : {}),
+        explanation: ansData?.explanation || qData?.explanation || '',
       };
     });
 
-    // 9. Authoritative server scoring
-    const evaluation = evaluateAnswers(sanitizedAnswers, protectedQuestions);
+    // 9. Authoritative server scoring (reveals correctAnswers + explanations only upon completion)
+    const evaluation = evaluateAnswers(sanitizedAnswers, protectedQuestions, {
+      includeCorrect: true,
+    });
 
     // 10. Write immutable result inside transaction
     const updatePayload = {
       status: isTestSession ? 'completed' : 'submitted',
-      ...(isTestSession ? { finishedAt: FieldValue.serverTimestamp() } : { submittedAt: FieldValue.serverTimestamp() }),
+      ...(isTestSession
+        ? { finishedAt: FieldValue.serverTimestamp() }
+        : { submittedAt: FieldValue.serverTimestamp() }),
       answers: sanitizedAnswers,
       score: {
         totalScore: evaluation.totalScore,
         part1Score: evaluation.part1Score,
         part2Score: evaluation.part2Score,
+        part1MaxScore: evaluation.part1MaxScore,
+        part2MaxScore: evaluation.part2MaxScore,
         maxPossibleScore: evaluation.maxPossibleScore,
         percentage: evaluation.percentage,
         passed: evaluation.passed,
@@ -544,9 +599,14 @@ export const submitExamSession = onCall(async (request) => {
       totalScore: evaluation.totalScore,
       part1Score: evaluation.part1Score,
       part2Score: evaluation.part2Score,
+      part1MaxScore: evaluation.part1MaxScore,
+      part2MaxScore: evaluation.part2MaxScore,
       maxPossibleScore: evaluation.maxPossibleScore,
       percentage: evaluation.percentage,
       correctAnswersCount: evaluation.correctAnswersCount,
+      partialAnswersCount: evaluation.partialAnswersCount,
+      incorrectAnswersCount: evaluation.incorrectAnswersCount,
+      unansweredCount: evaluation.unansweredCount,
       passed: evaluation.passed,
       byTopicBreakdown: evaluation.byTopicBreakdown,
       questionResults: evaluation.questionResults,
@@ -556,7 +616,7 @@ export const submitExamSession = onCall(async (request) => {
 
     transaction.update(sessionDocRef, updatePayload);
 
-    // 11. Return safe summary WITHOUT exposing correct answers
+    // 11. Return authoritative summary and post-submission review with correctAnswers
     return {
       sessionId: cleanSessionId,
       status: isTestSession ? 'completed' : 'submitted',
@@ -564,13 +624,19 @@ export const submitExamSession = onCall(async (request) => {
       totalScore: evaluation.totalScore,
       part1Score: evaluation.part1Score,
       part2Score: evaluation.part2Score,
+      part1MaxScore: evaluation.part1MaxScore,
+      part2MaxScore: evaluation.part2MaxScore,
       maxPossibleScore: evaluation.maxPossibleScore,
       percentage: evaluation.percentage,
       correctAnswersCount: evaluation.correctAnswersCount,
+      partialAnswersCount: evaluation.partialAnswersCount,
+      incorrectAnswersCount: evaluation.incorrectAnswersCount,
+      unansweredCount: evaluation.unansweredCount,
       passed: evaluation.passed,
       byTopicBreakdown: evaluation.byTopicBreakdown,
       questionResults: evaluation.questionResults,
       alreadySubmitted: false,
+      serverPersisted: true,
     };
   });
 });
@@ -587,20 +653,30 @@ export const submitExamSession = onCall(async (request) => {
  */
 export const reportExamViolation = onCall(async (request) => {
   if (!request.auth || !request.auth.uid) {
-    throw new HttpsError('unauthenticated', 'Для отправки нарушения требуется аутентификация.');
+    throw new HttpsError(
+      'unauthenticated',
+      'Для отправки нарушения требуется аутентификация.'
+    );
   }
 
   const { sessionId, type, eventId, metadata } = request.data || {};
   if (!sessionId || typeof sessionId !== 'string' || !sessionId.trim()) {
-    throw new HttpsError('invalid-argument', 'Идентификатор сессии (sessionId) обязателен.');
+    throw new HttpsError(
+      'invalid-argument',
+      'Идентификатор сессии (sessionId) обязателен.'
+    );
   }
   if (!type || typeof type !== 'string' || !type.trim()) {
-    throw new HttpsError('invalid-argument', 'Тип нарушения (type) обязателен.');
+    throw new HttpsError(
+      'invalid-argument',
+      'Тип нарушения (type) обязателен.'
+    );
   }
 
   const cleanSessionId = sessionId.trim();
   const cleanType = type.trim();
-  const cleanEventId = eventId && typeof eventId === 'string' ? eventId.trim() : null;
+  const cleanEventId =
+    eventId && typeof eventId === 'string' ? eventId.trim() : null;
   const studentId = request.auth.uid;
 
   const validTypes = [
@@ -615,7 +691,10 @@ export const reportExamViolation = onCall(async (request) => {
   ];
 
   if (!validTypes.includes(cleanType)) {
-    throw new HttpsError('invalid-argument', `Недопустимый тип нарушения: [${cleanType}].`);
+    throw new HttpsError(
+      'invalid-argument',
+      `Недопустимый тип нарушения: [${cleanType}].`
+    );
   }
 
   const sessionDocRef = db.collection('exam_sessions').doc(cleanSessionId);
@@ -623,16 +702,25 @@ export const reportExamViolation = onCall(async (request) => {
   return await db.runTransaction(async (transaction) => {
     const sessionSnap = await transaction.get(sessionDocRef);
     if (!sessionSnap.exists) {
-      throw new HttpsError('not-found', `Сессия экзамена [${cleanSessionId}] не найдена.`);
+      throw new HttpsError(
+        'not-found',
+        `Сессия экзамена [${cleanSessionId}] не найдена.`
+      );
     }
 
     const sessionData = sessionSnap.data();
 
     if (sessionData.studentId !== studentId) {
-      throw new HttpsError('permission-denied', 'Вы не можете отправлять нарушения для чужой сессии.');
+      throw new HttpsError(
+        'permission-denied',
+        'Вы не можете отправлять нарушения для чужой сессии.'
+      );
     }
 
-    if (sessionData.status === 'disqualified' || sessionData.status === 'submitted') {
+    if (
+      sessionData.status === 'disqualified' ||
+      sessionData.status === 'submitted'
+    ) {
       return {
         success: true,
         disqualified: sessionData.status === 'disqualified',
@@ -641,21 +729,37 @@ export const reportExamViolation = onCall(async (request) => {
       };
     }
 
-    if (sessionData.status !== 'in_progress' && sessionData.status !== 'waiting') {
-      throw new HttpsError('failed-precondition', `Нарушение не принимается, так как сессия находится в статусе [${sessionData.status}].`);
+    if (
+      sessionData.status !== 'in_progress' &&
+      sessionData.status !== 'waiting'
+    ) {
+      throw new HttpsError(
+        'failed-precondition',
+        `Нарушение не принимается, так как сессия находится в статусе [${sessionData.status}].`
+      );
     }
 
     if (sessionData.expiresAt) {
-      const expiresMs = typeof sessionData.expiresAt.toMillis === 'function'
-        ? sessionData.expiresAt.toMillis()
-        : (sessionData.expiresAt instanceof Date ? sessionData.expiresAt.getTime() : Number(sessionData.expiresAt));
+      const expiresMs =
+        typeof sessionData.expiresAt.toMillis === 'function'
+          ? sessionData.expiresAt.toMillis()
+          : sessionData.expiresAt instanceof Date
+            ? sessionData.expiresAt.getTime()
+            : Number(sessionData.expiresAt);
       if (expiresMs && Date.now() > expiresMs) {
-        throw new HttpsError('failed-precondition', 'Нарушение не принимается, так как время сессии истекло.');
+        throw new HttpsError(
+          'failed-precondition',
+          'Нарушение не принимается, так как время сессии истекло.'
+        );
       }
     }
 
-    const violationDocId = cleanEventId ? `viol_${cleanEventId}` : `viol_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-    const violationDocRef = sessionDocRef.collection('violations').doc(violationDocId);
+    const violationDocId = cleanEventId
+      ? `viol_${cleanEventId}`
+      : `viol_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const violationDocRef = sessionDocRef
+      .collection('violations')
+      .doc(violationDocId);
     const violationSnap = await transaction.get(violationDocRef);
 
     if (violationSnap.exists) {
@@ -695,7 +799,8 @@ export const reportExamViolation = onCall(async (request) => {
     if (isDisqualified) {
       updatePatch.status = 'disqualified';
       updatePatch.disqualifiedAt = FieldValue.serverTimestamp();
-      updatePatch.disqualificationReason = 'Превышен допустимый лимит нарушений (3/3).';
+      updatePatch.disqualificationReason =
+        'Превышен допустимый лимит нарушений (3/3).';
     }
 
     transaction.update(sessionDocRef, updatePatch);
@@ -704,8 +809,12 @@ export const reportExamViolation = onCall(async (request) => {
       ...sessionData,
       violationCount: newViolationCount,
       status: isDisqualified ? 'disqualified' : sessionData.status,
-      disqualifiedAt: isDisqualified ? Date.now() : sessionData.disqualifiedAt || null,
-      disqualificationReason: isDisqualified ? 'Превышен допустимый лимит нарушений (3/3).' : sessionData.disqualificationReason || null,
+      disqualifiedAt: isDisqualified
+        ? Date.now()
+        : sessionData.disqualifiedAt || null,
+      disqualificationReason: isDisqualified
+        ? 'Превышен допустимый лимит нарушений (3/3).'
+        : sessionData.disqualificationReason || null,
     };
 
     return {
@@ -730,12 +839,20 @@ export const reportExamViolation = onCall(async (request) => {
  */
 export const saveQuestion = onCall(async (request) => {
   if (!request.auth || !request.auth.uid) {
-    throw new HttpsError('unauthenticated', 'Для сохранения вопроса требуется аутентификация.');
+    throw new HttpsError(
+      'unauthenticated',
+      'Для сохранения вопроса требуется аутентификация.'
+    );
   }
 
-  const isTeacher = Boolean(request.auth.token?.teacher || request.auth.token?.admin);
+  const isTeacher = Boolean(
+    request.auth.token?.teacher || request.auth.token?.admin
+  );
   if (!isTeacher) {
-    throw new HttpsError('permission-denied', 'Доступ разрешён только преподавателям и администраторам.');
+    throw new HttpsError(
+      'permission-denied',
+      'Доступ разрешён только преподавателям и администраторам.'
+    );
   }
 
   const questionData = request.data || {};
@@ -746,56 +863,166 @@ export const saveQuestion = onCall(async (request) => {
     difficulty,
     type,
     multiple,
-    options,
-    correctAnswers,
+    options = [],
+    matching,
+    correctAnswers = [],
+    correctMatches,
+    contextId,
+    contextTitle,
+    contextText,
+    contextOrder,
     explanation,
   } = questionData;
 
   // Validation checks
   if (typeof questionText !== 'string' || !questionText.trim()) {
-    throw new HttpsError('invalid-argument', 'Текст вопроса (questionText) обязателен.');
+    throw new HttpsError(
+      'invalid-argument',
+      'Текст вопроса (questionText) обязателен.'
+    );
   }
   if (typeof topic !== 'string' || !topic.trim()) {
-    throw new HttpsError('invalid-argument', 'Тема вопроса (topic) обязательна.');
+    throw new HttpsError(
+      'invalid-argument',
+      'Тема вопроса (topic) обязательна.'
+    );
   }
   if (!['easy', 'medium', 'hard'].includes(difficulty)) {
-    throw new HttpsError('invalid-argument', 'Некорректная сложность вопроса (difficulty).');
-  }
-  if (!Array.isArray(options) || options.length < 2 || options.length > 6) {
-    throw new HttpsError('invalid-argument', 'Количество вариантов должно быть от 2 до 6.');
-  }
-
-  const cleanOptions = options.map((opt) => (typeof opt === 'string' ? opt.trim() : ''));
-  if (cleanOptions.some((opt) => !opt)) {
-    throw new HttpsError('invalid-argument', 'Все варианты ответов должны быть непустыми строками.');
-  }
-  const uniqueOptions = new Set(cleanOptions);
-  if (uniqueOptions.size !== cleanOptions.length) {
-    throw new HttpsError('invalid-argument', 'Варианты ответов не должны дублироваться.');
+    throw new HttpsError(
+      'invalid-argument',
+      'Некорректная сложность вопроса (difficulty).'
+    );
   }
 
-  const isMultiple = Boolean(
-    type === 'multiple' || multiple || (Array.isArray(correctAnswers) && correctAnswers.length > 1)
-  );
+  const isNativeMatching =
+    (type === 'matching' || Boolean(matching)) &&
+    matching &&
+    Array.isArray(matching.left) &&
+    Array.isArray(matching.right);
 
-  if (!Array.isArray(correctAnswers) || correctAnswers.length === 0) {
-    throw new HttpsError('invalid-argument', 'Укажите хотя бы один правильный ответ.');
-  }
-  if (!isMultiple && correctAnswers.length > 1) {
-    throw new HttpsError('invalid-argument', 'Для вопроса с одним выбором ответа укажите ровно один правильный вариант.');
+  let cleanOptions = [];
+  let cleanMatching = null;
+  let cleanCorrectMatches = null;
+  let normalizedCorrectAnswers = Array.isArray(correctAnswers)
+    ? [...new Set(correctAnswers)].sort((a, b) => a - b)
+    : [];
+
+  if (isNativeMatching) {
+    const cleanLeft = matching.left.map((x) => String(x || '').trim());
+    const cleanRight = matching.right.map((x) => String(x || '').trim());
+    if (cleanLeft.length < 2 || cleanLeft.some((x) => !x)) {
+      throw new HttpsError(
+        'invalid-argument',
+        'Задание на соответствие должно содержать минимум 2 непустых элемента слева.'
+      );
+    }
+    if (cleanRight.length < 2 || cleanRight.some((x) => !x)) {
+      throw new HttpsError(
+        'invalid-argument',
+        'Задание на соответствие должно содержать минимум 2 непустых варианта справа.'
+      );
+    }
+    const rawMatches = correctMatches ?? matching.correctMatches ?? {};
+    cleanCorrectMatches = {};
+    for (let i = 0; i < cleanLeft.length; i++) {
+      const target = rawMatches[i] ?? rawMatches[String(i)];
+      if (
+        typeof target !== 'number' ||
+        !Number.isInteger(target) ||
+        target < 0 ||
+        target >= cleanRight.length
+      ) {
+        throw new HttpsError(
+          'invalid-argument',
+          'Укажите корректное соответствие для каждого элемента.'
+        );
+      }
+      cleanCorrectMatches[String(i)] = target;
+    }
+    cleanMatching = {
+      ...(matching.prompt ? { prompt: String(matching.prompt).trim() } : {}),
+      left: cleanLeft,
+      right: cleanRight,
+    };
+    cleanOptions = Array.isArray(options)
+      ? options.map((opt) => (typeof opt === 'string' ? opt.trim() : '')).filter(Boolean)
+      : [];
+    normalizedCorrectAnswers = Object.values(cleanCorrectMatches);
+  } else {
+    if (!Array.isArray(options) || options.length < 2 || options.length > 6) {
+      throw new HttpsError(
+        'invalid-argument',
+        'Количество вариантов должно быть от 2 до 6.'
+      );
+    }
+
+    cleanOptions = options.map((opt) =>
+      typeof opt === 'string' ? opt.trim() : ''
+    );
+    if (cleanOptions.some((opt) => !opt)) {
+      throw new HttpsError(
+        'invalid-argument',
+        'Все варианты ответов должны быть непустыми строками.'
+      );
+    }
+    const uniqueOptions = new Set(cleanOptions);
+    if (uniqueOptions.size !== cleanOptions.length) {
+      throw new HttpsError(
+        'invalid-argument',
+        'Варианты ответов не должны дублироваться.'
+      );
+    }
+
+    const isMultiple = Boolean(
+      type === 'multiple' ||
+        multiple ||
+        (Array.isArray(correctAnswers) && correctAnswers.length > 1)
+    );
+
+    if (!Array.isArray(correctAnswers) || correctAnswers.length === 0) {
+      throw new HttpsError(
+        'invalid-argument',
+        'Укажите хотя бы один правильный ответ.'
+      );
+    }
+    if (!isMultiple && correctAnswers.length > 1) {
+      throw new HttpsError(
+        'invalid-argument',
+        'Для вопроса с одним выбором ответа укажите ровно один правильный вариант.'
+      );
+    }
+
+    const maxOptionIndex = cleanOptions.length - 1;
+    const invalidIndices = correctAnswers.some(
+      (idx) =>
+        typeof idx !== 'number' ||
+        !Number.isInteger(idx) ||
+        idx < 0 ||
+        idx > maxOptionIndex
+    );
+    if (invalidIndices) {
+      throw new HttpsError(
+        'invalid-argument',
+        'Индексы правильных ответов выходят за диапазон вариантов.'
+      );
+    }
   }
 
-  const maxOptionIndex = cleanOptions.length - 1;
-  const invalidIndices = correctAnswers.some(
-    (idx) => typeof idx !== 'number' || !Number.isInteger(idx) || idx < 0 || idx > maxOptionIndex
-  );
-  if (invalidIndices) {
-    throw new HttpsError('invalid-argument', 'Индексы правильных ответов выходят за диапазон вариантов.');
-  }
+  const resolvedType = isNativeMatching
+    ? 'matching'
+    : type && ['single', 'multiple', 'matching', 'context'].includes(type)
+      ? type
+      : multiple || normalizedCorrectAnswers.length > 1
+        ? 'multiple'
+        : contextId || contextText
+          ? 'context'
+          : 'single';
+  const isMultiple = resolvedType === 'multiple';
 
-  const targetId = id && typeof id === 'string' && id.trim()
-    ? id.trim()
-    : `q_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const targetId =
+    id && typeof id === 'string' && id.trim()
+      ? id.trim()
+      : `q_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
   const callerUid = request.auth.uid;
   const isAdmin = Boolean(request.auth.token?.admin);
@@ -811,8 +1038,15 @@ export const saveQuestion = onCall(async (request) => {
 
     if (publicSnap.exists) {
       const existingData = publicSnap.data();
-      if (existingData.createdBy && existingData.createdBy !== callerUid && !isAdmin) {
-        throw new HttpsError('permission-denied', 'Вы можете редактировать только собственные вопросы.');
+      if (
+        existingData.createdBy &&
+        existingData.createdBy !== callerUid &&
+        !isAdmin
+      ) {
+        throw new HttpsError(
+          'permission-denied',
+          'Вы можете редактировать только собственные вопросы.'
+        );
       }
       ownerUid = existingData.createdBy || callerUid;
       version = (existingData.version || 1) + 1;
@@ -821,8 +1055,14 @@ export const saveQuestion = onCall(async (request) => {
 
     const publicPayload = {
       topic: topic.trim(),
+      type: resolvedType,
       questionText: questionText.trim(),
       options: cleanOptions,
+      ...(cleanMatching ? { matching: cleanMatching } : {}),
+      ...(contextId ? { contextId: String(contextId).trim() } : {}),
+      ...(contextTitle ? { contextTitle: String(contextTitle).trim() } : {}),
+      ...(contextText ? { contextText: String(contextText) } : {}),
+      ...(typeof contextOrder === 'number' ? { contextOrder } : {}),
       multiple: isMultiple,
       difficulty,
       createdBy: ownerUid,
@@ -837,7 +1077,8 @@ export const saveQuestion = onCall(async (request) => {
 
     const answerPayload = {
       questionId: targetId,
-      correctAnswers: [...new Set(correctAnswers)].sort((a, b) => a - b),
+      correctAnswers: normalizedCorrectAnswers,
+      ...(cleanCorrectMatches ? { correctMatches: cleanCorrectMatches } : {}),
       explanation: typeof explanation === 'string' ? explanation.trim() : '',
       createdBy: ownerUid,
       version,
@@ -854,6 +1095,7 @@ export const saveQuestion = onCall(async (request) => {
         id: targetId,
         ...publicPayload,
         correctAnswers: answerPayload.correctAnswers,
+        ...(cleanCorrectMatches ? { correctMatches: cleanCorrectMatches } : {}),
         explanation: answerPayload.explanation,
       },
     };
@@ -869,17 +1111,28 @@ export const saveQuestion = onCall(async (request) => {
  */
 export const archiveQuestion = onCall(async (request) => {
   if (!request.auth || !request.auth.uid) {
-    throw new HttpsError('unauthenticated', 'Для архивации вопроса требуется аутентификация.');
+    throw new HttpsError(
+      'unauthenticated',
+      'Для архивации вопроса требуется аутентификация.'
+    );
   }
 
-  const isTeacher = Boolean(request.auth.token?.teacher || request.auth.token?.admin);
+  const isTeacher = Boolean(
+    request.auth.token?.teacher || request.auth.token?.admin
+  );
   if (!isTeacher) {
-    throw new HttpsError('permission-denied', 'Доступ разрешён только преподавателям и администраторам.');
+    throw new HttpsError(
+      'permission-denied',
+      'Доступ разрешён только преподавателям и администраторам.'
+    );
   }
 
   const { questionId } = request.data || {};
   if (!questionId || typeof questionId !== 'string' || !questionId.trim()) {
-    throw new HttpsError('invalid-argument', 'Идентификатор вопроса (questionId) обязателен.');
+    throw new HttpsError(
+      'invalid-argument',
+      'Идентификатор вопроса (questionId) обязателен.'
+    );
   }
 
   const cleanId = questionId.trim();
@@ -895,7 +1148,10 @@ export const archiveQuestion = onCall(async (request) => {
 
     const data = snap.data();
     if (data.createdBy && data.createdBy !== callerUid && !isAdmin) {
-      throw new HttpsError('permission-denied', 'Вы можете архивировать только собственные вопросы.');
+      throw new HttpsError(
+        'permission-denied',
+        'Вы можете архивировать только собственные вопросы.'
+      );
     }
 
     transaction.update(publicDocRef, {
@@ -923,12 +1179,20 @@ export const archiveQuestion = onCall(async (request) => {
  */
 export const saveExamDraft = onCall(async (request) => {
   if (!request.auth || !request.auth.uid) {
-    throw new HttpsError('unauthenticated', 'Для сохранения черновика экзамена требуется аутентификация.');
+    throw new HttpsError(
+      'unauthenticated',
+      'Для сохранения черновика экзамена требуется аутентификация.'
+    );
   }
 
-  const isTeacher = Boolean(request.auth.token?.teacher || request.auth.token?.admin);
+  const isTeacher = Boolean(
+    request.auth.token?.teacher || request.auth.token?.admin
+  );
   if (!isTeacher) {
-    throw new HttpsError('permission-denied', 'Доступ разрешён только преподавателям и администраторам.');
+    throw new HttpsError(
+      'permission-denied',
+      'Доступ разрешён только преподавателям и администраторам.'
+    );
   }
 
   const {
@@ -944,29 +1208,46 @@ export const saveExamDraft = onCall(async (request) => {
   // 1. Validation of title
   const cleanTitle = typeof title === 'string' ? title.trim() : '';
   if (!cleanTitle || cleanTitle.length < 3 || cleanTitle.length > 120) {
-    throw new HttpsError('invalid-argument', 'Название экзамена должно содержать от 3 до 120 символов.');
+    throw new HttpsError(
+      'invalid-argument',
+      'Название экзамена должно содержать от 3 до 120 символов.'
+    );
   }
 
   // 2. Validation of group
   const cleanGroupId = typeof groupId === 'string' ? groupId.trim() : '';
   if (!cleanGroupId) {
-    throw new HttpsError('invalid-argument', 'Выберите группу учащихся для экзамена.');
+    throw new HttpsError(
+      'invalid-argument',
+      'Выберите группу учащихся для экзамена.'
+    );
   }
 
   // 3. Validation of duration
   const durNum = Number(durationMinutes);
   if (!Number.isInteger(durNum) || durNum < 5 || durNum > 240) {
-    throw new HttpsError('invalid-argument', 'Длительность экзамена должна быть от 5 до 240 минут.');
+    throw new HttpsError(
+      'invalid-argument',
+      'Длительность экзамена должна быть от 5 до 240 минут.'
+    );
   }
 
   // 4. Validation of questions selection
   if (!Array.isArray(questionIds) || questionIds.length === 0) {
-    throw new HttpsError('invalid-argument', 'Выберите хотя бы один вопрос для экзамена.');
+    throw new HttpsError(
+      'invalid-argument',
+      'Выберите хотя бы один вопрос для экзамена.'
+    );
   }
 
-  const cleanQuestionIds = questionIds.map((qid) => (typeof qid === 'string' ? qid.trim() : '')).filter(Boolean);
+  const cleanQuestionIds = questionIds
+    .map((qid) => (typeof qid === 'string' ? qid.trim() : ''))
+    .filter(Boolean);
   if (cleanQuestionIds.length === 0) {
-    throw new HttpsError('invalid-argument', 'Список вопросов не должен быть пустым.');
+    throw new HttpsError(
+      'invalid-argument',
+      'Список вопросов не должен быть пустым.'
+    );
   }
 
   const callerUid = request.auth.uid;
@@ -976,17 +1257,25 @@ export const saveExamDraft = onCall(async (request) => {
   const groupDocRef = db.collection('groups').doc(cleanGroupId);
   const groupSnap = await groupDocRef.get();
   if (!groupSnap.exists) {
-    throw new HttpsError('not-found', `Указанная группа [${cleanGroupId}] не найдена.`);
+    throw new HttpsError(
+      'not-found',
+      `Указанная группа [${cleanGroupId}] не найдена.`
+    );
   }
 
   const groupData = groupSnap.data();
   if (groupData.teacherId && groupData.teacherId !== callerUid && !isAdmin) {
-    throw new HttpsError('permission-denied', 'Вы можете создавать экзамены только для своих групп.');
+    throw new HttpsError(
+      'permission-denied',
+      'Вы можете создавать экзамены только для своих групп.'
+    );
   }
 
   // 6. Verify selected questions and build public questionSnapshots
   const uniqueQuestionIds = [...new Set(cleanQuestionIds)];
-  const questionRefs = uniqueQuestionIds.map((qid) => db.collection('questions').doc(qid));
+  const questionRefs = uniqueQuestionIds.map((qid) =>
+    db.collection('questions').doc(qid)
+  );
   const questionSnaps = await Promise.all(questionRefs.map((ref) => ref.get()));
 
   const questionMap = new Map();
@@ -998,35 +1287,55 @@ export const saveExamDraft = onCall(async (request) => {
 
   const missingIds = uniqueQuestionIds.filter((qid) => !questionMap.has(qid));
   if (missingIds.length > 0) {
-    throw new HttpsError('not-found', `Вопросы с ID [${missingIds.join(', ')}] не найдены в банке вопросов.`);
+    throw new HttpsError(
+      'not-found',
+      `Вопросы с ID [${missingIds.join(', ')}] не найдены в банке вопросов.`
+    );
   }
 
   // Check question ownership/accessibility
   for (const qid of uniqueQuestionIds) {
     const qData = questionMap.get(qid);
     if (qData.createdBy && qData.createdBy !== callerUid && !isAdmin) {
-      throw new HttpsError('permission-denied', `Вопрос [${qid}] принадлежит другому преподавателю.`);
+      throw new HttpsError(
+        'permission-denied',
+        `Вопрос [${qid}] принадлежит другому преподавателю.`
+      );
     }
   }
 
-  // Build public snapshots (NO correctAnswers or explanation!)
+  // Build public snapshots (NO correctAnswers, correctMatches or explanation!)
   const questionSnapshots = {};
   for (const qid of cleanQuestionIds) {
     const qData = questionMap.get(qid);
+    const snapMatching =
+      qData.matching && typeof qData.matching === 'object'
+        ? {
+            ...(qData.matching.prompt ? { prompt: qData.matching.prompt } : {}),
+            left: Array.isArray(qData.matching.left) ? [...qData.matching.left] : [],
+            right: Array.isArray(qData.matching.right) ? [...qData.matching.right] : [],
+          }
+        : null;
     questionSnapshots[qid] = {
       id: qid,
+      type: qData.type || (qData.multiple ? 'multiple' : 'single'),
       questionText: qData.questionText || '',
       topic: qData.topic || '',
       difficulty: qData.difficulty || 'medium',
-      multiple: Boolean(qData.multiple),
+      multiple: Boolean(qData.multiple && qData.type !== 'matching'),
       options: Array.isArray(qData.options) ? [...qData.options] : [],
+      ...(snapMatching ? { matching: snapMatching } : {}),
+      ...(qData.contextId ? { contextId: qData.contextId } : {}),
+      ...(qData.contextTitle ? { contextTitle: qData.contextTitle } : {}),
+      ...(qData.contextText ? { contextText: qData.contextText } : {}),
       version: qData.version || 1,
     };
   }
 
-  const targetExamId = id && typeof id === 'string' && id.trim()
-    ? id.trim()
-    : `exam_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const targetExamId =
+    id && typeof id === 'string' && id.trim()
+      ? id.trim()
+      : `exam_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
   const examDocRef = db.collection('exams').doc(targetExamId);
 
@@ -1037,11 +1346,21 @@ export const saveExamDraft = onCall(async (request) => {
 
     if (existingSnap.exists) {
       const existingData = existingSnap.data();
-      if (existingData.teacherId && existingData.teacherId !== callerUid && !isAdmin) {
-        throw new HttpsError('permission-denied', 'Вы можете редактировать только собственные экзамены.');
+      if (
+        existingData.teacherId &&
+        existingData.teacherId !== callerUid &&
+        !isAdmin
+      ) {
+        throw new HttpsError(
+          'permission-denied',
+          'Вы можете редактировать только собственные экзамены.'
+        );
       }
       if (existingData.status !== 'draft') {
-        throw new HttpsError('failed-precondition', `Экзамен находится в статусе [${existingData.status}] и недоступен для редактирования как черновик.`);
+        throw new HttpsError(
+          'failed-precondition',
+          `Экзамен находится в статусе [${existingData.status}] и недоступен для редактирования как черновик.`
+        );
       }
       ownerTeacherId = existingData.teacherId || callerUid;
       currentPin = existingData.pin || null;
@@ -1090,17 +1409,28 @@ export const saveExamDraft = onCall(async (request) => {
  */
 export const deleteExamDraft = onCall(async (request) => {
   if (!request.auth || !request.auth.uid) {
-    throw new HttpsError('unauthenticated', 'Для удаления черновика требуется аутентификация.');
+    throw new HttpsError(
+      'unauthenticated',
+      'Для удаления черновика требуется аутентификация.'
+    );
   }
 
-  const isTeacher = Boolean(request.auth.token?.teacher || request.auth.token?.admin);
+  const isTeacher = Boolean(
+    request.auth.token?.teacher || request.auth.token?.admin
+  );
   if (!isTeacher) {
-    throw new HttpsError('permission-denied', 'Доступ разрешён только преподавателям и администраторам.');
+    throw new HttpsError(
+      'permission-denied',
+      'Доступ разрешён только преподавателям и администраторам.'
+    );
   }
 
   const { examId } = request.data || {};
   if (!examId || typeof examId !== 'string' || !examId.trim()) {
-    throw new HttpsError('invalid-argument', 'Идентификатор экзамена (examId) обязателен.');
+    throw new HttpsError(
+      'invalid-argument',
+      'Идентификатор экзамена (examId) обязателен.'
+    );
   }
 
   const cleanExamId = examId.trim();
@@ -1117,10 +1447,16 @@ export const deleteExamDraft = onCall(async (request) => {
 
     const data = snap.data();
     if (data.teacherId && data.teacherId !== callerUid && !isAdmin) {
-      throw new HttpsError('permission-denied', 'Вы можете удалять только собственные черновики.');
+      throw new HttpsError(
+        'permission-denied',
+        'Вы можете удалять только собственные черновики.'
+      );
     }
     if (data.status !== 'draft') {
-      throw new HttpsError('failed-precondition', `Экзамен в статусе [${data.status}] не может быть удалён как черновик.`);
+      throw new HttpsError(
+        'failed-precondition',
+        `Экзамен в статусе [${data.status}] не может быть удалён как черновик.`
+      );
     }
 
     transaction.delete(examDocRef);
@@ -1150,17 +1486,28 @@ export const deleteExamDraft = onCall(async (request) => {
  */
 export const publishExam = onCall(async (request) => {
   if (!request.auth || !request.auth.uid) {
-    throw new HttpsError('unauthenticated', 'Для публикации экзамена требуется аутентификация.');
+    throw new HttpsError(
+      'unauthenticated',
+      'Для публикации экзамена требуется аутентификация.'
+    );
   }
 
-  const isTeacher = Boolean(request.auth.token?.teacher || request.auth.token?.admin);
+  const isTeacher = Boolean(
+    request.auth.token?.teacher || request.auth.token?.admin
+  );
   if (!isTeacher) {
-    throw new HttpsError('permission-denied', 'Доступ разрешён только преподавателям и администраторам.');
+    throw new HttpsError(
+      'permission-denied',
+      'Доступ разрешён только преподавателям и администраторам.'
+    );
   }
 
   const { examId } = request.data || {};
   if (!examId || typeof examId !== 'string' || !examId.trim()) {
-    throw new HttpsError('invalid-argument', 'Идентификатор экзамена (examId) обязателен.');
+    throw new HttpsError(
+      'invalid-argument',
+      'Идентификатор экзамена (examId) обязателен.'
+    );
   }
 
   const cleanExamId = examId.trim();
@@ -1177,21 +1524,35 @@ export const publishExam = onCall(async (request) => {
 
     const examData = examSnap.data();
     if (examData.teacherId && examData.teacherId !== callerUid && !isAdmin) {
-      throw new HttpsError('permission-denied', 'Вы можете публиковать только собственные экзамены.');
+      throw new HttpsError(
+        'permission-denied',
+        'Вы можете публиковать только собственные экзамены.'
+      );
     }
     if (examData.status !== 'draft') {
-      throw new HttpsError('failed-precondition', `Экзамен находится в статусе [${examData.status}] и не может быть опубликован повторно.`);
+      throw new HttpsError(
+        'failed-precondition',
+        `Экзамен находится в статусе [${examData.status}] и не может быть опубликован повторно.`
+      );
     }
 
     // Validate title, group, duration, questions
-    const title = typeof examData.title === 'string' ? examData.title.trim() : '';
+    const title =
+      typeof examData.title === 'string' ? examData.title.trim() : '';
     if (!title || title.length < 3 || title.length > 120) {
-      throw new HttpsError('failed-precondition', 'Название экзамена должно содержать от 3 до 120 символов.');
+      throw new HttpsError(
+        'failed-precondition',
+        'Название экзамена должно содержать от 3 до 120 символов.'
+      );
     }
 
-    const groupId = typeof examData.groupId === 'string' ? examData.groupId.trim() : '';
+    const groupId =
+      typeof examData.groupId === 'string' ? examData.groupId.trim() : '';
     if (!groupId) {
-      throw new HttpsError('failed-precondition', 'У экзамена должна быть выбрана группа.');
+      throw new HttpsError(
+        'failed-precondition',
+        'У экзамена должна быть выбрана группа.'
+      );
     }
 
     const groupDocRef = db.collection('groups').doc(groupId);
@@ -1200,15 +1561,24 @@ export const publishExam = onCall(async (request) => {
       throw new HttpsError('not-found', `Группа [${groupId}] не найдена.`);
     }
 
-    const questionIds = Array.isArray(examData.questionIds) ? examData.questionIds : [];
+    const questionIds = Array.isArray(examData.questionIds)
+      ? examData.questionIds
+      : [];
     if (questionIds.length === 0) {
-      throw new HttpsError('failed-precondition', 'Нельзя опубликовать экзамен без вопросов.');
+      throw new HttpsError(
+        'failed-precondition',
+        'Нельзя опубликовать экзамен без вопросов.'
+      );
     }
 
     // Fetch and verify public question documents for fresh snapshots
     const uniqueIds = [...new Set(questionIds)];
-    const questionRefs = uniqueIds.map((qid) => db.collection('questions').doc(qid));
-    const questionSnaps = await Promise.all(questionRefs.map((ref) => transaction.get(ref)));
+    const questionRefs = uniqueIds.map((qid) =>
+      db.collection('questions').doc(qid)
+    );
+    const questionSnaps = await Promise.all(
+      questionRefs.map((ref) => transaction.get(ref))
+    );
 
     const questionMap = new Map();
     questionSnaps.forEach((snap) => {
@@ -1217,19 +1587,35 @@ export const publishExam = onCall(async (request) => {
 
     const missingIds = uniqueIds.filter((qid) => !questionMap.has(qid));
     if (missingIds.length > 0) {
-      throw new HttpsError('not-found', `Вопросы [${missingIds.join(', ')}] не найдены в банке вопросов.`);
+      throw new HttpsError(
+        'not-found',
+        `Вопросы [${missingIds.join(', ')}] не найдены в банке вопросов.`
+      );
     }
 
     const freshSnapshots = {};
     for (const qid of questionIds) {
       const qData = questionMap.get(qid);
+      const snapMatching =
+        qData.matching && typeof qData.matching === 'object'
+          ? {
+              ...(qData.matching.prompt ? { prompt: qData.matching.prompt } : {}),
+              left: Array.isArray(qData.matching.left) ? [...qData.matching.left] : [],
+              right: Array.isArray(qData.matching.right) ? [...qData.matching.right] : [],
+            }
+          : null;
       freshSnapshots[qid] = {
         id: qid,
+        type: qData.type || (qData.multiple ? 'multiple' : 'single'),
         questionText: qData.questionText || '',
         topic: qData.topic || '',
         difficulty: qData.difficulty || 'medium',
-        multiple: Boolean(qData.multiple),
+        multiple: Boolean(qData.multiple && qData.type !== 'matching'),
         options: Array.isArray(qData.options) ? [...qData.options] : [],
+        ...(snapMatching ? { matching: snapMatching } : {}),
+        ...(qData.contextId ? { contextId: qData.contextId } : {}),
+        ...(qData.contextTitle ? { contextTitle: qData.contextTitle } : {}),
+        ...(qData.contextText ? { contextText: qData.contextText } : {}),
         version: qData.version || 1,
       };
     }
@@ -1249,7 +1635,10 @@ export const publishExam = onCall(async (request) => {
         }
       }
       if (!isUnique) {
-        throw new HttpsError('internal', 'Не удалось сгенерировать уникальный PIN-код.');
+        throw new HttpsError(
+          'internal',
+          'Не удалось сгенерировать уникальный PIN-код.'
+        );
       }
       generatedPin = candidatePin;
     }
@@ -1265,13 +1654,17 @@ export const publishExam = onCall(async (request) => {
 
     // Save pin lookup
     const pinLookupRef = db.collection('exam_pin_lookup').doc(generatedPin);
-    transaction.set(pinLookupRef, {
-      examId: cleanExamId,
-      groupId,
-      teacherId: examData.teacherId || callerUid,
-      status: 'waiting',
-      updatedAt: FieldValue.serverTimestamp(),
-    }, { merge: true });
+    transaction.set(
+      pinLookupRef,
+      {
+        examId: cleanExamId,
+        groupId,
+        teacherId: examData.teacherId || callerUid,
+        status: 'waiting',
+        updatedAt: FieldValue.serverTimestamp(),
+      },
+      { merge: true }
+    );
 
     return {
       success: true,
@@ -1293,20 +1686,34 @@ export const publishExam = onCall(async (request) => {
  */
 export const changeExamStatus = onCall(async (request) => {
   if (!request.auth || !request.auth.uid) {
-    throw new HttpsError('unauthenticated', 'Для изменения статуса экзамена требуется аутентификация.');
+    throw new HttpsError(
+      'unauthenticated',
+      'Для изменения статуса экзамена требуется аутентификация.'
+    );
   }
 
-  const isTeacher = Boolean(request.auth.token?.teacher || request.auth.token?.admin);
+  const isTeacher = Boolean(
+    request.auth.token?.teacher || request.auth.token?.admin
+  );
   if (!isTeacher) {
-    throw new HttpsError('permission-denied', 'Доступ разрешён только преподавателям и администраторам.');
+    throw new HttpsError(
+      'permission-denied',
+      'Доступ разрешён только преподавателям и администраторам.'
+    );
   }
 
   const { examId, nextStatus } = request.data || {};
   if (!examId || typeof examId !== 'string' || !examId.trim()) {
-    throw new HttpsError('invalid-argument', 'Идентификатор экзамена (examId) обязателен.');
+    throw new HttpsError(
+      'invalid-argument',
+      'Идентификатор экзамена (examId) обязателен.'
+    );
   }
   if (!['draft', 'waiting', 'active', 'finished'].includes(nextStatus)) {
-    throw new HttpsError('invalid-argument', `Некорректный целевой статус [${nextStatus}].`);
+    throw new HttpsError(
+      'invalid-argument',
+      `Некорректный целевой статус [${nextStatus}].`
+    );
   }
 
   const cleanExamId = examId.trim();
@@ -1323,7 +1730,10 @@ export const changeExamStatus = onCall(async (request) => {
 
     const examData = examSnap.data();
     if (examData.teacherId && examData.teacherId !== callerUid && !isAdmin) {
-      throw new HttpsError('permission-denied', 'Вы можете управлять только собственными экзаменами.');
+      throw new HttpsError(
+        'permission-denied',
+        'Вы можете управлять только собственными экзаменами.'
+      );
     }
 
     const currentStatus = examData.status || 'draft';
@@ -1341,7 +1751,10 @@ export const changeExamStatus = onCall(async (request) => {
 
     const allowed = allowedMap[currentStatus] || [];
     if (!allowed.includes(nextStatus)) {
-      throw new HttpsError('failed-precondition', `Недопустимый переход статуса с [${currentStatus}] на [${nextStatus}].`);
+      throw new HttpsError(
+        'failed-precondition',
+        `Недопустимый переход статуса с [${currentStatus}] на [${nextStatus}].`
+      );
     }
 
     const updatePayload = {
@@ -1350,7 +1763,9 @@ export const changeExamStatus = onCall(async (request) => {
     };
 
     if (nextStatus === 'active' && !examData.startsAt) {
-      const durationSeconds = Number(examData.durationSeconds) || (Number(examData.durationMinutes) || 60) * 60;
+      const durationSeconds =
+        Number(examData.durationSeconds) ||
+        (Number(examData.durationMinutes) || 60) * 60;
       const serverNowMs = Date.now();
       updatePayload.startsAt = FieldValue.serverTimestamp();
       updatePayload.endsAt = new Date(serverNowMs + durationSeconds * 1000);
@@ -1366,10 +1781,14 @@ export const changeExamStatus = onCall(async (request) => {
     // Sync PIN lookup
     if (examData.pin) {
       const pinDocRef = db.collection('exam_pin_lookup').doc(examData.pin);
-      transaction.set(pinDocRef, {
-        status: nextStatus,
-        updatedAt: FieldValue.serverTimestamp(),
-      }, { merge: true });
+      transaction.set(
+        pinDocRef,
+        {
+          status: nextStatus,
+          updatedAt: FieldValue.serverTimestamp(),
+        },
+        { merge: true }
+      );
     }
 
     return {
@@ -1391,17 +1810,28 @@ export const changeExamStatus = onCall(async (request) => {
  */
 export const getExamResults = onCall(async (request) => {
   if (!request.auth || !request.auth.uid) {
-    throw new HttpsError('unauthenticated', 'Для просмотра результатов экзамена требуется аутентификация.');
+    throw new HttpsError(
+      'unauthenticated',
+      'Для просмотра результатов экзамена требуется аутентификация.'
+    );
   }
 
-  const isTeacher = Boolean(request.auth.token?.teacher || request.auth.token?.admin);
+  const isTeacher = Boolean(
+    request.auth.token?.teacher || request.auth.token?.admin
+  );
   if (!isTeacher) {
-    throw new HttpsError('permission-denied', 'Доступ разрешён только преподавателям и администраторам.');
+    throw new HttpsError(
+      'permission-denied',
+      'Доступ разрешён только преподавателям и администраторам.'
+    );
   }
 
   const { examId } = request.data || {};
   if (!examId || typeof examId !== 'string' || !examId.trim()) {
-    throw new HttpsError('invalid-argument', 'Идентификатор экзамена (examId) обязателен.');
+    throw new HttpsError(
+      'invalid-argument',
+      'Идентификатор экзамена (examId) обязателен.'
+    );
   }
 
   const cleanExamId = examId.trim();
@@ -1416,7 +1846,10 @@ export const getExamResults = onCall(async (request) => {
 
   const examData = examSnap.data();
   if (examData.teacherId && examData.teacherId !== callerUid && !isAdmin) {
-    throw new HttpsError('permission-denied', 'Вы можете просматривать результаты только собственных экзаменов.');
+    throw new HttpsError(
+      'permission-denied',
+      'Вы можете просматривать результаты только собственных экзаменов.'
+    );
   }
 
   // Load group student list if available
@@ -1439,7 +1872,10 @@ export const getExamResults = onCall(async (request) => {
     userSnaps.forEach((snap) => {
       if (snap.exists) {
         const uData = snap.data();
-        enrolledStudentMap.set(snap.id, uData?.displayName || uData?.name || uData?.email || snap.id);
+        enrolledStudentMap.set(
+          snap.id,
+          uData?.displayName || uData?.name || uData?.email || snap.id
+        );
       }
     });
   }
@@ -1478,14 +1914,21 @@ export const getExamResults = onCall(async (request) => {
   };
 
   const topicTotals = {};
-  const questionIds = Array.isArray(examData.questionIds) ? examData.questionIds : [];
-  const allStudentIds = [...new Set([...enrolledStudentIds, ...sessionsMap.keys()])];
+  const questionIds = Array.isArray(examData.questionIds)
+    ? examData.questionIds
+    : [];
+  const allStudentIds = [
+    ...new Set([...enrolledStudentIds, ...sessionsMap.keys()]),
+  ];
 
   for (const sId of allStudentIds) {
     const studentSessions = sessionsMap.get(sId) || [];
-    studentSessions.sort((a, b) => (a.attemptNumber || 1) - (b.attemptNumber || 1));
+    studentSessions.sort(
+      (a, b) => (a.attemptNumber || 1) - (b.attemptNumber || 1)
+    );
     const session = studentSessions[studentSessions.length - 1]; // latest attempt session
-    const studentName = session?.studentName || enrolledStudentMap.get(sId) || `Ученик ${sId}`;
+    const studentName =
+      session?.studentName || enrolledStudentMap.get(sId) || `Ученик ${sId}`;
 
     if (!session) {
       participants.push({
@@ -1510,7 +1953,8 @@ export const getExamResults = onCall(async (request) => {
       continue;
     }
 
-    const pStatus = session.status === 'submitted' ? 'completed' : session.status;
+    const pStatus =
+      session.status === 'submitted' ? 'completed' : session.status;
     if (session.status === 'submitted') {
       completedCount++;
       const score = Number(session.score ?? session.totalScore ?? 0);
@@ -1554,26 +1998,38 @@ export const getExamResults = onCall(async (request) => {
       attemptsCount: studentSessions.length,
       violationCount: session.violationCount || 0,
       maxViolations: session.maxViolations || 3,
-      disqualifiedAt: session.disqualifiedAt?.toDate ? session.disqualifiedAt.toDate().getTime() : session.disqualifiedAt || null,
+      disqualifiedAt: session.disqualifiedAt?.toDate
+        ? session.disqualifiedAt.toDate().getTime()
+        : session.disqualifiedAt || null,
       disqualificationReason: session.disqualificationReason || null,
       score: session.score ?? session.totalScore ?? 0,
       maxPossibleScore: session.maxPossibleScore ?? 0,
       percentage: session.percentage ?? 0,
       correctAnswersCount: session.correctAnswersCount ?? 0,
-      startedAt: session.startedAt?.toDate ? session.startedAt.toDate().getTime() : session.startedAt,
-      submittedAt: session.submittedAt?.toDate ? session.submittedAt.toDate().getTime() : session.submittedAt,
+      startedAt: session.startedAt?.toDate
+        ? session.startedAt.toDate().getTime()
+        : session.startedAt,
+      submittedAt: session.submittedAt?.toDate
+        ? session.submittedAt.toDate().getTime()
+        : session.submittedAt,
       durationSeconds: session.durationSeconds || null,
     });
   }
 
-  const notStartedCount = allStudentIds.length - (completedCount + inProgressCount + waitingCount);
-  const avgScore = completedCount > 0 ? Math.round((totalScoreSum / completedCount) * 10) / 10 : 0;
-  const avgPct = completedCount > 0 ? Math.round(totalPctSum / completedCount) : 0;
+  const notStartedCount =
+    allStudentIds.length - (completedCount + inProgressCount + waitingCount);
+  const avgScore =
+    completedCount > 0
+      ? Math.round((totalScoreSum / completedCount) * 10) / 10
+      : 0;
+  const avgPct =
+    completedCount > 0 ? Math.round(totalPctSum / completedCount) : 0;
   if (lowestScore === Infinity) lowestScore = 0;
 
   const topicPerformance = {};
   Object.entries(topicTotals).forEach(([tKey, tVal]) => {
-    topicPerformance[tKey] = tVal.maxScore > 0 ? Math.round((tVal.score / tVal.maxScore) * 100) : 0;
+    topicPerformance[tKey] =
+      tVal.maxScore > 0 ? Math.round((tVal.score / tVal.maxScore) * 100) : 0;
   });
 
   const questionsList = [];
@@ -1635,13 +2091,18 @@ export const getStudentExamAnalytics = onCall(async (request) => {
 
   const { examId, studentId } = request.data || {};
   if (!examId || !studentId) {
-    throw new HttpsError('invalid-argument', 'Параметры examId и studentId обязательны.');
+    throw new HttpsError(
+      'invalid-argument',
+      'Параметры examId и studentId обязательны.'
+    );
   }
 
   const cleanExamId = String(examId).trim();
   const cleanStudentId = String(studentId).trim();
   const callerUid = request.auth.uid;
-  const isTeacher = Boolean(request.auth.token?.teacher || request.auth.token?.admin);
+  const isTeacher = Boolean(
+    request.auth.token?.teacher || request.auth.token?.admin
+  );
   const isAdmin = Boolean(request.auth.token?.admin);
 
   const examDocRef = db.collection('exams').doc(cleanExamId);
@@ -1651,8 +2112,15 @@ export const getStudentExamAnalytics = onCall(async (request) => {
   }
 
   const examData = examSnap.data();
-  if (callerUid !== cleanStudentId && (!isTeacher || (examData.teacherId && examData.teacherId !== callerUid && !isAdmin))) {
-    throw new HttpsError('permission-denied', 'У вас нет прав на просмотр этой аналитики.');
+  if (
+    callerUid !== cleanStudentId &&
+    (!isTeacher ||
+      (examData.teacherId && examData.teacherId !== callerUid && !isAdmin))
+  ) {
+    throw new HttpsError(
+      'permission-denied',
+      'У вас нет прав на просмотр этой аналитики.'
+    );
   }
 
   const sessionsQuerySnap = await db
@@ -1662,7 +2130,10 @@ export const getStudentExamAnalytics = onCall(async (request) => {
     .get();
 
   if (sessionsQuerySnap.empty) {
-    throw new HttpsError('not-found', 'Экзаменационная сессия ученика не найдена.');
+    throw new HttpsError(
+      'not-found',
+      'Экзаменационная сессия ученика не найдена.'
+    );
   }
 
   const allSessions = sessionsQuerySnap.docs.map((docSnap) => ({
@@ -1674,7 +2145,8 @@ export const getStudentExamAnalytics = onCall(async (request) => {
 
   const requestedAttempt = Number(request.data.attemptNumber);
   const sessionData = requestedAttempt
-    ? allSessions.find((s) => s.attemptNumber === requestedAttempt) || allSessions[allSessions.length - 1]
+    ? allSessions.find((s) => s.attemptNumber === requestedAttempt) ||
+      allSessions[allSessions.length - 1]
     : allSessions[allSessions.length - 1];
 
   const selectedSessionId = sessionData.id;
@@ -1687,7 +2159,9 @@ export const getStudentExamAnalytics = onCall(async (request) => {
     return {
       id: vDoc.id,
       type: vData.type,
-      timestamp: vData.timestampMs || (vData.timestamp?.toDate ? vData.timestamp.toDate().getTime() : null),
+      timestamp:
+        vData.timestampMs ||
+        (vData.timestamp?.toDate ? vData.timestamp.toDate().getTime() : null),
       attemptNumber: vData.attemptNumber || sessionData.attemptNumber || 1,
       metadata: vData.metadata || {},
     };
@@ -1703,20 +2177,34 @@ export const getStudentExamAnalytics = onCall(async (request) => {
     percentage: s.percentage ?? 0,
     violationCount: s.violationCount || 0,
     maxViolations: s.maxViolations || 3,
-    disqualifiedAt: s.disqualifiedAt?.toDate ? s.disqualifiedAt.toDate().getTime() : s.disqualifiedAt || null,
+    disqualifiedAt: s.disqualifiedAt?.toDate
+      ? s.disqualifiedAt.toDate().getTime()
+      : s.disqualifiedAt || null,
     disqualificationReason: s.disqualificationReason || null,
-    startedAt: s.startedAt?.toDate ? s.startedAt.toDate().getTime() : s.startedAt || null,
-    submittedAt: s.submittedAt?.toDate ? s.submittedAt.toDate().getTime() : s.submittedAt || null,
+    startedAt: s.startedAt?.toDate
+      ? s.startedAt.toDate().getTime()
+      : s.startedAt || null,
+    submittedAt: s.submittedAt?.toDate
+      ? s.submittedAt.toDate().getTime()
+      : s.submittedAt || null,
   }));
 
-  const questionIds = Array.isArray(sessionData.questionOrder) && sessionData.questionOrder.length > 0
-    ? sessionData.questionOrder
-    : (Array.isArray(examData.questionIds) ? examData.questionIds : []);
+  const questionIds =
+    Array.isArray(sessionData.questionOrder) &&
+    sessionData.questionOrder.length > 0
+      ? sessionData.questionOrder
+      : Array.isArray(examData.questionIds)
+        ? examData.questionIds
+        : [];
 
   const uniqueIds = [...new Set(questionIds)];
 
-  const answerRefs = uniqueIds.map((qid) => db.collection('question_answers').doc(qid));
-  const questionRefs = uniqueIds.map((qid) => db.collection('questions').doc(qid));
+  const answerRefs = uniqueIds.map((qid) =>
+    db.collection('question_answers').doc(qid)
+  );
+  const questionRefs = uniqueIds.map((qid) =>
+    db.collection('questions').doc(qid)
+  );
 
   const answerSnaps = await Promise.all(answerRefs.map((ref) => ref.get()));
   const questionSnaps = await Promise.all(questionRefs.map((ref) => ref.get()));
@@ -1733,83 +2221,87 @@ export const getStudentExamAnalytics = onCall(async (request) => {
   });
 
   const studentAnswers = sessionData.answers || {};
-  const questionDetails = [];
-  let correctCount = 0;
-  let partiallyCorrectCount = 0;
-  let incorrectCount = 0;
-  let unansweredCount = 0;
-
-  questionIds.forEach((qid, index) => {
+  const protectedQs = questionIds.map((qid, index) => {
     const qDoc = questionMap.get(qid) || qSnapshots[qid] || {};
     const ansDoc = answerMap.get(qid) || {};
+    return {
+      id: qid,
+      number: typeof qDoc.number === 'number' ? qDoc.number : index + 1,
+      topic: qDoc.topic || 'unknown',
+      difficulty: qDoc.difficulty || 'medium',
+      questionText: qDoc.questionText || `Вопрос ${index + 1}`,
+      options: Array.isArray(qDoc.options) ? qDoc.options : [],
+      ...(qDoc.matching ? { matching: qDoc.matching } : {}),
+      ...(qDoc.contextId ? { contextId: qDoc.contextId } : {}),
+      ...(qDoc.contextTitle ? { contextTitle: qDoc.contextTitle } : {}),
+      ...(qDoc.contextText ? { contextText: qDoc.contextText } : {}),
+      multiple: qDoc.multiple,
+      type: qDoc.type,
+      correctAnswers: Array.isArray(ansDoc.correctAnswers)
+        ? ansDoc.correctAnswers
+        : Array.isArray(qDoc.correctAnswers)
+          ? qDoc.correctAnswers
+          : [],
+      ...(ansDoc.correctMatches !== undefined
+        ? { correctMatches: ansDoc.correctMatches }
+        : {}),
+      explanation: ansDoc.explanation || '',
+    };
+  });
 
-    const rawUserAnswers = Array.isArray(studentAnswers[qid]) ? studentAnswers[qid] : [];
-    const correctAns = Array.isArray(ansDoc.correctAnswers) ? ansDoc.correctAnswers : [];
+  const analyticsEval = evaluateAnswers(studentAnswers, protectedQs, {
+    includeCorrect: true,
+  });
 
-    const isMultiple = Boolean(qDoc.multiple || correctAns.length > 1);
-    const maxPoints = isMultiple ? 2 : 1;
+  const correctCount = analyticsEval.correctAnswersCount;
+  const partiallyCorrectCount = analyticsEval.partialAnswersCount;
+  const incorrectCount = analyticsEval.incorrectAnswersCount;
+  const unansweredCount = analyticsEval.unansweredCount;
 
-    const userSet = new Set(rawUserAnswers);
-    const correctSet = new Set(correctAns);
-
-    let pointsAwarded = 0;
-    let status = 'unanswered';
-
-    if (rawUserAnswers.length === 0) {
-      status = 'unanswered';
-      unansweredCount++;
-    } else {
-      if (!isMultiple) {
-        if (userSet.size === 1 && userSet.has(correctAns[0])) {
-          pointsAwarded = 1;
-          status = 'correct';
-          correctCount++;
-        } else {
-          status = 'incorrect';
-          incorrectCount++;
-        }
-      } else {
-        let omissions = 0;
-        for (const a of correctSet) if (!userSet.has(a)) omissions++;
-        let falsePositives = 0;
-        for (const a of userSet) if (!correctSet.has(a)) falsePositives++;
-        const errs = omissions + falsePositives;
-        if (errs === 0) {
-          pointsAwarded = 2;
-          status = 'correct';
-          correctCount++;
-        } else if (errs === 1) {
-          pointsAwarded = 1;
-          status = 'partially_correct';
-          partiallyCorrectCount++;
-        } else {
-          pointsAwarded = 0;
-          status = 'incorrect';
-          incorrectCount++;
-        }
-      }
-    }
+  const questionDetails = analyticsEval.questionResults.map((r, index) => {
+    const status = r.isUnanswered
+      ? 'unanswered'
+      : r.isCorrect
+        ? 'correct'
+        : r.isPartiallyCorrect
+          ? 'partially_correct'
+          : 'incorrect';
 
     const detailItem = {
       index: index + 1,
-      id: qid,
-      questionText: qDoc.questionText || `Вопрос ${index + 1}`,
-      topic: qDoc.topic || 'unknown',
-      difficulty: qDoc.difficulty || 'medium',
-      multiple: isMultiple,
-      options: Array.isArray(qDoc.options) ? qDoc.options : [],
-      studentAnswer: rawUserAnswers,
+      id: r.id,
+      questionText: r.questionText,
+      topic: r.topic,
+      difficulty: r.difficulty,
+      questionType: r.questionType,
+      multiple: r.isMultipleChoice,
+      isMatching: r.isMatching,
+      options: r.options,
+      ...(r.matching
+        ? {
+            matching: {
+              prompt: r.matching.prompt,
+              left: r.matching.left,
+              right: r.matching.right,
+              ...(isTeacher ? { correctMatches: r.matching.correctMatches } : {}),
+            },
+          }
+        : {}),
+      ...(r.userMatches ? { userMatches: r.userMatches } : {}),
+      ...(r.pairResults ? { pairResults: r.pairResults } : {}),
+      studentAnswer: r.userAnswers,
       status,
-      pointsAwarded,
-      maxPoints,
+      pointsAwarded: r.pointsAwarded,
+      maxPoints: r.maxPoints,
     };
 
     if (isTeacher) {
-      detailItem.correctAnswers = correctAns;
-      detailItem.explanation = ansDoc.explanation || '';
+      detailItem.correctAnswers = r.correctAnswers;
+      if (r.correctMatches) detailItem.correctMatches = r.correctMatches;
+      detailItem.explanation = r.explanation || '';
     }
 
-    questionDetails.push(detailItem);
+    return detailItem;
   });
 
   return {
@@ -1822,11 +2314,14 @@ export const getStudentExamAnalytics = onCall(async (request) => {
       studentId: cleanStudentId,
       studentName: sessionData.studentName || `Ученик ${cleanStudentId}`,
       groupId: sessionData.groupId || examData.groupId || '',
-      status: sessionData.status === 'submitted' ? 'completed' : sessionData.status,
+      status:
+        sessionData.status === 'submitted' ? 'completed' : sessionData.status,
       attemptNumber: sessionData.attemptNumber || 1,
       violationCount: sessionData.violationCount || 0,
       maxViolations: sessionData.maxViolations || 3,
-      disqualifiedAt: sessionData.disqualifiedAt?.toDate ? sessionData.disqualifiedAt.toDate().getTime() : sessionData.disqualifiedAt || null,
+      disqualifiedAt: sessionData.disqualifiedAt?.toDate
+        ? sessionData.disqualifiedAt.toDate().getTime()
+        : sessionData.disqualifiedAt || null,
       disqualificationReason: sessionData.disqualificationReason || null,
       score: sessionData.score ?? sessionData.totalScore ?? 0,
       maxPossibleScore: sessionData.maxPossibleScore ?? 0,
@@ -1835,8 +2330,12 @@ export const getStudentExamAnalytics = onCall(async (request) => {
       partiallyCorrectAnswersCount: partiallyCorrectCount,
       incorrectAnswersCount: incorrectCount,
       unansweredCount,
-      startedAt: sessionData.startedAt?.toDate ? sessionData.startedAt.toDate().getTime() : sessionData.startedAt,
-      submittedAt: sessionData.submittedAt?.toDate ? sessionData.submittedAt.toDate().getTime() : sessionData.submittedAt,
+      startedAt: sessionData.startedAt?.toDate
+        ? sessionData.startedAt.toDate().getTime()
+        : sessionData.startedAt,
+      submittedAt: sessionData.submittedAt?.toDate
+        ? sessionData.submittedAt.toDate().getTime()
+        : sessionData.submittedAt,
       durationSeconds: sessionData.durationSeconds || null,
     },
     attemptsList,
@@ -1845,5 +2344,3 @@ export const getStudentExamAnalytics = onCall(async (request) => {
     questions: questionDetails,
   };
 });
-
-

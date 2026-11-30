@@ -31,7 +31,9 @@ describe('ThemeToggle & ThemeProvider', () => {
     expect(screen.getAllByText('Тёмная').length).toBeGreaterThan(0);
 
     // Click again -> switches back to dark
-    fireEvent.click(screen.getByRole('button', { name: /Переключить на тёмную тему/i }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /Переключить на тёмную тему/i })
+    );
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
   });

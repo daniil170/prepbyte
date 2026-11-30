@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   getTopicById,
+  isMatchingAnswer,
   isMultipleAnswer,
   listTopics,
   questionRepository,
   validateQuestionFormData,
 } from '@features/question-bank';
+import { parseMatchingFromQuestion } from '#scoring-core';
 import styles from './TeacherQuestionFormPage.module.css';
 
 const DEFAULT_FORM_STATE = {
@@ -16,6 +18,11 @@ const DEFAULT_FORM_STATE = {
   type: 'single',
   options: ['', '', '', ''],
   correctAnswers: [0],
+  matching: {
+    left: ['', ''],
+    right: ['', '', ''],
+  },
+  correctMatches: { 0: 0, 1: 1 },
   explanation: '',
 };
 
@@ -46,18 +53,27 @@ export function TeacherQuestionFormPage() {
           return;
         }
 
-        const isMultiple = isMultipleAnswer(q);
+        const isMatching = isMatchingAnswer(q);
+        const isMultiple = !isMatching && isMultipleAnswer(q);
+        const parsedMatching = isMatching ? parseMatchingFromQuestion(q) : null;
         const validTopics = listTopics();
         const fallbackTopic = validTopics[0]?.id || 'python_loops';
         setFormData({
           questionText: q.questionText || '',
           topic: getTopicById(q.topic) ? q.topic : fallbackTopic,
           difficulty: q.difficulty || 'medium',
-          type: isMultiple ? 'multiple' : 'single',
-          options: q.options ? [...q.options] : ['', ''],
+          type: isMatching ? 'matching' : isMultiple ? 'multiple' : 'single',
+          options: q.options ? [...q.options] : ['', '', '', ''],
           correctAnswers: Array.isArray(q.correctAnswers)
             ? [...q.correctAnswers]
             : [0],
+          matching: parsedMatching
+            ? {
+                left: [...parsedMatching.left],
+                right: [...parsedMatching.right],
+              }
+            : { left: ['', ''], right: ['', '', ''] },
+          correctMatches: parsedMatching?.correctMatches || { 0: 0, 1: 1 },
           explanation: q.explanation || '',
         });
       })
@@ -170,16 +186,35 @@ export function TeacherQuestionFormPage() {
     setIsSaving(true);
 
     try {
-      const payload = {
-        id: isEditMode ? questionId : undefined,
-        questionText: formData.questionText.trim(),
-        topic: formData.topic.trim(),
-        difficulty: formData.difficulty,
-        multiple: formData.type === 'multiple',
-        options: formData.options.map((opt) => opt.trim()),
-        correctAnswers: formData.correctAnswers,
-        explanation: formData.explanation.trim() || 'Пояснение к вопросу',
-      };
+      const payload =
+        formData.type === 'matching'
+          ? {
+              id: isEditMode ? questionId : undefined,
+              questionText: formData.questionText.trim(),
+              topic: formData.topic.trim(),
+              difficulty: formData.difficulty,
+              type: 'matching',
+              multiple: false,
+              options: [],
+              matching: {
+                left: formData.matching.left.map((x) => x.trim()),
+                right: formData.matching.right.map((x) => x.trim()),
+              },
+              correctMatches: { ...formData.correctMatches },
+              correctAnswers: Object.values(formData.correctMatches),
+              explanation: formData.explanation.trim() || 'Пояснение к вопросу',
+            }
+          : {
+              id: isEditMode ? questionId : undefined,
+              questionText: formData.questionText.trim(),
+              topic: formData.topic.trim(),
+              difficulty: formData.difficulty,
+              type: formData.type,
+              multiple: formData.type === 'multiple',
+              options: formData.options.map((opt) => opt.trim()),
+              correctAnswers: formData.correctAnswers,
+              explanation: formData.explanation.trim() || 'Пояснение к вопросу',
+            };
 
       await questionRepository.saveQuestion(payload);
       navigate('/teacher/questions');
@@ -310,6 +345,7 @@ export function TeacherQuestionFormPage() {
             >
               <option value="single">single (Один ответ)</option>
               <option value="multiple">multiple (Несколько ответов)</option>
+              <option value="matching">matching (Соответствие)</option>
             </select>
             {formErrors.type && (
               <span className={styles.errorText}>{formErrors.type}</span>
@@ -317,14 +353,109 @@ export function TeacherQuestionFormPage() {
           </div>
         </div>
 
-        {/* Options Section */}
+        {/* Options or Matching Section */}
+        {formData.type === 'matching' ? (
+          <div className={styles.optionsSection}>
+            <div className={styles.optionsHeader}>
+              <h2 className={styles.sectionTitle}>
+                Пары соответствия <span className={styles.required}>*</span>
+              </h2>
+              <span className={styles.sectionSubtitle}>
+                Укажите элементы слева (A, B) и варианты справа (1, 2, 3...)
+              </span>
+            </div>
+
+            {formErrors.matchingLeft && (
+              <div className={styles.errorText}>{formErrors.matchingLeft}</div>
+            )}
+            {formErrors.matchingRight && (
+              <div className={styles.errorText}>{formErrors.matchingRight}</div>
+            )}
+            {formErrors.correctMatches && (
+              <div className={styles.errorText}>{formErrors.correctMatches}</div>
+            )}
+
+            <div className={styles.optionsList}>
+              {formData.matching.left.map((leftVal, lIdx) => {
+                const letter = String.fromCharCode(65 + lIdx);
+                return (
+                  <div key={lIdx} className={styles.optionRow}>
+                    <span className={styles.optionBadge}>Позиция {letter}</span>
+                    <div className={styles.optionInputWrapper}>
+                      <input
+                        type="text"
+                        className={styles.input}
+                        placeholder={`Элемент ${letter}...`}
+                        value={leftVal}
+                        onChange={(e) => {
+                          const nextLeft = [...formData.matching.left];
+                          nextLeft[lIdx] = e.target.value;
+                          setFormData((prev) => ({
+                            ...prev,
+                            matching: { ...prev.matching, left: nextLeft },
+                          }));
+                        }}
+                      />
+                    </div>
+                    <select
+                      className={styles.select}
+                      aria-label={`Правильный вариант для ${letter}`}
+                      value={formData.correctMatches[lIdx] ?? 0}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          correctMatches: {
+                            ...prev.correctMatches,
+                            [lIdx]: Number(e.target.value),
+                          },
+                        }))
+                      }
+                    >
+                      {formData.matching.right.map((_, rIdx) => (
+                        <option key={rIdx} value={rIdx}>
+                          → Вариант {rIdx + 1}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className={styles.optionsList} style={{ marginTop: 12 }}>
+              {formData.matching.right.map((rightVal, rIdx) => (
+                <div key={rIdx} className={styles.optionRow}>
+                  <span className={styles.optionBadge}>Вариант {rIdx + 1}</span>
+                  <div className={styles.optionInputWrapper}>
+                    <input
+                      type="text"
+                      className={styles.input}
+                      placeholder={`Текст варианта ${rIdx + 1}...`}
+                      value={rightVal}
+                      onChange={(e) => {
+                        const nextRight = [...formData.matching.right];
+                        nextRight[rIdx] = e.target.value;
+                        setFormData((prev) => ({
+                          ...prev,
+                          matching: { ...prev.matching, right: nextRight },
+                        }));
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
         <div className={styles.optionsSection}>
           <div className={styles.optionsHeader}>
             <h2 className={styles.sectionTitle}>
               Варианты ответов <span className={styles.required}>*</span>
             </h2>
             <span className={styles.sectionSubtitle}>
-              Отметьте правильные варианты ({formData.type === 'single' ? 'ровно один' : 'один или несколько'})
+              Отметьте правильные варианты (
+              {formData.type === 'single' ? 'ровно один' : 'один или несколько'}
+              )
             </span>
           </div>
 
@@ -332,7 +463,9 @@ export function TeacherQuestionFormPage() {
             <div className={styles.errorText}>{formErrors.options}</div>
           )}
           {formErrors.optionsDuplicate && (
-            <div className={styles.errorText}>{formErrors.optionsDuplicate}</div>
+            <div className={styles.errorText}>
+              {formErrors.optionsDuplicate}
+            </div>
           )}
           {formErrors.correctAnswers && (
             <div className={styles.errorText}>{formErrors.correctAnswers}</div>
@@ -402,6 +535,7 @@ export function TeacherQuestionFormPage() {
             </button>
           )}
         </div>
+        )}
 
         {/* Explanation */}
         <div className={styles.formGroup}>

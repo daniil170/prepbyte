@@ -79,4 +79,39 @@ describe('AnswerOptions', () => {
     fireEvent.click(optionText);
     expect(handleSelect).toHaveBeenCalledWith(1);
   });
+
+  it('renders interactive pair-matching buttons and passes leftIndex metadata', () => {
+    const handleSelect = vi.fn();
+    render(
+      <AnswerOptions
+        isMatching={true}
+        matching={{
+          left: ['HTTP', 'SSH'],
+          right: ['21', '22', '80', '443'],
+        }}
+        selectedAnswers={{ 0: 2 }}
+        onSelect={handleSelect}
+      />
+    );
+
+    const groupA = screen.getByRole('group', {
+      name: 'Выбор соответствия для A',
+    });
+    const groupB = screen.getByRole('group', {
+      name: 'Выбор соответствия для B',
+    });
+    expect(groupA).toBeInTheDocument();
+    expect(groupB).toBeInTheDocument();
+
+    const selectedBtnA = Array.from(groupA.querySelectorAll('button')).find(
+      (btn) => btn.getAttribute('aria-pressed') === 'true'
+    );
+    expect(selectedBtnA?.textContent?.trim()).toBe('3');
+
+    const btn2InB = Array.from(groupB.querySelectorAll('button')).find(
+      (btn) => btn.textContent?.trim() === '2'
+    );
+    fireEvent.click(btn2InB);
+    expect(handleSelect).toHaveBeenCalledWith(1, { leftIndex: 1 });
+  });
 });

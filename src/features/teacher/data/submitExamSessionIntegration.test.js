@@ -91,7 +91,11 @@ describe('Secure Exam Backend Integration & End-to-End Tests', () => {
   const sampleQuestions = {
     q1: { topic: 'python', questionText: 'Q1?', options: ['A', 'B', 'C', 'D'] },
     q2: { topic: 'sql', questionText: 'Q2?', options: ['A', 'B', 'C', 'D'] },
-    q3: { topic: 'networks', questionText: 'Q3?', options: ['A', 'B', 'C', 'D'] },
+    q3: {
+      topic: 'networks',
+      questionText: 'Q3?',
+      options: ['A', 'B', 'C', 'D'],
+    },
   };
 
   it('1. End-to-End Student Exam Submission Flow: Scores authoritatively from protected answers', async () => {
@@ -118,11 +122,10 @@ describe('Secure Exam Backend Integration & End-to-End Tests', () => {
       q3: [0], // wrong (0/1 pt)
     };
 
-    const result = await submitExamSessionService(
-      db,
-      studentAuth,
-      { sessionId: 'exam1_student1', answers: studentAnswers }
-    );
+    const result = await submitExamSessionService(db, studentAuth, {
+      sessionId: 'exam1_student1',
+      answers: studentAnswers,
+    });
 
     expect(result.totalScore).toBe(3);
     expect(result.maxPossibleScore).toBe(4); // 1 + 2 + 1 = 4
@@ -155,12 +158,13 @@ describe('Secure Exam Backend Integration & End-to-End Tests', () => {
     const studentAAuth = { uid: 'studentA' };
 
     await expect(
-      submitExamSessionService(
-        db,
-        studentAAuth,
-        { sessionId: 'exam1_studentB', answers: { q1: [0] } }
-      )
-    ).rejects.toThrow('Вы не являетесь владельцем этой экзаменационной сессии.');
+      submitExamSessionService(db, studentAAuth, {
+        sessionId: 'exam1_studentB',
+        answers: { q1: [0] },
+      })
+    ).rejects.toThrow(
+      'Вы не являетесь владельцем этой экзаменационной сессии.'
+    );
   });
 
   it('3. Input Tampering: Ignores client-supplied fake scores and invalid question IDs', async () => {
@@ -224,11 +228,10 @@ describe('Secure Exam Backend Integration & End-to-End Tests', () => {
     });
 
     const studentAuth = { uid: 'student1' };
-    const result = await submitExamSessionService(
-      db,
-      studentAuth,
-      { sessionId: 'exam1_student1', answers: { q1: [3] } }
-    );
+    const result = await submitExamSessionService(db, studentAuth, {
+      sessionId: 'exam1_student1',
+      answers: { q1: [3] },
+    });
 
     expect(result.alreadySubmitted).toBe(true);
     expect(result.totalScore).toBe(4);

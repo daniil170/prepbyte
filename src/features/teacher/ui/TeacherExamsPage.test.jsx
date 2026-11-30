@@ -31,7 +31,9 @@ describe('TeacherExamsPage component', () => {
 
     expect(screen.getByText('Экзамены и тестирования')).toBeInTheDocument();
     expect(screen.getByText('+ Создать экзамен')).toBeInTheDocument();
-    expect(screen.getByText(/У вас пока нет созданных экзаменов/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/У вас пока нет созданных экзаменов/)
+    ).toBeInTheDocument();
   });
 
   it('renders exam cards with PIN and action buttons', () => {

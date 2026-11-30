@@ -25,10 +25,7 @@ import {
   TeacherQuestionsPage,
   TeacherQuestionFormPage,
 } from '@features/teacher';
-import {
-  StudentExamJoinPage,
-  StudentExamPage,
-} from '@features/exams';
+import { StudentExamJoinPage, StudentExamPage } from '@features/exams';
 import LandingPage from './pages/LandingPage';
 import HomePage from './pages/HomePage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';

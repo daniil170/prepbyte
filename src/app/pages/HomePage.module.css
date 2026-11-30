@@ -50,7 +50,9 @@
   display: flex;
   align-items: center;
   text-decoration: none;
-  transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
   padding: 4px 8px 4px 4px;
 }
 

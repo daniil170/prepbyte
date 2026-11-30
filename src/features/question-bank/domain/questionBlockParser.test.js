@@ -458,4 +458,265 @@ C) Монитор
     expect(items[0].questionText).toContain('Уровни OSI:');
     expect(items[0].questionText).toContain('Функции:');
   });
+
+  it('correctly maps Cyrillic Б, Г, Д and numeric keys to Latin options', () => {
+    const text = `
+1. Вопрос один
+A. Вариант 1
+B. Вариант 2
+C. Вариант 3
+D. Вариант 4
+Ответ: Б
+
+2. Вопрос два
+A. Вариант 1
+B. Вариант 2
+C. Вариант 3
+D. Вариант 4
+Ответ: Г
+
+3. Вопрос три
+A. Вариант 1
+B. Вариант 2
+C. Вариант 3
+D. Вариант 4
+Ответ: Д
+
+4. Вопрос четыре
+A. Вариант 1
+B. Вариант 2
+C. Вариант 3
+D. Вариант 4
+Ответ: 2
+`;
+    const { items } = parseQuestionBlocks(text);
+    expect(items).toHaveLength(4);
+    // Б -> option B (index 1)
+    expect(items[0].correctAnswers).toEqual([1]);
+    expect(items[0].status).toBe('ok');
+    // Г -> option D (index 3)
+    expect(items[1].correctAnswers).toEqual([3]);
+    expect(items[1].status).toBe('ok');
+    // Д (with 4 options) -> option D (index 3)
+    expect(items[2].correctAnswers).toEqual([3]);
+    expect(items[2].status).toBe('ok');
+    // '2' (1-based index) -> option B (index 1)
+    expect(items[3].correctAnswers).toEqual([1]);
+    expect(items[3].status).toBe('ok');
+  });
+
+  it('correctly resolves Cyrillic В to index 2 (C) when document has Cyrillic alphabet sequence', () => {
+    const text = `
+1. Вопрос 1
+A. Вариант 1
+B. Вариант 2
+C. Вариант 3
+D. Вариант 4
+
+2. Вопрос 2
+A. Вариант 1
+B. Вариант 2
+C. Вариант 3
+D. Вариант 4
+
+3. Вопрос 3
+A. Вариант 1
+B. Вариант 2
+C. Вариант 3
+D. Вариант 4
+
+Ответы:
+1. А
+2. Б
+3. В
+`;
+    const { items } = parseQuestionBlocks(text);
+    expect(items).toHaveLength(3);
+    expect(items[0].correctAnswers).toEqual([0]);
+    // Question 2: Б -> B (index 1)
+    expect(items[1].correctAnswers).toEqual([1]);
+    // Question 3: В in Cyrillic alphabet sequence -> C (index 2)
+    expect(items[2].correctAnswers).toEqual([2]);
+    expect(items[2].status).toBe('ok');
+  });
+
+  it('parses horizontal two-row answer key tables correctly', () => {
+    const text = `
+1. Вопрос 1
+A. Вариант 1
+B. Вариант 2
+C. Вариант 3
+D. Вариант 4
+
+2. Вопрос 2
+A. Вариант 1
+B. Вариант 2
+C. Вариант 3
+D. Вариант 4
+
+3. Вопрос 3
+A. Вариант 1
+B. Вариант 2
+C. Вариант 3
+D. Вариант 4
+
+Таблица ответов:
+№ 1 2 3
+Ответ A C B
+`;
+    const { items } = parseQuestionBlocks(text);
+    expect(items).toHaveLength(3);
+    expect(items[0].correctAnswers).toEqual([0]);
+    expect(items[1].correctAnswers).toEqual([2]);
+    expect(items[2].correctAnswers).toEqual([1]);
+    expect(items.every((it) => it.status === 'ok')).toBe(true);
+  });
+
+  it('parses Kazakh answer key headers and keywords properly', () => {
+    const text = `
+1. Бірінші сұрақ
+A) Бірінші
+B) Екінші
+C) Үшінші
+D) Төртінші
+
+2. Екінші сұрақ
+A) Жауап А
+B) Жауап В
+C) Жауап С
+D) Жауап D
+
+Дұрыс жауаптар:
+1 - A
+2 - C және D
+`;
+    const { items } = parseQuestionBlocks(text);
+    expect(items).toHaveLength(2);
+    expect(items[0].correctAnswers).toEqual([0]);
+    expect(items[1].correctAnswers).toEqual([2, 3]);
+    expect(items.every((it) => it.status === 'ok')).toBe(true);
+  });
+
+  it('parses matching keys with spaced hyphens and inverted number-letter order', () => {
+    const text = `
+31. Сәйкестікті анықтаңыз:
+А) Термин 1
+В) Термин 2
+1. Анықтама 1
+2. Анықтама 2
+
+Жауап кілті:
+31 A - 2, B - 1
+`;
+    const { items } = parseQuestionBlocks(text);
+    expect(items).toHaveLength(1);
+    expect(items[0].number).toBe(31);
+    expect(items[0].status).toBe('ok');
+    expect(items[0].options).toHaveLength(4);
+    expect(items[0].options[items[0].correctAnswers[0]]).toBe('А-2, В-1');
+  });
+
+  it('parses pipe-separated multi-column tables with Part 1/2/3 key sub-headers', () => {
+    const text = `
+1. Вопрос 1
+A) 1
+B) 2
+C) 3
+D) 4
+
+2. Вопрос 2
+A) 1
+B) 2
+C) 3
+D) 4
+
+31. Соотнесите:
+A) X
+B) Y
+1) 1
+2) 2
+3) 3
+
+Ключи к тесту (Вариант 4)
+Ответы на Часть 1
+Вопрос | Ответ | Вопрос | Ответ
+1 | B | 2 | D
+Ответы на Часть 2 и Часть 3
+Вопрос | Ответ
+31 | A-3, B-1
+`;
+    const { items } = parseQuestionBlocks(text);
+    expect(items).toHaveLength(3);
+    expect(items[0].correctAnswers).toEqual([1]);
+    expect(items[1].correctAnswers).toEqual([3]);
+    expect(items[2].correctAnswers).toHaveLength(1);
+    expect(items[2].options[items[2].correctAnswers[0]]).toBe('А-3, В-1');
+    expect(items.every((it) => it.status === 'ok')).toBe(true);
+  });
+
+  it('handles Part 2 restarting numbering at 1..5 for questions 31..35 and wrapped PDF keys', () => {
+    const text = `
+30. Вопрос 30
+A) Да
+B) Нет
+
+Часть 2. Задания на соответствие (Вопросы 31–35)
+1. Соотнесите уровень 1:
+A) L1
+B) L2
+1) P1
+2) P2
+2. Соотнесите уровень 2:
+A) L3
+B) L4
+1) P3
+2) P4
+
+Часть 3. Множественный выбор (Вопросы 36–40)
+36. Выберите два:
+A) 1
+B) 2
+C) 3
+
+Ключи правильных ответов (Вариант 5)
+Часть 1 21 - 30 30 - B
+Часть 2 31 - 35 31 : A - 2, B - 1 | 32 :
+31 - 35
+A - 1, B - 2
+Часть 3 36 - 40 36 : A, C
+`;
+    const { items } = parseQuestionBlocks(text);
+    expect(items.map((it) => it.number)).toEqual([30, 31, 32, 36]);
+    expect(items[0].correctAnswers).toEqual([1]);
+    expect(items[1].options[items[1].correctAnswers[0]]).toBe('А-2, В-1');
+    expect(items[2].options[items[2].correctAnswers[0]]).toBe('А-1, В-2');
+    expect(items[3].correctAnswers).toEqual([0, 2]);
+    expect(items.every((it) => it.status === 'ok')).toBe(true);
+  });
+
+  it('prepends shared context block for questions 26-30 and handles bulleted Google Docs keys', () => {
+    const text = `
+Контекст для заданий 26–30: Таблица Courses
+| id | title |
+| 1 | Python |
+
+26. Какой курс 1?
+A) Python
+B) SQL
+
+27. Сколько курсов?
+A) 1
+B) 2
+
+Ключ ответов (для самопроверки)
+Часть 1 (1–30):
+• A | 27. B
+`;
+    const { items } = parseQuestionBlocks(text);
+    expect(items).toHaveLength(2);
+    expect(items[0].questionText).toContain('Таблица Courses');
+    expect(items[1].questionText).toContain('Таблица Courses');
+    expect(items[0].correctAnswers).toEqual([0]);
+    expect(items[1].correctAnswers).toEqual([1]);
+  });
 });

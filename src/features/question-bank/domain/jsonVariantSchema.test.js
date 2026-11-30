@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  validateCanonicalJsonVariant,
-  validateCanonicalQuestion,
-} from './jsonVariantSchema.js';
+import { validateCanonicalJsonVariant } from './jsonVariantSchema.js';
 
 function createValidVariant() {
   const questions = [];
@@ -25,7 +22,13 @@ function createValidVariant() {
     questions.push({
       number: i,
       questionText: `Множественный вопрос №${i} по информатике?`,
-      options: ['Вариант A', 'Вариант B', 'Вариант C', 'Вариант D', 'Вариант E'],
+      options: [
+        'Вариант A',
+        'Вариант B',
+        'Вариант C',
+        'Вариант D',
+        'Вариант E',
+      ],
       correctAnswers: [0, 1, 2],
       explanation: `Пояснение к множественному вопросу №${i}`,
       topic: 'network_protocols',
@@ -74,7 +77,9 @@ describe('jsonVariantSchema', () => {
 
     const result = validateCanonicalJsonVariant(variant);
     expect(result.isValid).toBe(false);
-    expect(result.errors.some((e) => e.includes('ровно 40 заданий'))).toBe(true);
+    expect(result.errors.some((e) => e.includes('ровно 40 заданий'))).toBe(
+      true
+    );
   });
 
   it('fails when Part 1 question has more than 1 correct answer', () => {
@@ -83,7 +88,9 @@ describe('jsonVariantSchema', () => {
 
     const result = validateCanonicalJsonVariant(variant);
     expect(result.isValid).toBe(false);
-    expect(result.errors.some((e) => e.includes('Задание #1 (Часть 1)'))).toBe(true);
+    expect(result.errors.some((e) => e.includes('Задание #1 (Часть 1)'))).toBe(
+      true
+    );
   });
 
   it('fails when Part 1 question has incorrect options count (not 4)', () => {
@@ -92,7 +99,9 @@ describe('jsonVariantSchema', () => {
 
     const result = validateCanonicalJsonVariant(variant);
     expect(result.isValid).toBe(false);
-    expect(result.errors.some((e) => e.includes('ровно 4 варианта ответа'))).toBe(true);
+    expect(
+      result.errors.some((e) => e.includes('ровно 4 варианта ответа'))
+    ).toBe(true);
   });
 
   it('fails when Part 2 question has less than 2 or more than 3 correct answers', () => {
@@ -101,7 +110,9 @@ describe('jsonVariantSchema', () => {
 
     const result = validateCanonicalJsonVariant(variant);
     expect(result.isValid).toBe(false);
-    expect(result.errors.some((e) => e.includes('Задание #31 (Часть 2)'))).toBe(true);
+    expect(result.errors.some((e) => e.includes('Задание #31 (Часть 2)'))).toBe(
+      true
+    );
   });
 
   it('fails when correctAnswers contains out-of-bounds index', () => {
@@ -110,7 +121,11 @@ describe('jsonVariantSchema', () => {
 
     const result = validateCanonicalJsonVariant(variant);
     expect(result.isValid).toBe(false);
-    expect(result.errors.some((e) => e.includes('выходит за пределы допустимого диапазона'))).toBe(true);
+    expect(
+      result.errors.some((e) =>
+        e.includes('выходит за пределы допустимого диапазона')
+      )
+    ).toBe(true);
   });
 
   it('fails when topic is not a valid slug from topics.js', () => {
@@ -119,12 +134,19 @@ describe('jsonVariantSchema', () => {
 
     const result = validateCanonicalJsonVariant(variant);
     expect(result.isValid).toBe(false);
-    expect(result.errors.some((e) => e.includes('валидный идентификатор темы'))).toBe(true);
+    expect(
+      result.errors.some((e) => e.includes('валидный идентификатор темы'))
+    ).toBe(true);
   });
 
   it('fails when payload is not an object or questions is not array', () => {
     expect(validateCanonicalJsonVariant(null).isValid).toBe(false);
     expect(validateCanonicalJsonVariant('string').isValid).toBe(false);
-    expect(validateCanonicalJsonVariant({ variantId: 'unt-var-2026-10-12-01', title: 'T' }).isValid).toBe(false);
+    expect(
+      validateCanonicalJsonVariant({
+        variantId: 'unt-var-2026-10-12-01',
+        title: 'T',
+      }).isValid
+    ).toBe(false);
   });
 });

@@ -118,9 +118,15 @@ export function createTestSessionRepository(firestore = defaultDb) {
 
     const score = options.score || session.score || null;
     const questionSnapshots =
-      options.questionSnapshots || session.questionSnapshots || session.questionResults || null;
+      options.questionSnapshots ||
+      session.questionSnapshots ||
+      session.questionResults ||
+      null;
     const questionResults =
-      options.questionResults || session.questionResults || session.questionSnapshots || null;
+      options.questionResults ||
+      session.questionResults ||
+      session.questionSnapshots ||
+      null;
 
     const payload = {
       status: 'completed',

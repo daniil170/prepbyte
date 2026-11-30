@@ -10,9 +10,21 @@ export {
   enrichStudentSummary,
   formatActivityDate,
 } from './domain/studentProfile';
-export { createExam, validateExamInput, isExamAccessibleByStudent } from './domain/exam';
-export { EXAM_STATUS, canTransitionExamStatus, transitionExamStatus } from './domain/examLifecycle';
-export { generateExamPin, isValidExamPin, normalizeExamPin } from './domain/examPin';
+export {
+  createExam,
+  validateExamInput,
+  isExamAccessibleByStudent,
+} from './domain/exam';
+export {
+  EXAM_STATUS,
+  canTransitionExamStatus,
+  transitionExamStatus,
+} from './domain/examLifecycle';
+export {
+  generateExamPin,
+  isValidExamPin,
+  normalizeExamPin,
+} from './domain/examPin';
 export {
   createExamSession,
   startExamSession,
@@ -25,18 +37,12 @@ export {
 } from './domain/examSession';
 
 // Data
-export {
-  groupRepository,
-  createGroupRepository,
-} from './data/groupRepository';
+export { groupRepository, createGroupRepository } from './data/groupRepository';
 export {
   teacherStudentRepository,
   createTeacherStudentRepository,
 } from './data/teacherStudentRepository';
-export {
-  examRepository,
-  createExamRepository,
-} from './data/examRepository';
+export { examRepository, createExamRepository } from './data/examRepository';
 export {
   documentToExam,
   examToDocument,
@@ -77,4 +83,3 @@ export { TeacherStudentAnalyticsPage } from './ui/TeacherStudentAnalyticsPage';
 export { TeacherQuestionsPage } from './ui/TeacherQuestionsPage';
 export { TeacherQuestionFormPage } from './ui/TeacherQuestionFormPage';
 export { CreateExamModal } from './ui/CreateExamModal';
-

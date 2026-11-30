@@ -11,7 +11,12 @@ describe('TeacherGroupsPage', () => {
 
   it('renders list of groups with student counts', () => {
     const mockGroups = [
-      { id: 'g1', name: '11 «А» класс', studentIds: ['s1', 's2'], createdAt: Date.now() },
+      {
+        id: 'g1',
+        name: '11 «А» класс',
+        studentIds: ['s1', 's2'],
+        createdAt: Date.now(),
+      },
       { id: 'g2', name: '11 «Б» класс', studentIds: [], createdAt: Date.now() },
     ];
 

@@ -4,7 +4,11 @@ import { useStudentExamSession } from './useStudentExamSession';
 
 vi.mock('@features/auth', () => ({
   useAuth: () => ({
-    user: { id: 'student_123', email: 'student@test.local', name: 'Иван Студент' },
+    user: {
+      id: 'student_123',
+      email: 'student@test.local',
+      name: 'Иван Студент',
+    },
   }),
 }));
 
@@ -30,9 +34,27 @@ describe('useStudentExamSession hook', () => {
   };
 
   const mockQuestions = [
-    { id: 'q1', questionText: 'Вопрос 1', options: ['A', 'B', 'C', 'D'], topic: 'Темы 1', multiple: false },
-    { id: 'q2', questionText: 'Вопрос 2', options: ['X', 'Y', 'Z'], topic: 'Темы 2', multiple: true },
-    { id: 'q3', questionText: 'Вопрос 3', options: ['1', '2', '3', '4'], topic: 'Темы 1', multiple: false },
+    {
+      id: 'q1',
+      questionText: 'Вопрос 1',
+      options: ['A', 'B', 'C', 'D'],
+      topic: 'Темы 1',
+      multiple: false,
+    },
+    {
+      id: 'q2',
+      questionText: 'Вопрос 2',
+      options: ['X', 'Y', 'Z'],
+      topic: 'Темы 2',
+      multiple: true,
+    },
+    {
+      id: 'q3',
+      questionText: 'Вопрос 3',
+      options: ['1', '2', '3', '4'],
+      topic: 'Темы 1',
+      multiple: false,
+    },
   ];
 
   let mockExamRepo;
@@ -76,7 +98,9 @@ describe('useStudentExamSession hook', () => {
       })
     );
 
-    await waitFor(() => expect(result.current.questions).toEqual(mockQuestions));
+    await waitFor(() =>
+      expect(result.current.questions).toEqual(mockQuestions)
+    );
 
     expect(result.current.exam).toEqual(mockExam);
     expect(result.current.session).toEqual(mockSession);
@@ -93,7 +117,9 @@ describe('useStudentExamSession hook', () => {
       })
     );
 
-    await waitFor(() => expect(result.current.questions.length).toBeGreaterThan(0));
+    await waitFor(() =>
+      expect(result.current.questions.length).toBeGreaterThan(0)
+    );
 
     expect(result.current.currentIndex).toBe(0);
 
@@ -118,7 +144,9 @@ describe('useStudentExamSession hook', () => {
       })
     );
 
-    await waitFor(() => expect(result.current.questions.length).toBeGreaterThan(0));
+    await waitFor(() =>
+      expect(result.current.questions.length).toBeGreaterThan(0)
+    );
 
     await act(async () => {
       await result.current.selectAnswer('q1', 2, { multiple: false });
@@ -140,7 +168,9 @@ describe('useStudentExamSession hook', () => {
       })
     );
 
-    await waitFor(() => expect(result.current.questions.length).toBeGreaterThan(0));
+    await waitFor(() =>
+      expect(result.current.questions.length).toBeGreaterThan(0)
+    );
 
     await act(async () => {
       await result.current.selectAnswer('q2', 0, { multiple: true });
@@ -167,7 +197,9 @@ describe('useStudentExamSession hook', () => {
       })
     );
 
-    await waitFor(() => expect(result.current.questions.length).toBeGreaterThan(0));
+    await waitFor(() =>
+      expect(result.current.questions.length).toBeGreaterThan(0)
+    );
 
     await act(async () => {
       await result.current.toggleFlag('q1');
@@ -188,7 +220,9 @@ describe('useStudentExamSession hook', () => {
       })
     );
 
-    await waitFor(() => expect(result.current.questions.length).toBeGreaterThan(0));
+    await waitFor(() =>
+      expect(result.current.questions.length).toBeGreaterThan(0)
+    );
 
     let submitResult;
     await act(async () => {

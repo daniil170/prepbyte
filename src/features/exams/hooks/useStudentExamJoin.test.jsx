@@ -67,6 +67,8 @@ describe('useStudentExamJoin hook', () => {
     });
 
     expect(joinResult).toBeNull();
-    expect(result.current.error).toContain('Введите корректный 6-значный PIN-код');
+    expect(result.current.error).toContain(
+      'Введите корректный 6-значный PIN-код'
+    );
   });
 });

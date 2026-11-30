@@ -23,7 +23,9 @@ describe('TeacherOverviewPage', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText('Загрузка аналитики учителя...')).toBeInTheDocument();
+    expect(
+      screen.getByText('Загрузка аналитики учителя...')
+    ).toBeInTheDocument();
   });
 
   it('renders error state', () => {

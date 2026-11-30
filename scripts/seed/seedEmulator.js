@@ -4,11 +4,18 @@ import { getFirestore } from 'firebase-admin/firestore';
 import { generateCurriculumQuestions } from '../../src/features/question-bank/domain/curriculumGenerator.js';
 
 // 1. Safety Check: Force Emulator Environment Ports
-process.env.FIREBASE_AUTH_EMULATOR_HOST = process.env.FIREBASE_AUTH_EMULATOR_HOST || '127.0.0.1:9099';
-process.env.FIRESTORE_EMULATOR_HOST = process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080';
+process.env.FIREBASE_AUTH_EMULATOR_HOST =
+  process.env.FIREBASE_AUTH_EMULATOR_HOST || '127.0.0.1:9099';
+process.env.FIRESTORE_EMULATOR_HOST =
+  process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080';
 
-if (!process.env.FIREBASE_AUTH_EMULATOR_HOST || !process.env.FIRESTORE_EMULATOR_HOST) {
-  console.error('❌ FATAL: Seed script MUST be run against Firebase Emulator Suite!');
+if (
+  !process.env.FIREBASE_AUTH_EMULATOR_HOST ||
+  !process.env.FIRESTORE_EMULATOR_HOST
+) {
+  console.error(
+    '❌ FATAL: Seed script MUST be run against Firebase Emulator Suite!'
+  );
   process.exit(1);
 }
 
@@ -16,7 +23,10 @@ console.log('🌱 Initializing Firebase Emulator Seed script...');
 console.log(`- Auth Emulator: ${process.env.FIREBASE_AUTH_EMULATOR_HOST}`);
 console.log(`- Firestore Emulator: ${process.env.FIRESTORE_EMULATOR_HOST}`);
 
-const app = getApps().length === 0 ? initializeApp({ projectId: 'prepbyte-ba7f8' }) : getApps()[0];
+const app =
+  getApps().length === 0
+    ? initializeApp({ projectId: 'prepbyte-ba7f8' })
+    : getApps()[0];
 const auth = getAuth(app);
 const db = getFirestore(app);
 
@@ -78,26 +88,32 @@ export async function seedEmulator() {
     }
 
     // Seed Firestore /users document
-    await db.collection('users').doc(u.uid).set({
-      uid: u.uid,
-      email: u.email,
-      name: u.displayName,
-      role: u.role,
-      ...(u.teacherId ? { teacherId: u.teacherId } : {}),
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-    });
+    await db
+      .collection('users')
+      .doc(u.uid)
+      .set({
+        uid: u.uid,
+        email: u.email,
+        name: u.displayName,
+        role: u.role,
+        ...(u.teacherId ? { teacherId: u.teacherId } : {}),
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      });
   }
 
   // --- 2. Seed Classroom Group ---
   const groupId = 'group10a';
-  await db.collection('groups').doc(groupId).set({
-    name: '10A Информатика',
-    teacherId: 'teacher_user_id',
-    studentIds: ['student1_user_id', 'student2_user_id'],
-    createdAt: Date.now(),
-    updatedAt: Date.now(),
-  });
+  await db
+    .collection('groups')
+    .doc(groupId)
+    .set({
+      name: '10A Информатика',
+      teacherId: 'teacher_user_id',
+      studentIds: ['student1_user_id', 'student2_user_id'],
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    });
 
   // --- 3. Seed Full UNT Variants & Question Bank ---
   const variantSlugs = ['#00008', '#10001', '#00002'];
@@ -118,24 +134,30 @@ export async function seedEmulator() {
 
   for (const q of allSeededQuestions) {
     // Write public question data to /questions/{id}
-    await db.collection('questions').doc(q.id).set({
-      topic: q.topic,
-      questionText: q.questionText,
-      options: q.options,
-      multiple: (q.correctAnswers || []).length > 1,
-      difficulty: q.difficulty,
-      variantSlug: q.variantSlug,
-      status: 'active',
-      version: q.version || 1,
-    });
+    await db
+      .collection('questions')
+      .doc(q.id)
+      .set({
+        topic: q.topic,
+        questionText: q.questionText,
+        options: q.options,
+        multiple: (q.correctAnswers || []).length > 1,
+        difficulty: q.difficulty,
+        variantSlug: q.variantSlug,
+        status: 'active',
+        version: q.version || 1,
+      });
 
     // Write protected correct answers to /question_answers/{id}
-    await db.collection('question_answers').doc(q.id).set({
-      questionId: q.id,
-      correctAnswers: q.correctAnswers,
-      explanation: q.explanation,
-      version: q.version || 1,
-    });
+    await db
+      .collection('question_answers')
+      .doc(q.id)
+      .set({
+        questionId: q.id,
+        correctAnswers: q.correctAnswers,
+        explanation: q.explanation,
+        version: q.version || 1,
+      });
   }
 
   // --- 4. Seed Active Exam & PIN Lookup ---
@@ -144,23 +166,27 @@ export async function seedEmulator() {
   const now = Date.now();
   const examQuestionIds = allSeededQuestions.slice(0, 40).map((q) => q.id);
 
-  await db.collection('exams').doc(examId).set({
-    title: 'Тестовый ЕНТ Информатика',
-    description: 'Локальный экзамен для разработки и тестирования в эмуляторе',
-    teacherId: 'teacher_user_id',
-    groupId,
-    groupName: '10A Информатика',
-    questionIds: examQuestionIds,
-    totalQuestions: examQuestionIds.length,
-    durationMinutes: 60,
-    durationSeconds: 3600,
-    pin,
-    status: 'active',
-    startsAt: now,
-    endsAt: now + 3600000,
-    createdAt: now,
-    updatedAt: now,
-  });
+  await db
+    .collection('exams')
+    .doc(examId)
+    .set({
+      title: 'Тестовый ЕНТ Информатика',
+      description:
+        'Локальный экзамен для разработки и тестирования в эмуляторе',
+      teacherId: 'teacher_user_id',
+      groupId,
+      groupName: '10A Информатика',
+      questionIds: examQuestionIds,
+      totalQuestions: examQuestionIds.length,
+      durationMinutes: 60,
+      durationSeconds: 3600,
+      pin,
+      status: 'active',
+      startsAt: now,
+      endsAt: now + 3600000,
+      createdAt: now,
+      updatedAt: now,
+    });
 
   await db.collection('exam_pin_lookup').doc(pin).set({
     examId,

@@ -12,7 +12,7 @@ import {
   CANONICAL_VARIANT_PROMPT_TEXT,
   CANONICAL_PROMPT_PREFIX,
 } from '../domain/canonicalVariantPrompt';
-import exampleVariantJson from '../../../../docs/prompts/example-variant.json';
+import exampleVariantJson from '../domain/exampleVariant.json';
 import styles from './AdminVariantsPage.module.css';
 
 /**
@@ -160,14 +160,22 @@ export function AdminVariantsPage() {
                 <span className={styles.promptGuideBadge}>
                   🤖 ИИ-ПРОМПТ ДЛЯ ГЕНЕРАЦИИ (CANONICAL JSON)
                 </span>
-                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <div
+                  style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}
+                >
                   <button
                     type="button"
                     className={styles.copyPromptBtn}
                     onClick={() => {
                       try {
-                        const jsonStr = JSON.stringify(exampleVariantJson, null, 2);
-                        const blob = new Blob([jsonStr], { type: 'application/json' });
+                        const jsonStr = JSON.stringify(
+                          exampleVariantJson,
+                          null,
+                          2
+                        );
+                        const blob = new Blob([jsonStr], {
+                          type: 'application/json',
+                        });
                         const url = URL.createObjectURL(blob);
                         const a = document.createElement('a');
                         a.href = url;
@@ -184,60 +192,110 @@ export function AdminVariantsPage() {
                     }}
                     title="Скачать файл-эталон example-variant.json для прикрепления к ChatGPT/Claude"
                   >
-                    {exampleDownloaded ? '✓ Файл скачан!' : '⬇️ Скачать эталон (JSON)'}
+                    {exampleDownloaded
+                      ? '✓ Файл скачан!'
+                      : '⬇️ Скачать эталон (JSON)'}
                   </button>
                   <button
                     type="button"
                     className={styles.copyPromptBtn}
                     onClick={() => {
                       if (navigator?.clipboard?.writeText) {
-                        navigator.clipboard.writeText(CANONICAL_VARIANT_PROMPT_TEXT);
+                        navigator.clipboard.writeText(
+                          CANONICAL_VARIANT_PROMPT_TEXT
+                        );
                       }
                       setPromptCopied(true);
                       setTimeout(() => setPromptCopied(false), 2500);
                     }}
                   >
-                    {promptCopied ? '✓ Скопировано в буфер!' : '📋 Скопировать готовый промпт'}
+                    {promptCopied
+                      ? '✓ Скопировано в буфер!'
+                      : '📋 Скопировать готовый промпт'}
                   </button>
                 </div>
               </div>
               <div className={styles.promptGuideDesc}>
-                <p style={{ margin: '0 0 0.35rem 0', fontWeight: 600, color: 'var(--color-text, #ffffff)' }}>
+                <p
+                  style={{
+                    margin: '0 0 0.35rem 0',
+                    fontWeight: 600,
+                    color: 'var(--color-text, #ffffff)',
+                  }}
+                >
                   Инструкция для генерации эталонного пробника ЕНТ:
                 </p>
-                <ol style={{ margin: 0, paddingLeft: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                <ol
+                  style={{
+                    margin: 0,
+                    paddingLeft: '1.25rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.25rem',
+                  }}
+                >
                   <li>
-                    Скопируйте текст промпта ниже (кнопка <strong>«Скопировать готовый промпт»</strong>).
+                    Скопируйте текст промпта ниже (кнопка{' '}
+                    <strong>«Скопировать готовый промпт»</strong>).
                   </li>
                   <li>
-                    Прикрепите к сообщению файл-эталон <strong><code>example-variant.json</code></strong> (кнопка <strong>«⬇️ Скачать эталон (JSON)»</strong> выше).
+                    Прикрепите к сообщению файл-эталон{' '}
+                    <strong>
+                      <code>example-variant.json</code>
+                    </strong>{' '}
+                    (кнопка <strong>«⬇️ Скачать эталон (JSON)»</strong> выше).
                   </li>
                   <li>
                     Добавьте вводную фразу: <em>«{CANONICAL_PROMPT_PREFIX}»</em>
                   </li>
                   <li>
-                    Отправьте в ChatGPT, Claude или Gemini — полученный чистый JSON загрузите в зону <strong>«⚡ Загрузить AI-пробник (Канонический JSON)»</strong> ниже.
+                    Отправьте в ChatGPT, Claude или Gemini — полученный чистый
+                    JSON загрузите в зону{' '}
+                    <strong>
+                      «⚡ Загрузить AI-пробник (Канонический JSON)»
+                    </strong>{' '}
+                    ниже.
                   </li>
                 </ol>
               </div>
               <pre className={styles.promptCodeBlock}>
-{CANONICAL_VARIANT_PROMPT_TEXT}
+                {CANONICAL_VARIANT_PROMPT_TEXT}
               </pre>
             </div>
           </div>
 
           {/* Primary Canonical Ingestion Zone: AI-JSON */}
-          <div className={styles.introCard} style={{ borderLeft: '4px solid #38bdf8' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
+          <div
+            className={styles.introCard}
+            style={{ borderLeft: '4px solid #38bdf8' }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: '0.75rem',
+              }}
+            >
               <div>
-                <h3 className={styles.sectionHeading} style={{ color: '#38bdf8', margin: 0 }}>
+                <h3
+                  className={styles.sectionHeading}
+                  style={{ color: '#38bdf8', margin: 0 }}
+                >
                   ⚡ Загрузить AI-пробник (Канонический JSON)
                 </h3>
-                <p className={styles.sectionDesc} style={{ margin: '0.25rem 0 0 0' }}>
-                  Основной надёжный канал: строгая схема ЕНТ (40 заданий, 50 баллов). Валидация выполняется мгновенно при загрузке.
+                <p
+                  className={styles.sectionDesc}
+                  style={{ margin: '0.25rem 0 0 0' }}
+                >
+                  Основной надёжный канал: строгая схема ЕНТ (40 заданий, 50
+                  баллов). Валидация выполняется мгновенно при загрузке.
                 </p>
               </div>
-              <span className={styles.promptGuideBadge}>РЕКОМЕНДУЕМЫЙ ФОРМАТ</span>
+              <span className={styles.promptGuideBadge}>
+                РЕКОМЕНДУЕМЫЙ ФОРМАТ
+              </span>
             </div>
             <div style={{ marginTop: '1rem' }}>
               <VariantDropzone
@@ -252,12 +310,21 @@ export function AdminVariantsPage() {
 
           {/* Legacy / Manual Document Ingestion Zone */}
           <details className={styles.introCard} style={{ opacity: 0.9 }}>
-            <summary style={{ cursor: 'pointer', fontFamily: 'var(--font-mono, monospace)', fontSize: '0.9rem', fontWeight: 700, color: '#a3a3a3' }}>
+            <summary
+              style={{
+                cursor: 'pointer',
+                fontFamily: 'var(--font-mono, monospace)',
+                fontSize: '0.9rem',
+                fontWeight: 700,
+                color: '#a3a3a3',
+              }}
+            >
               📁 Ручной импорт документов DOCX / PDF (Legacy)
             </summary>
             <div style={{ marginTop: '1rem' }}>
               <p className={styles.sectionDesc}>
-                Используется для ручных тестов или старых вариантов. Текст парсится эвристически с проверкой структуры в редакторе.
+                Используется для ручных тестов или старых вариантов. Текст
+                парсится эвристически с проверкой структуры в редакторе.
               </p>
               <VariantDropzone
                 onFileSelect={handleFileSelect}
@@ -279,22 +346,38 @@ export function AdminVariantsPage() {
             <div className={styles.successBanner} role="status">
               <div>
                 <div className={styles.successText}>
-                  ✓ Успешно записано <strong>{uploadCount}</strong> заданий в Firestore коллекцию <code>questions</code>!
+                  ✓ Успешно записано <strong>{uploadCount}</strong> заданий в
+                  Firestore коллекцию <code>questions</code>!
                 </div>
-                <div style={{ fontSize: '0.85rem', color: '#94a3b8', marginTop: '0.25rem' }}>
-                  Теперь вы можете скачать готовые PDF-бланки для печати и раздачи.
+                <div
+                  style={{
+                    fontSize: '0.85rem',
+                    color: '#94a3b8',
+                    marginTop: '0.25rem',
+                  }}
+                >
+                  Теперь вы можете скачать готовые PDF-бланки для печати и
+                  раздачи.
                 </div>
               </div>
               <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                 <button
                   type="button"
                   className={styles.primaryBtn}
-                  style={{ background: '#38bdf8', color: '#000000', padding: '0.6rem 1rem' }}
+                  style={{
+                    background: '#38bdf8',
+                    color: '#000000',
+                    padding: '0.6rem 1rem',
+                  }}
                   onClick={() =>
                     setExportModal({
                       mode: 'student',
-                      questions: validationResult?.questions || documentQuestions,
-                      meta: validationResult?.meta || { variantId: variantSlug, title: file?.name },
+                      questions:
+                        validationResult?.questions || documentQuestions,
+                      meta: validationResult?.meta || {
+                        variantId: variantSlug,
+                        title: file?.name,
+                      },
                     })
                   }
                 >
@@ -303,12 +386,20 @@ export function AdminVariantsPage() {
                 <button
                   type="button"
                   className={styles.secondaryBtn}
-                  style={{ borderColor: '#f59e0b', color: '#f59e0b', padding: '0.6rem 1rem' }}
+                  style={{
+                    borderColor: '#f59e0b',
+                    color: '#f59e0b',
+                    padding: '0.6rem 1rem',
+                  }}
                   onClick={() =>
                     setExportModal({
                       mode: 'teacher',
-                      questions: validationResult?.questions || documentQuestions,
-                      meta: validationResult?.meta || { variantId: variantSlug, title: file?.name },
+                      questions:
+                        validationResult?.questions || documentQuestions,
+                      meta: validationResult?.meta || {
+                        variantId: variantSlug,
+                        title: file?.name,
+                      },
                     })
                   }
                 >
@@ -470,19 +561,63 @@ export function AdminVariantsPage() {
                     </div>
 
                     {documentStats && includedCount > 0 && (
-                      <div style={{ marginTop: '0.75rem', fontSize: '0.85rem', color: '#a3a3a3', display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-                        <span>📊 Всего: <strong>{documentStats.totalQuestions}</strong></span>
-                        <span>Часть 1 (один): <strong>{documentStats.singleChoiceCount}</strong> (по 1 б.)</span>
-                        <span>Часть 2 (несколько): <strong>{documentStats.multiChoiceCount}</strong> (по 2 б.)</span>
-                        <span>Сумма: <strong style={{ color: documentStats.isStandard40UNT ? '#4ade80' : documentStats.totalQuestions === 40 ? '#f87171' : '#ffffff' }}>{documentStats.totalPoints} {documentStats.isStandard40UNT ? '/ 50 б. (ЕНТ ✓)' : 'б.'}</strong></span>
+                      <div
+                        style={{
+                          marginTop: '0.75rem',
+                          fontSize: '0.85rem',
+                          color: '#a3a3a3',
+                          display: 'flex',
+                          gap: '1rem',
+                          flexWrap: 'wrap',
+                        }}
+                      >
+                        <span>
+                          📊 Всего:{' '}
+                          <strong>{documentStats.totalQuestions}</strong>
+                        </span>
+                        <span>
+                          Часть 1 (один):{' '}
+                          <strong>{documentStats.singleChoiceCount}</strong> (по
+                          1 б.)
+                        </span>
+                        <span>
+                          Часть 2 (несколько):{' '}
+                          <strong>{documentStats.multiChoiceCount}</strong> (по
+                          2 б.)
+                        </span>
+                        <span>
+                          Сумма:{' '}
+                          <strong
+                            style={{
+                              color: documentStats.isStandard40UNT
+                                ? '#4ade80'
+                                : documentStats.totalQuestions === 40
+                                  ? '#f87171'
+                                  : '#ffffff',
+                            }}
+                          >
+                            {documentStats.totalPoints}{' '}
+                            {documentStats.isStandard40UNT
+                              ? '/ 50 б. (ЕНТ ✓)'
+                              : 'б.'}
+                          </strong>
+                        </span>
                       </div>
                     )}
 
-                    {documentStats && documentStats.totalQuestions === 40 && !documentStats.isStandard40UNT && (
-                      <div className={styles.validationNotice} style={{ color: '#fbbf24', marginTop: '0.5rem' }}>
-                        ⚠️ Внимание: в варианте из 40 заданий сумма баллов составляет {documentStats.totalPoints} из 50 стандартных. Для ЕНТ требуется ровно 30 одиночных (1 б.) и 10 множественных (2 б.) заданий.
-                      </div>
-                    )}
+                    {documentStats &&
+                      documentStats.totalQuestions === 40 &&
+                      !documentStats.isStandard40UNT && (
+                        <div
+                          className={styles.validationNotice}
+                          style={{ color: '#fbbf24', marginTop: '0.5rem' }}
+                        >
+                          ⚠️ Внимание: в варианте из 40 заданий сумма баллов
+                          составляет {documentStats.totalPoints} из 50
+                          стандартных. Для ЕНТ требуется ровно 30 одиночных (1
+                          б.) и 10 множественных (2 б.) заданий.
+                        </div>
+                      )}
 
                     {!canSaveDocument && includedCount > 0 && (
                       <div className={styles.validationNotice}>
@@ -523,7 +658,10 @@ export function AdminVariantsPage() {
 
               {/* Actions row */}
               {!uploadSuccess && (
-                <div className={styles.actionsBar} style={{ flexWrap: 'wrap', gap: '0.75rem' }}>
+                <div
+                  className={styles.actionsBar}
+                  style={{ flexWrap: 'wrap', gap: '0.75rem' }}
+                >
                   <button
                     type="button"
                     className={styles.primaryBtn}
@@ -541,7 +679,10 @@ export function AdminVariantsPage() {
                       setExportModal({
                         mode: 'student',
                         questions: validationResult.questions,
-                        meta: validationResult.meta || { variantId: variantSlug, title: file?.name },
+                        meta: validationResult.meta || {
+                          variantId: variantSlug,
+                          title: file?.name,
+                        },
                       })
                     }
                     disabled={validationResult.questions.length === 0}
@@ -555,7 +696,10 @@ export function AdminVariantsPage() {
                       setExportModal({
                         mode: 'teacher',
                         questions: validationResult.questions,
-                        meta: validationResult.meta || { variantId: variantSlug, title: file?.name },
+                        meta: validationResult.meta || {
+                          variantId: variantSlug,
+                          title: file?.name,
+                        },
                       })
                     }
                     disabled={validationResult.questions.length === 0}

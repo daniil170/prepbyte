@@ -21,7 +21,13 @@ export function TestingProvider({
       submitExamSession,
       now,
     }),
-    [sessionRepository, questionRepository, exposureRepository, submitExamSession, now]
+    [
+      sessionRepository,
+      questionRepository,
+      exposureRepository,
+      submitExamSession,
+      now,
+    ]
   );
 
   return (

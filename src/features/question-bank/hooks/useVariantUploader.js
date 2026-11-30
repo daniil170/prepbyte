@@ -254,7 +254,8 @@ export function useVariantUploader({
             typeof parsed === 'object' &&
             ((typeof parsed.variantId === 'string' &&
               VARIANT_ID_REGEX.test(parsed.variantId.trim())) ||
-              (Array.isArray(parsed.questions) && parsed.questions.length === 40));
+              (Array.isArray(parsed.questions) &&
+                parsed.questions.length === 40));
 
           if (isCanonical) {
             const canonicalResult = validateCanonicalJsonVariant(parsed);
@@ -472,6 +473,7 @@ export function useVariantUploader({
     includedQuestions.forEach((q) => {
       const isMulti =
         q.type === 'multiple' ||
+        (typeof q.number === 'number' && q.number >= 31 && q.number <= 40) ||
         (Array.isArray(q.correctAnswers) && q.correctAnswers.length > 1);
       if (isMulti) {
         multiChoiceCount += 1;
@@ -537,7 +539,9 @@ export function useVariantUploader({
             'cpu_memory';
           const isMultiple =
             q.type === 'multiple' ||
-            (typeof q.number === 'number' && q.number >= 31 && q.number <= 40) ||
+            (typeof q.number === 'number' &&
+              q.number >= 31 &&
+              q.number <= 40) ||
             (Array.isArray(q.correctAnswers) && q.correctAnswers.length > 1);
 
           return {

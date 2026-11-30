@@ -103,7 +103,9 @@ export function useTeacherExams({
           } else if (allQuestions && allQuestions.length > 0) {
             questionIds = allQuestions.map((q) => q.id);
           } else {
-            const generated = generateCurriculumQuestions({ mode: 'full_exam' });
+            const generated = generateCurriculumQuestions({
+              mode: 'full_exam',
+            });
             if (questionRepo.saveQuestionsBatch) {
               await questionRepo.saveQuestionsBatch(generated);
             }

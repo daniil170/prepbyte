@@ -8,7 +8,13 @@ vi.mock('../hooks/useTeacherExamResults');
 
 describe('TeacherExamResultsPage component', () => {
   const mockState = {
-    exam: { id: 'exam1', title: 'Экзамен по Информатике', groupName: '10-А', totalQuestions: 10, status: 'finished' },
+    exam: {
+      id: 'exam1',
+      title: 'Экзамен по Информатике',
+      groupName: '10-А',
+      totalQuestions: 10,
+      status: 'finished',
+    },
     summary: {
       totalParticipants: 2,
       completedCount: 1,
@@ -19,14 +25,38 @@ describe('TeacherExamResultsPage component', () => {
       averagePercentage: 90,
       highestScore: 9,
       lowestScore: 9,
-      scoreDistribution: { '0-20%': 0, '21-40%': 0, '41-60%': 0, '61-80%': 0, '81-100%': 1 },
+      scoreDistribution: {
+        '0-20%': 0,
+        '21-40%': 0,
+        '41-60%': 0,
+        '61-80%': 0,
+        '81-100%': 1,
+      },
       topicPerformance: { python_loops: 90 },
       easiestQuestions: [],
       hardestQuestions: [],
     },
     participants: [
-      { studentId: 's1', studentName: 'Иван Иванов', status: 'completed', score: 9, maxPossibleScore: 10, percentage: 90, startedAt: 1000, submittedAt: 2000 },
-      { studentId: 's2', studentName: 'Мария Сидорова', status: 'in_progress', score: 0, maxPossibleScore: 0, percentage: 0, startedAt: 1000, submittedAt: null },
+      {
+        studentId: 's1',
+        studentName: 'Иван Иванов',
+        status: 'completed',
+        score: 9,
+        maxPossibleScore: 10,
+        percentage: 90,
+        startedAt: 1000,
+        submittedAt: 2000,
+      },
+      {
+        studentId: 's2',
+        studentName: 'Мария Сидорова',
+        status: 'in_progress',
+        score: 0,
+        maxPossibleScore: 0,
+        percentage: 0,
+        startedAt: 1000,
+        submittedAt: null,
+      },
     ],
     allParticipantsCount: 2,
     searchQuery: '',
@@ -42,17 +72,25 @@ describe('TeacherExamResultsPage component', () => {
   };
 
   it('renders summary cards, topic chart, and participants table', () => {
-    vi.spyOn(useTeacherExamResultsModule, 'useTeacherExamResults').mockReturnValue(mockState);
+    vi.spyOn(
+      useTeacherExamResultsModule,
+      'useTeacherExamResults'
+    ).mockReturnValue(mockState);
 
     render(
       <MemoryRouter initialEntries={['/teacher/exams/exam1/results']}>
         <Routes>
-          <Route path="/teacher/exams/:examId/results" element={<TeacherExamResultsPage />} />
+          <Route
+            path="/teacher/exams/:examId/results"
+            element={<TeacherExamResultsPage />}
+          />
         </Routes>
       </MemoryRouter>
     );
 
-    expect(screen.getByText('Результаты: Экзамен по Информатике')).toBeInTheDocument();
+    expect(
+      screen.getByText('Результаты: Экзамен по Информатике')
+    ).toBeInTheDocument();
     expect(screen.getByText('Иван Иванов')).toBeInTheDocument();
     expect(screen.getByText('Мария Сидорова')).toBeInTheDocument();
     expect(screen.getByText('python_loops')).toBeInTheDocument();
@@ -61,7 +99,10 @@ describe('TeacherExamResultsPage component', () => {
 
   it('updates search query when input changes', () => {
     const setSearchSpy = vi.fn();
-    vi.spyOn(useTeacherExamResultsModule, 'useTeacherExamResults').mockReturnValue({
+    vi.spyOn(
+      useTeacherExamResultsModule,
+      'useTeacherExamResults'
+    ).mockReturnValue({
       ...mockState,
       setSearchQuery: setSearchSpy,
     });
@@ -69,7 +110,10 @@ describe('TeacherExamResultsPage component', () => {
     render(
       <MemoryRouter initialEntries={['/teacher/exams/exam1/results']}>
         <Routes>
-          <Route path="/teacher/exams/:examId/results" element={<TeacherExamResultsPage />} />
+          <Route
+            path="/teacher/exams/:examId/results"
+            element={<TeacherExamResultsPage />}
+          />
         </Routes>
       </MemoryRouter>
     );

@@ -32,10 +32,16 @@ export function documentToExam(id, data) {
     groupId: data.groupId || '',
     groupName: data.groupName || '',
     questionIds: Array.isArray(data.questionIds) ? [...data.questionIds] : [],
-    questionSnapshots: data.questionSnapshots && typeof data.questionSnapshots === 'object' ? { ...data.questionSnapshots } : {},
-    totalQuestions: data.totalQuestions || (Array.isArray(data.questionIds) ? data.questionIds.length : 0),
+    questionSnapshots:
+      data.questionSnapshots && typeof data.questionSnapshots === 'object'
+        ? { ...data.questionSnapshots }
+        : {},
+    totalQuestions:
+      data.totalQuestions ||
+      (Array.isArray(data.questionIds) ? data.questionIds.length : 0),
     durationMinutes: Number(data.durationMinutes) || 60,
-    durationSeconds: Number(data.durationSeconds) || (Number(data.durationMinutes) || 60) * 60,
+    durationSeconds:
+      Number(data.durationSeconds) || (Number(data.durationMinutes) || 60) * 60,
     pin: data.pin ? String(data.pin) : null,
     status: data.status || 'draft',
     startsAt: toEpochMs(data.startsAt),
@@ -64,7 +70,10 @@ export function examToDocument(exam) {
     groupId: exam.groupId || '',
     groupName: exam.groupName || '',
     questionIds: Array.isArray(exam.questionIds) ? exam.questionIds : [],
-    questionSnapshots: exam.questionSnapshots && typeof exam.questionSnapshots === 'object' ? { ...exam.questionSnapshots } : {},
+    questionSnapshots:
+      exam.questionSnapshots && typeof exam.questionSnapshots === 'object'
+        ? { ...exam.questionSnapshots }
+        : {},
     totalQuestions: exam.totalQuestions || 0,
     durationMinutes: exam.durationMinutes || 60,
     durationSeconds: exam.durationSeconds || 3600,
@@ -96,24 +105,33 @@ export function documentToExamSession(id, data) {
     studentId: data.studentId || '',
     studentName: data.studentName || '',
     groupId: data.groupId || '',
-    questionOrder: Array.isArray(data.questionOrder) ? [...data.questionOrder] : [],
+    questionOrder: Array.isArray(data.questionOrder)
+      ? [...data.questionOrder]
+      : [],
     status: data.status || 'waiting',
     attemptNumber: Number(data.attemptNumber) || 1,
-    violationCount: typeof data.violationCount === 'number' ? data.violationCount : 0,
-    maxViolations: typeof data.maxViolations === 'number' ? data.maxViolations : 3,
+    violationCount:
+      typeof data.violationCount === 'number' ? data.violationCount : 0,
+    maxViolations:
+      typeof data.maxViolations === 'number' ? data.maxViolations : 3,
     disqualifiedAt: toEpochMs(data.disqualifiedAt),
     disqualificationReason: data.disqualificationReason || null,
     durationSeconds: Number(data.durationSeconds) || 3600,
     startedAt: toEpochMs(data.startedAt),
     expiresAt: toEpochMs(data.expiresAt),
     submittedAt: toEpochMs(data.submittedAt),
-    answers: data.answers && typeof data.answers === 'object' ? data.answers : {},
+    answers:
+      data.answers && typeof data.answers === 'object' ? data.answers : {},
     flagged: Array.isArray(data.flagged) ? [...data.flagged] : [],
     currentIndex: Number(data.currentIndex) || 0,
     score: data.score || null,
-    correctAnswersCount: typeof data.correctAnswersCount === 'number' ? data.correctAnswersCount : null,
+    correctAnswersCount:
+      typeof data.correctAnswersCount === 'number'
+        ? data.correctAnswersCount
+        : null,
     totalScore: typeof data.totalScore === 'number' ? data.totalScore : null,
-    maxPossibleScore: typeof data.maxPossibleScore === 'number' ? data.maxPossibleScore : null,
+    maxPossibleScore:
+      typeof data.maxPossibleScore === 'number' ? data.maxPossibleScore : null,
     percentage: typeof data.percentage === 'number' ? data.percentage : null,
     createdAt: toEpochMs(data.createdAt) || Date.now(),
     updatedAt: toEpochMs(data.updatedAt) || Date.now(),
@@ -136,11 +154,15 @@ export function examSessionToDocument(session) {
     studentId: session.studentId || '',
     studentName: session.studentName || '',
     groupId: session.groupId || '',
-    questionOrder: Array.isArray(session.questionOrder) ? session.questionOrder : [],
+    questionOrder: Array.isArray(session.questionOrder)
+      ? session.questionOrder
+      : [],
     status: session.status || 'waiting',
     attemptNumber: session.attemptNumber || 1,
-    violationCount: typeof session.violationCount === 'number' ? session.violationCount : 0,
-    maxViolations: typeof session.maxViolations === 'number' ? session.maxViolations : 3,
+    violationCount:
+      typeof session.violationCount === 'number' ? session.violationCount : 0,
+    maxViolations:
+      typeof session.maxViolations === 'number' ? session.maxViolations : 3,
     durationSeconds: session.durationSeconds || 3600,
     startedAt: session.startedAt || null,
     expiresAt: session.expiresAt || null,
@@ -157,13 +179,19 @@ export function examSessionToDocument(session) {
   if (session.score !== undefined && session.score !== null) {
     docData.score = session.score;
   }
-  if (session.correctAnswersCount !== undefined && session.correctAnswersCount !== null) {
+  if (
+    session.correctAnswersCount !== undefined &&
+    session.correctAnswersCount !== null
+  ) {
     docData.correctAnswersCount = session.correctAnswersCount;
   }
   if (session.totalScore !== undefined && session.totalScore !== null) {
     docData.totalScore = session.totalScore;
   }
-  if (session.maxPossibleScore !== undefined && session.maxPossibleScore !== null) {
+  if (
+    session.maxPossibleScore !== undefined &&
+    session.maxPossibleScore !== null
+  ) {
     docData.maxPossibleScore = session.maxPossibleScore;
   }
   if (session.percentage !== undefined && session.percentage !== null) {

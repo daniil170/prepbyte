@@ -74,7 +74,11 @@ export function useTeacherGroups(explicitTeacherId) {
   const renameGroup = useCallback(async (groupId, newName) => {
     await groupRepository.renameGroup(groupId, newName);
     setGroups((prev) =>
-      prev.map((g) => (g.id === groupId ? { ...g, name: newName.trim(), updatedAt: Date.now() } : g))
+      prev.map((g) =>
+        g.id === groupId
+          ? { ...g, name: newName.trim(), updatedAt: Date.now() }
+          : g
+      )
     );
   }, []);
 

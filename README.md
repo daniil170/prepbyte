@@ -66,19 +66,19 @@ npm install
 
 ### Available Scripts
 
-| Command                  | Description                                                                     |
-| ------------------------ | ------------------------------------------------------------------------------- |
-| `npm run dev`            | Starts the Vite local development server with Hot Module Replacement (HMR)      |
-| `npm run build`          | Builds the optimized production assets into `dist/`                             |
-| `npm run preview`        | Previews the production build locally                                           |
-| `npm run lint`           | Runs ESLint across the codebase                                                 |
-| `npm run format`         | Formats code with Prettier according to `.prettierrc`                           |
-| `npm test`               | Executes the Vitest test suite once                                             |
-| `npm run test:rules`     | Runs Firestore Security Rules unit tests against local Firestore Emulator       |
-| `npm run firebase:emulators` | Starts the Firebase Emulator Suite (Auth, Firestore, Functions, UI)         |
-| `npm run firebase:seed`  | Seeds test accounts, groups, questions, and active exams into local emulators   |
-| `npm run seed`           | Seeds questions to Firestore (supports `-- --dry-run`)                          |
-| `npm run bank:audit`     | Audits question bank coverage, duplicates, and variant capacity                 |
+| Command                      | Description                                                                   |
+| ---------------------------- | ----------------------------------------------------------------------------- |
+| `npm run dev`                | Starts the Vite local development server with Hot Module Replacement (HMR)    |
+| `npm run build`              | Builds the optimized production assets into `dist/`                           |
+| `npm run preview`            | Previews the production build locally                                         |
+| `npm run lint`               | Runs ESLint across the codebase                                               |
+| `npm run format`             | Formats code with Prettier according to `.prettierrc`                         |
+| `npm test`                   | Executes the Vitest test suite once                                           |
+| `npm run test:rules`         | Runs Firestore Security Rules unit tests against local Firestore Emulator     |
+| `npm run firebase:emulators` | Starts the Firebase Emulator Suite (Auth, Firestore, Functions, UI)           |
+| `npm run firebase:seed`      | Seeds test accounts, groups, questions, and active exams into local emulators |
+| `npm run seed`               | Seeds questions to Firestore (supports `-- --dry-run`)                        |
+| `npm run bank:audit`         | Audits question bank coverage, duplicates, and variant capacity               |
 
 ---
 
@@ -89,6 +89,7 @@ PrepByte provides a complete, isolated **Firebase Emulator Suite** setup so you 
 ### 1. Local Services & Ports
 
 The local environment runs the following Firebase services:
+
 - **Authentication Emulator**: `http://127.0.0.1:9099`
 - **Firestore Emulator**: `http://127.0.0.1:8080`
 - **Functions Emulator**: `http://127.0.0.1:5001`
@@ -118,12 +119,12 @@ The local environment runs the following Firebase services:
 
 The `firebase:seed` script initializes isolated test accounts with Custom Claims:
 
-| Role | Email | Password | Custom Claims | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| **Admin** | `admin@test.local` | `password123` | `{ "admin": true }` | System Administrator |
-| **Teacher** | `teacher@test.local` | `password123` | `{ "teacher": true }` | Informatics Teacher (owns Group `10A`) |
-| **Student 1** | `student1@test.local` | `password123` | `{}` | Student enrolled in Group `10A` |
-| **Student 2** | `student2@test.local` | `password123` | `{}` | Student enrolled in Group `10A` |
+| Role          | Email                 | Password      | Custom Claims         | Description                            |
+| :------------ | :-------------------- | :------------ | :-------------------- | :------------------------------------- |
+| **Admin**     | `admin@test.local`    | `password123` | `{ "admin": true }`   | System Administrator                   |
+| **Teacher**   | `teacher@test.local`  | `password123` | `{ "teacher": true }` | Informatics Teacher (owns Group `10A`) |
+| **Student 1** | `student1@test.local` | `password123` | `{}`                  | Student enrolled in Group `10A`        |
+| **Student 2** | `student2@test.local` | `password123` | `{}`                  | Student enrolled in Group `10A`        |
 
 **Pre-seeded Exam**: An active online exam with PIN `123456` is pre-seeded for testing student participation and server-authoritative submission.
 

@@ -447,7 +447,9 @@ describe('Firestore Security Rules Unit Tests', () => {
     // CAN read own in-progress session
     await assertSucceeds(getDoc(doc(db, 'test_sessions/sessionA')));
     // CAN read own completed session with evaluated score
-    const completedSnap = await getDoc(doc(db, 'test_sessions/sessionA_completed'));
+    const completedSnap = await getDoc(
+      doc(db, 'test_sessions/sessionA_completed')
+    );
     expect(completedSnap.exists()).toBe(true);
     expect(completedSnap.data().status).toBe('completed');
     expect(completedSnap.data().score.totalScore).toBe(50);
@@ -932,10 +934,14 @@ describe('Firestore Security Rules Unit Tests', () => {
     const dbA = studentA.firestore();
 
     // Student A can read own violations
-    await assertSucceeds(getDoc(doc(dbA, 'exam_sessions/examA_studentA/violations/viol1')));
+    await assertSucceeds(
+      getDoc(doc(dbA, 'exam_sessions/examA_studentA/violations/viol1'))
+    );
 
     // Student A cannot read Student B violations
-    await assertFails(getDoc(doc(dbA, 'exam_sessions/examB_studentB/violations/viol1')));
+    await assertFails(
+      getDoc(doc(dbA, 'exam_sessions/examB_studentB/violations/viol1'))
+    );
   });
 
   it('27. Teacher A CAN read violations for their exam, Teacher B CANNOT', async () => {
@@ -945,18 +951,22 @@ describe('Firestore Security Rules Unit Tests', () => {
       email: 'teachera@pifagorschool.kz',
     });
     const dbA = teacherA.firestore();
-    await assertSucceeds(getDoc(doc(dbA, 'exam_sessions/examA_studentA/violations/viol1')));
+    await assertSucceeds(
+      getDoc(doc(dbA, 'exam_sessions/examA_studentA/violations/viol1'))
+    );
 
     const teacherB = testEnv.authenticatedContext('teacherB', {
       teacher: true,
       email: 'teacherb@pifagorschool.kz',
     });
     const dbB = teacherB.firestore();
-    await assertFails(getDoc(doc(dbB, 'exam_sessions/examA_studentA/violations/viol1')));
+    await assertFails(
+      getDoc(doc(dbB, 'exam_sessions/examA_studentA/violations/viol1'))
+    );
   });
 
   it('rules structure sanity test', () => {
-    expect(rulesContent).toContain('rules_version = \'2\';');
+    expect(rulesContent).toContain("rules_version = '2';");
     expect(rulesContent).toContain('match /users/{userId}');
     expect(rulesContent).toContain('match /groups/{groupId}');
     expect(rulesContent).toContain('match /test_sessions/{sessionId}');

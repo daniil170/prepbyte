@@ -220,7 +220,14 @@ export const htmlCssQuestions = Object.freeze([
     topic: 'web_technologies',
     questionText:
       'Какие семантические теги были официально внедрены в спецификацию HTML5 для разметки структуры страницы?',
-    options: ['<header>', '<footer>', '<main>', '<font>', '<center>', '<article>'],
+    options: [
+      '<header>',
+      '<footer>',
+      '<main>',
+      '<font>',
+      '<center>',
+      '<article>',
+    ],
     correctAnswers: [0, 1, 2, 5],
     explanation:
       '<header>, <footer>, <main> и <article> — ключевые структурные семантические теги HTML5. Теги <font> и <center> являются устаревшими (deprecated).',
@@ -232,7 +239,14 @@ export const htmlCssQuestions = Object.freeze([
     topic: 'html_css',
     questionText:
       'Какие допустимые значения может принимать CSS-свойство position для управления позиционированием элементов?',
-    options: ['static', 'relative', 'absolute', 'fixed', 'centered', 'floating'],
+    options: [
+      'static',
+      'relative',
+      'absolute',
+      'fixed',
+      'centered',
+      'floating',
+    ],
     correctAnswers: [0, 1, 2, 3],
     explanation:
       'CSS position принимает значения: static (по умолчанию), relative, absolute, fixed, sticky. Значений centered и floating в спецификации не существует.',

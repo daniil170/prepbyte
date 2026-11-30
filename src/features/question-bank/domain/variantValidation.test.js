@@ -103,13 +103,17 @@ describe('variantValidation domain module', () => {
     }
     for (let i = 31; i <= 40; i++) {
       // Question 31 erroneously marked as single choice (1 correct answer)
-      questions.push(createValidQuestion(`q-${i}`, 'sql_queries', i === 31 ? false : true));
+      questions.push(
+        createValidQuestion(`q-${i}`, 'sql_queries', i === 31 ? false : true)
+      );
     }
 
     const result = validateVariantPayload({ questions });
     expect(result.isValid).toBe(false);
     expect(
-      result.errors.some((e) => e.includes('Часть 2, 31–40') && e.includes('Задание #31'))
+      result.errors.some(
+        (e) => e.includes('Часть 2, 31–40') && e.includes('Задание #31')
+      )
     ).toBe(true);
   });
 });

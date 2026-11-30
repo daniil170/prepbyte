@@ -6,10 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#000000" />
     <script>
-      (function() {
+      (function () {
         try {
           var t = localStorage.getItem('prepbyte_theme');
-          if (t === 'light' || (!t && window.matchMedia('(prefers-color-scheme: light)').matches)) {
+          if (
+            t === 'light' ||
+            (!t && window.matchMedia('(prefers-color-scheme: light)').matches)
+          ) {
             document.documentElement.setAttribute('data-theme', 'light');
             document.documentElement.style.colorScheme = 'light';
           } else {

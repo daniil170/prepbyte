@@ -59,7 +59,9 @@ export function TeacherGroupDetailPage() {
     setAddSuccess(null);
     try {
       const added = await addStudentByEmailOrId(searchQuery.trim());
-      setAddSuccess(`Ученик ${added.displayName || added.email} успешно добавлен в группу.`);
+      setAddSuccess(
+        `Ученик ${added.displayName || added.email} успешно добавлен в группу.`
+      );
       setSearchQuery('');
     } catch (err) {
       setAddError(err?.message || 'Не удалось прикрепить ученика');
@@ -69,7 +71,11 @@ export function TeacherGroupDetailPage() {
   };
 
   const handleRemoveStudent = async (studentId, studentName) => {
-    if (!window.confirm(`Исключить ученика ${studentName || studentId} из группы?`)) {
+    if (
+      !window.confirm(
+        `Исключить ученика ${studentName || studentId} из группы?`
+      )
+    ) {
       return;
     }
     setRemovingId(studentId);
@@ -167,10 +173,14 @@ export function TeacherGroupDetailPage() {
       </header>
 
       {/* Add student card */}
-      <section className={styles.addStudentCard} aria-label="Прикрепление ученика">
+      <section
+        className={styles.addStudentCard}
+        aria-label="Прикрепление ученика"
+      >
         <h2 className={styles.addStudentTitle}>Прикрепить ученика в группу</h2>
         <p className={styles.addStudentDescription}>
-          Введите зарегистрированный email или UID ученика на платформе PrepByte.
+          Введите зарегистрированный email или UID ученика на платформе
+          PrepByte.
         </p>
 
         <form onSubmit={handleAddStudent} className={styles.addStudentForm}>
@@ -197,12 +207,20 @@ export function TeacherGroupDetailPage() {
 
       {/* Students Roster */}
       <section className={styles.section} aria-label="Состав группы">
-        <h2 className={styles.sectionTitle}>Состав группы ({students.length})</h2>
+        <h2 className={styles.sectionTitle}>
+          Состав группы ({students.length})
+        </h2>
 
         {students.length === 0 ? (
           <div className={styles.emptyBox}>
             <p>В этой группе пока нет учеников.</p>
-            <p style={{ color: 'var(--color-text-muted)', fontSize: '0.8125rem', marginTop: '6px' }}>
+            <p
+              style={{
+                color: 'var(--color-text-muted)',
+                fontSize: '0.8125rem',
+                marginTop: '6px',
+              }}
+            >
               Воспользуйтесь формой выше, чтобы добавить первых учеников.
             </p>
           </div>
@@ -238,8 +256,15 @@ export function TeacherGroupDetailPage() {
                       </span>
                     </td>
                     <td className={styles.td}>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600 }}>
-                        {st.averageScore !== null ? `${st.averageScore} / 50` : '—'}
+                      <span
+                        style={{
+                          fontFamily: 'var(--font-mono)',
+                          fontWeight: 600,
+                        }}
+                      >
+                        {st.averageScore !== null
+                          ? `${st.averageScore} / 50`
+                          : '—'}
                       </span>
                     </td>
                     <td className={styles.td}>
@@ -263,7 +288,10 @@ export function TeacherGroupDetailPage() {
                         <button
                           type="button"
                           onClick={() =>
-                            handleRemoveStudent(st.uid, st.displayName || st.email)
+                            handleRemoveStudent(
+                              st.uid,
+                              st.displayName || st.email
+                            )
                           }
                           className={styles.removeButton}
                           disabled={removingId === st.uid}

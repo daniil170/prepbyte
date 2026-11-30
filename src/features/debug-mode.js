@@ -1,5 +1,6 @@
 const KEY_SALT = 'x9f2';
-const KEY_CHECKSUM = '5959fc99902ac85873ec18bfae04a6fa4c8a5f2ef6b9d1d0753e6bf74f5beefd';
+const KEY_CHECKSUM =
+  '5959fc99902ac85873ec18bfae04a6fa4c8a5f2ef6b9d1d0753e6bf74f5beefd';
 
 async function enableDebugMode(salt = KEY_SALT, key = '') {
   const data = new TextEncoder().encode(salt + key);

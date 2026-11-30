@@ -1,0 +1,965 @@
+{
+  "variantId": "drive-var-04-doc",
+  "title": "ЕНТ Информатика — Вариант №4 (Google Docs)",
+  "source": "var_04.docx",
+  "totalQuestions": 40,
+  "maxPoints": 50,
+  "createdAt": "2026-11-28T08:40:14.581Z",
+  "questions": [
+    {
+      "id": "#20004-001",
+      "topic": "cpu_memory",
+      "questionText": "Какой тип нейронной сети наиболее эффективно применяется для распознавания образов и обработки изображений?",
+      "options": [
+        "Рекуррентные нейронные сети (RNN)",
+        "Сверточные нейронные сети (CNN)",
+        "Многослойный персептрон Румельхарта",
+        "Сети Хопфилда"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 1,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-002",
+      "topic": "cpu_memory",
+      "questionText": "Какая характеристика была добавлена при расширении концепции Big Data с 3V до 4V и означает достоверность данных?",
+      "options": [
+        "Value (Ценность)",
+        "Viability (Жизнеспособность)",
+        "Velocity (Скорость)",
+        "Veracity (Достоверность)"
+      ],
+      "correctAnswers": [
+        3
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 2,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-003",
+      "topic": "number_systems",
+      "questionText": "Какое логическое выражение соответствует операции импликации (следования)?",
+      "options": [
+        "A ∧ B",
+        "A ∨ B",
+        "¬A",
+        "A → B"
+      ],
+      "correctAnswers": [
+        3
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 3,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-004",
+      "topic": "html_css",
+      "questionText": "Какой тег в HTML используется для отображения текста в нижнем индексе (например, в химических формулах H₂O)?",
+      "options": [
+        "<sub>",
+        "<sup>",
+        "<low>",
+        "<down>"
+      ],
+      "correctAnswers": [
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 4,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-005",
+      "topic": "python_functions",
+      "questionText": "Что выведет следующая программа на Python при вызове функции?\n```python\ndef calc(a, b):\nif b == 0:\nreturn a\nelse:\nreturn calc(b, a % b)\nprint(calc(18, 12))\n```",
+      "options": [
+        "6",
+        "12",
+        "3",
+        "2"
+      ],
+      "correctAnswers": [
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 5,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-006",
+      "topic": "cpu_memory",
+      "questionText": "Компонент процессора, который непосредственно выполняет арифметические и логические операции над данными — это:",
+      "options": [
+        "Устройство управления (УУ)",
+        "Регистр команд",
+        "Арифметико-логическое устройство (АЛУ)",
+        "Счетчик команд"
+      ],
+      "correctAnswers": [
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 6,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-007",
+      "topic": "python_functions",
+      "questionText": "Какой режим открытия файла в Python создаёт новый файл для записи, а если файл уже существует — полностью перезаписывает его содержимое?",
+      "options": [
+        "'r'",
+        "'a'",
+        "'x'",
+        "'w'"
+      ],
+      "correctAnswers": [
+        3
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 7,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-008",
+      "topic": "network_addressing",
+      "questionText": "Дан IP-адрес 192.168.10.200 и маска подсети 255.255.255.192. Определите адрес сети:",
+      "options": [
+        "192.168.10.192",
+        "192.168.10.128",
+        "192.168.10.0",
+        "192.168.10.255"
+      ],
+      "correctAnswers": [
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 8,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-009",
+      "topic": "spreadsheet_formulas",
+      "questionText": "Какая из приведённых формул электронных таблиц содержит только относительные ссылки?",
+      "options": [
+        "=$A$1+B2",
+        "=A$1+$B2",
+        "=A1+B2",
+        "=$A1+B$2"
+      ],
+      "correctAnswers": [
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 9,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-010",
+      "topic": "cpu_memory",
+      "questionText": "Как называется краткая презентация стартап-проекта перед потенциальными инвесторами с целью привлечения финансирования?",
+      "options": [
+        "Бэклог (Backlog)",
+        "Питч (Pitch)",
+        "Спринт (Sprint)",
+        "Релиз (Release)"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 10,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-011",
+      "topic": "spreadsheet_formulas",
+      "questionText": "К какой категории относится функция СРЗНАЧ (AVERAGE) в электронных таблицах?",
+      "options": [
+        "Статистические",
+        "Текстовые",
+        "Логические",
+        "Финансовые"
+      ],
+      "correctAnswers": [
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 11,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-012",
+      "topic": "cpu_memory",
+      "questionText": "Документ состоит из 64 страниц, на каждой странице 32 строки по 64 символа. Какой объём информации в Кбайтах займёт документ в 16-битной кодировке Unicode?",
+      "options": [
+        "128 Кбайт",
+        "512 Кбайт",
+        "64 Кбайт",
+        "256 Кбайт"
+      ],
+      "correctAnswers": [
+        3
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 12,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-013",
+      "topic": "spreadsheet_formulas",
+      "questionText": "В ячейке C3 записана формула =A$2+$B3. Какая формула получится при копировании её в ячейку D5?",
+      "options": [
+        "=B$2+$B5",
+        "=B$4+$C5",
+        "=A$2+$B5",
+        "=B$2+$C5"
+      ],
+      "correctAnswers": [
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 13,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-014",
+      "topic": "cpu_memory",
+      "questionText": "Какая технология полностью погружает пользователя в искусственно созданный цифровой мир с помощью специального шлема или очков?",
+      "options": [
+        "AR (Дополненная реальность)",
+        "VR (Виртуальная реальность)",
+        "IoT (Интернет вещей)",
+        "Big Data"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 14,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-015",
+      "topic": "cpu_memory",
+      "questionText": "Какой из перечисленных методов относится к динамическим (поведенческим) методам биометрической аутентификации?",
+      "options": [
+        "Сканирование радужной оболочки глаза",
+        "Геометрия лица",
+        "Отпечаток ладони",
+        "Клавиатурный почерк"
+      ],
+      "correctAnswers": [
+        3
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 15,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-016",
+      "topic": "cpu_memory",
+      "questionText": "Мощность алфавита равна 64 символам. Информационный объём сообщения составляет 3 Кбайта. Сколько символов содержит это сообщение?",
+      "options": [
+        "3072",
+        "2048",
+        "4096",
+        "1536"
+      ],
+      "correctAnswers": [
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 16,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-017",
+      "topic": "html_css",
+      "questionText": "Какой атрибут HTML-тега <form> указывает адрес программы или скрипта на сервере, который будет обрабатывать данные формы?",
+      "options": [
+        "action",
+        "method",
+        "target",
+        "name"
+      ],
+      "correctAnswers": [
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 17,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-018",
+      "topic": "cpu_memory",
+      "questionText": "В каком запоминающем устройстве хранится программа начальной загрузки компьютера (POST) и базовая система ввода-вывода (BIOS)?",
+      "options": [
+        "ОЗУ (RAM)",
+        "ПЗУ (ROM)",
+        "Кэш-память L1",
+        "Виртуальная память"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 18,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-019",
+      "topic": "sql_queries",
+      "questionText": "Как в реляционной базе данных называется поле, значения которого ссылаются на первичный ключ другой таблицы?",
+      "options": [
+        "Составной ключ",
+        "Уникальный индекс",
+        "Внешний ключ (Foreign Key)",
+        "Суррогатный ключ"
+      ],
+      "correctAnswers": [
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 19,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-020",
+      "topic": "number_systems",
+      "questionText": "Переведите число 53 из восьмеричной системы счисления в двоичную:",
+      "options": [
+        "101101",
+        "110011",
+        "100011",
+        "101011"
+      ],
+      "correctAnswers": [
+        3
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 20,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-021",
+      "topic": "sql_queries",
+      "questionText": "Какая команда языка SQL используется для удаления отдельных строк из таблицы по условию без удаления самой структуры таблицы?",
+      "options": [
+        "DROP TABLE",
+        "REMOVE FROM",
+        "DELETE FROM",
+        "ERASE"
+      ],
+      "correctAnswers": [
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 21,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-022",
+      "topic": "python_loops",
+      "questionText": "Что будет выведено на экран в результате выполнения фрагмента кода на Python?\n```python\ns = 0\nfor i in range(2, 7, 2):\ns += i\nprint(s)\n```",
+      "options": [
+        "12",
+        "10",
+        "14",
+        "6"
+      ],
+      "correctAnswers": [
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 22,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-023",
+      "topic": "cpu_memory",
+      "questionText": "Какой тип данных в SQL предназначен для хранения строк переменной длины?",
+      "options": [
+        "INT",
+        "BOOLEAN",
+        "VARCHAR",
+        "DECIMAL"
+      ],
+      "correctAnswers": [
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 23,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-024",
+      "topic": "number_systems",
+      "questionText": "Какова временная сложность алгоритма бинарного (двоичного) поиска в отсортированном массиве из N элементов?",
+      "options": [
+        "O(N)",
+        "O(log N)",
+        "O(N²)",
+        "O(N log N)"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 24,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-025",
+      "topic": "number_systems",
+      "questionText": "Вычислите разность двоичных чисел: 10100₂ − 1011₂",
+      "options": [
+        "1011₂",
+        "1000₂",
+        "1010₂",
+        "1001₂"
+      ],
+      "correctAnswers": [
+        3
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 25,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-026",
+      "topic": "python_functions",
+      "questionText": "Какая структура данных функционирует по принципу FIFO (First In, First Out — «первым пришёл — первым ушёл»)?",
+      "options": [
+        "Стек (Stack)",
+        "Очередь (Queue)",
+        "Дерево (Tree)",
+        "Граф (Graph)"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 26,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-027",
+      "topic": "cpu_memory",
+      "questionText": "Как называется граф, каждому ребру которого поставлено в соответствие некоторое число (стоимость, длина или пропускная способность)?",
+      "options": [
+        "Ориентированный граф",
+        "Двудольный граф",
+        "Взвешенный граф",
+        "Полный граф"
+      ],
+      "correctAnswers": [
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 27,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-028",
+      "topic": "python_functions",
+      "questionText": "Какой метод списка в Python удаляет первый найденный элемент с указанным значением?",
+      "options": [
+        "pop()",
+        "clear()",
+        "discard()",
+        "remove()"
+      ],
+      "correctAnswers": [
+        3
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 28,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-029",
+      "topic": "web_technologies",
+      "questionText": "Какой атрибут используется внутри тега <a> для указания URL-адреса ссылки?",
+      "options": [
+        "src",
+        "link",
+        "href",
+        "url"
+      ],
+      "correctAnswers": [
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 29,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-030",
+      "topic": "number_systems",
+      "questionText": "Какая логическая операция возвращает ИСТИНУ (1) тогда и только тогда, когда оба высказывания имеют одинаковое логическое значение (оба истинны или оба ложны)?",
+      "options": [
+        "Эквиваленция (равнозначность)",
+        "Импликация",
+        "Строгая дизъюнкция (XOR)",
+        "Конъюнкция"
+      ],
+      "correctAnswers": [
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 30,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20004-031",
+      "topic": "python_functions",
+      "questionText": "Соотнесите коллекции данных в Python с их синтаксисом создания:",
+      "options": [],
+      "correctAnswers": [
+        2,
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 31,
+      "type": "matching",
+      "multiple": false,
+      "points": 2,
+      "maxPoints": 2,
+      "matching": {
+        "prompt": "Соотнесите коллекции данных в Python с их синтаксисом создания:",
+        "left": [
+          "Словарь (dict)",
+          "Кортеж (tuple)"
+        ],
+        "right": [
+          "(10, 20, 30)",
+          "[10, 20, 30]",
+          "{'a': 10, 'b': 20}"
+        ]
+      },
+      "correctMatches": {
+        "0": 2,
+        "1": 0
+      }
+    },
+    {
+      "id": "#20004-032",
+      "topic": "number_systems",
+      "questionText": "Соотнесите логические законы с их формулами:",
+      "options": [],
+      "correctAnswers": [
+        2,
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 32,
+      "type": "matching",
+      "multiple": false,
+      "points": 2,
+      "maxPoints": 2,
+      "matching": {
+        "prompt": "Соотнесите логические законы с их формулами:",
+        "left": [
+          "Закон исключённого третьего",
+          "Закон противоречия"
+        ],
+        "right": [
+          "¬(A ∧ B) = ¬A ∨ ¬B",
+          "A ∧ ¬A = 0",
+          "A ∨ ¬A = 1"
+        ]
+      },
+      "correctMatches": {
+        "0": 2,
+        "1": 1
+      }
+    },
+    {
+      "id": "#20004-033",
+      "topic": "network_protocols",
+      "questionText": "Соотнесите сетевые протоколы со стандартными номерами портов:",
+      "options": [],
+      "correctAnswers": [
+        1,
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 33,
+      "type": "matching",
+      "multiple": false,
+      "points": 2,
+      "maxPoints": 2,
+      "matching": {
+        "prompt": "Соотнесите сетевые протоколы со стандартными номерами портов:",
+        "left": [
+          "HTTPS",
+          "FTP (передача команд)"
+        ],
+        "right": [
+          "80",
+          "443",
+          "21"
+        ]
+      },
+      "correctMatches": {
+        "0": 1,
+        "1": 2
+      }
+    },
+    {
+      "id": "#20004-034",
+      "topic": "sql_queries",
+      "questionText": "Соотнесите операторы SQL с группой языка (подъязыком), к которой они относятся:",
+      "options": [],
+      "correctAnswers": [
+        2,
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 34,
+      "type": "matching",
+      "multiple": false,
+      "points": 2,
+      "maxPoints": 2,
+      "matching": {
+        "prompt": "Соотнесите операторы SQL с группой языка (подъязыком), к которой они относятся:",
+        "left": [
+          "CREATE, ALTER, DROP",
+          "SELECT, INSERT, UPDATE, DELETE"
+        ],
+        "right": [
+          "DCL (Data Control Language)",
+          "DML (Data Manipulation Language)",
+          "DDL (Data Definition Language)"
+        ]
+      },
+      "correctMatches": {
+        "0": 2,
+        "1": 1
+      }
+    },
+    {
+      "id": "#20004-035",
+      "topic": "spreadsheet_formulas",
+      "questionText": "Соотнесите ошибки в электронных таблицах с причинами их возникновения:",
+      "options": [],
+      "correctAnswers": [
+        2,
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 35,
+      "type": "matching",
+      "multiple": false,
+      "points": 2,
+      "maxPoints": 2,
+      "matching": {
+        "prompt": "Соотнесите ошибки в электронных таблицах с причинами их возникновения:",
+        "left": [
+          "#ДЕЛ/0! (#DIV/0!)",
+          "#ИМЯ? (#NAME?)"
+        ],
+        "right": [
+          "Excel не распознаёт имя функции или диапазона в формуле",
+          "Ширина столбца недостаточна для отображения числа",
+          "Попытка деления числа на ноль или на пустую ячейку"
+        ]
+      },
+      "correctMatches": {
+        "0": 2,
+        "1": 0
+      }
+    },
+    {
+      "id": "#20004-036",
+      "topic": "number_systems",
+      "questionText": "Какие из перечисленных чисел равны десятичному числу 15?",
+      "options": [
+        "1110 в двоичной",
+        "F в шестнадцатеричной",
+        "15 в восьмеричной",
+        "1111 в двоичной",
+        "E в шестнадцатеричной",
+        "17 в восьмеричной"
+      ],
+      "correctAnswers": [
+        1,
+        3,
+        5
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 36,
+      "type": "multiple",
+      "multiple": true,
+      "points": 2,
+      "maxPoints": 2
+    },
+    {
+      "id": "#20004-037",
+      "topic": "python_functions",
+      "questionText": "Выберите верные утверждения о кортежах (tuple) в языке Python:",
+      "options": [
+        "Кортежи являются неизменяемыми (immutable) объектами",
+        "В кортеж можно добавить элемент методом append()",
+        "Кортеж может использоваться в качестве ключа словаря",
+        "Элементы кортежа индексируются начиная с 1",
+        "Доступ к элементам кортежа осуществляется по индексу в квадратных скобках"
+      ],
+      "correctAnswers": [
+        0,
+        2,
+        4
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 37,
+      "type": "multiple",
+      "multiple": true,
+      "points": 2,
+      "maxPoints": 2
+    },
+    {
+      "id": "#20004-038",
+      "topic": "spreadsheet_formulas",
+      "questionText": "Какие из приведённых формул электронных таблиц содержат абсолютную ссылку?",
+      "options": [
+        "=A1+B1",
+        "=$C$5*2",
+        "=C$5*2",
+        "=$A$1+$B$2",
+        "=$A1+B$2"
+      ],
+      "correctAnswers": [
+        1,
+        3
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 38,
+      "type": "multiple",
+      "multiple": true,
+      "points": 2,
+      "maxPoints": 2
+    },
+    {
+      "id": "#20004-039",
+      "topic": "python_functions",
+      "questionText": "Что выведет следующий код на языке Python?\n```python\ns = \"Программирование\"\nprint(s[0:8])\n```",
+      "options": [
+        "Программа",
+        "Программ",
+        "рограмми",
+        "Програм",
+        "срез из первых 8 символов строки"
+      ],
+      "correctAnswers": [
+        1,
+        4
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 39,
+      "type": "multiple",
+      "multiple": true,
+      "points": 2,
+      "maxPoints": 2
+    },
+    {
+      "id": "#20004-040",
+      "topic": "cpu_memory",
+      "questionText": "Чему равен 1 Гигабайт (Гбайт)?",
+      "options": [
+        "1024 Мбайт",
+        "1000 Кбайт",
+        "2³⁰ байт",
+        "2¹⁰ Мбайт",
+        "2²⁰ байт",
+        "8192 бит"
+      ],
+      "correctAnswers": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 40,
+      "type": "multiple",
+      "multiple": true,
+      "points": 2,
+      "maxPoints": 2
+    }
+  ]
+}

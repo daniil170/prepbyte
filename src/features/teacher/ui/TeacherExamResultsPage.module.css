@@ -19,7 +19,8 @@
   --ea-accent-hover: #2563eb;
   --ea-accent-subtle: rgba(59, 130, 246, 0.12);
   --ea-track-bg: #1e293b;
-  --ea-card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  --ea-card-shadow:
+    0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 1px 2px -1px rgba(0, 0, 0, 0.3);
 
   /* Status Colors */
   --ea-success-bg: rgba(34, 197, 94, 0.12);
@@ -67,7 +68,8 @@
   --ea-accent-hover: #1d4ed8;
   --ea-accent-subtle: rgba(37, 99, 235, 0.08);
   --ea-track-bg: #f1f5f9;
-  --ea-card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
+  --ea-card-shadow:
+    0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
 
   --ea-success-bg: rgba(34, 197, 94, 0.1);
   --ea-success-text: #16a34a;
@@ -188,7 +190,9 @@
   flex-direction: column;
   gap: 0.5rem;
   box-shadow: var(--ea-card-shadow);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .kpiCard:hover {
@@ -420,7 +424,9 @@
   color: var(--ea-text-primary);
   font-size: 0.8125rem;
   min-width: 200px;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
   outline: none;
 }
 
@@ -581,7 +587,9 @@
   font-size: 0.8125rem;
   padding: 0.25rem 0.5rem;
   border-radius: 6px;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .analyticsLink:hover {

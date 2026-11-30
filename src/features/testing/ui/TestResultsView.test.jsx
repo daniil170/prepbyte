@@ -307,7 +307,10 @@ describe('TestResultsView', () => {
 
     render(
       <MemoryRouter>
-        <TestResultsView session={evaluatedSession} questions={publicQuestions} />
+        <TestResultsView
+          session={evaluatedSession}
+          questions={publicQuestions}
+        />
       </MemoryRouter>
     );
 
@@ -317,5 +320,63 @@ describe('TestResultsView', () => {
     expect(screen.getByText('(84%)')).toBeInTheDocument();
     expect(screen.getByText('Тест сдан')).toBeInTheDocument();
   });
-});
 
+  it('displays 4 explicit option states, unanswered filter, matching pairs, and mistake-practice trigger', () => {
+    const onPracticeMistakes = vi.fn();
+    const richSession = {
+      id: 'sess-rich',
+      status: 'completed',
+      answers: {
+        'q-mc': [0, 3], // 0 right, 3 wrong, 1 missed right, 2 neutral wrong
+        'q-skip': [], // unanswered
+      },
+    };
+    const richQuestions = [
+      {
+        id: 'q-mc',
+        topic: 'python_loops',
+        type: 'multiple',
+        questionText: 'Multi review question',
+        options: ['OptA', 'OptB', 'OptC', 'OptD', 'OptE'],
+        correctAnswers: [0, 1],
+        explanation: 'OptA and OptB are right.',
+      },
+      {
+        id: 'q-skip',
+        topic: 'sql_queries',
+        type: 'single',
+        questionText: 'Unanswered question',
+        options: ['X', 'Y', 'Z', 'W'],
+        correctAnswers: [2],
+        explanation: 'Z is right.',
+      },
+    ];
+
+    render(
+      <MemoryRouter>
+        <TestResultsView
+          session={richSession}
+          questions={richQuestions}
+          onRetakeMistakes={onPracticeMistakes}
+        />
+      </MemoryRouter>
+    );
+
+    const practiceBtn = screen.getByRole('button', {
+      name: /Пройти ошибки заново/i,
+    });
+    fireEvent.click(practiceBtn);
+    expect(onPracticeMistakes).toHaveBeenCalledWith(['q-mc', 'q-skip']);
+
+    // Check unanswered filter tab and expand q-mc
+    expect(screen.getByText('Пропущено (1)')).toBeInTheDocument();
+    const mcBtn = screen.getByRole('button', { name: /Циклы и условия в Python/i });
+    fireEvent.click(mcBtn);
+
+    expect(screen.getByText(/✓ Ваш верный ответ/i)).toBeInTheDocument();
+    expect(screen.getByText(/✗ Ваш ошибочный выбор/i)).toBeInTheDocument();
+    expect(
+      screen.getAllByText(/★ Правильный ответ/i).length
+    ).toBeGreaterThanOrEqual(1);
+  });
+});

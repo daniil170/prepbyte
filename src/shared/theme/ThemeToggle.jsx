@@ -12,16 +12,16 @@ export function ThemeToggle({ showLabel = true, className = '' }) {
       type="button"
       onClick={toggleTheme}
       className={`${styles.themeToggle} ${className}`.trim()}
-      aria-label={isDark ? 'Переключить на светлую тему' : 'Переключить на тёмную тему'}
+      aria-label={
+        isDark ? 'Переключить на светлую тему' : 'Переключить на тёмную тему'
+      }
       title={isDark ? 'Включить светлую тему' : 'Включить тёмную тему'}
     >
       <span className={styles.icon} aria-hidden="true">
         {isDark ? 'Светлая' : 'Темная'}
       </span>
       {showLabel && (
-        <span className={styles.label}>
-          {isDark ? 'Светлая' : 'Тёмная'}
-        </span>
+        <span className={styles.label}>{isDark ? 'Светлая' : 'Тёмная'}</span>
       )}
     </button>
   );

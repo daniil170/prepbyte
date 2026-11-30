@@ -70,7 +70,10 @@ export function createUserProfile({
   }
 
   let cleanGrade =
-    typeof grade === 'number' && Number.isInteger(grade) && grade > 0 && grade <= 12
+    typeof grade === 'number' &&
+    Number.isInteger(grade) &&
+    grade > 0 &&
+    grade <= 12
       ? grade
       : null;
   if (!cleanGrade && cleanClassName) {
@@ -106,31 +109,46 @@ export function validateUserProfileUpdate(fields = {}) {
   const errors = [];
 
   if (fields.firstName !== undefined && fields.firstName !== null) {
-    if (typeof fields.firstName !== 'string' || fields.firstName.trim().length > 50) {
+    if (
+      typeof fields.firstName !== 'string' ||
+      fields.firstName.trim().length > 50
+    ) {
       errors.push('Имя не должно превышать 50 символов.');
     }
   }
 
   if (fields.lastName !== undefined && fields.lastName !== null) {
-    if (typeof fields.lastName !== 'string' || fields.lastName.trim().length > 50) {
+    if (
+      typeof fields.lastName !== 'string' ||
+      fields.lastName.trim().length > 50
+    ) {
       errors.push('Фамилия не должна превышать 50 символов.');
     }
   }
 
   if (fields.className !== undefined && fields.className !== null) {
-    if (typeof fields.className !== 'string' || fields.className.trim().length > 20) {
+    if (
+      typeof fields.className !== 'string' ||
+      fields.className.trim().length > 20
+    ) {
       errors.push('Обозначение класса не должно превышать 20 символов.');
     }
   }
 
   if (fields.displayName !== undefined && fields.displayName !== null) {
-    if (typeof fields.displayName !== 'string' || fields.displayName.trim().length > 100) {
+    if (
+      typeof fields.displayName !== 'string' ||
+      fields.displayName.trim().length > 100
+    ) {
       errors.push('Имя не должно превышать 100 символов.');
     }
   }
 
   if (fields.school !== undefined && fields.school !== null) {
-    if (typeof fields.school !== 'string' || fields.school.trim().length > 150) {
+    if (
+      typeof fields.school !== 'string' ||
+      fields.school.trim().length > 150
+    ) {
       errors.push('Название школы не должно превышать 150 символов.');
     }
   }

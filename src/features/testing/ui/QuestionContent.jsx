@@ -1,42 +1,45 @@
-import { useMemo } from 'react';
-import { parseQuestionText } from '@features/question-bank';
+import { EducationalContent } from '@shared/ui/EducationalContent/EducationalContent';
 import styles from './QuestionContent.module.css';
 
 /**
- * Renders question text segmented into text and fenced code blocks.
+ * Renders question text (and optional shared context block) via the unified safe educational renderer.
  *
  * @param {object} props
  * @param {string} props.text - Question markdown/text content.
+ * @param {string} [props.contextText] - Optional shared stimulus/context block.
+ * @param {string} [props.contextTitle] - Optional context heading title.
+ * @param {string} [props.contextLabel] - Optional dynamic context header (e.g. "Контекст к заданиям №26–30").
  */
-export function QuestionContent({ text }) {
-  const segments = useMemo(() => parseQuestionText(text), [text]);
-
-  if (!text || segments.length === 0) {
+export function QuestionContent({
+  text,
+  contextText,
+  contextTitle,
+  contextLabel,
+}) {
+  if (!text && !contextText) {
     return null;
   }
 
-  return (
-    <div className={styles.content}>
-      {segments.map((segment, index) => {
-        if (segment.type === 'code') {
-          return (
-            <div key={index} className={styles.codeContainer}>
-              {segment.language ? (
-                <div className={styles.codeHeader}>{segment.language}</div>
-              ) : null}
-              <pre className={styles.pre}>
-                <code className={styles.code}>{segment.content}</code>
-              </pre>
-            </div>
-          );
-        }
+  let bodyText = typeof text === 'string' ? text : '';
+  const trimmedContext = typeof contextText === 'string' ? contextText.trim() : '';
 
-        return (
-          <span key={index} className={styles.textSegment}>
-            {segment.content}
-          </span>
-        );
-      })}
+  if (trimmedContext && bodyText.startsWith(trimmedContext)) {
+    bodyText = bodyText.slice(trimmedContext.length).trim();
+  }
+
+  return (
+    <div className={styles.wrapper}>
+      {trimmedContext ? (
+        <div className={styles.contextPanel}>
+          <div className={styles.contextHeader}>
+            {contextLabel || 'Общий контекст'}
+            {contextTitle ? `: ${contextTitle}` : ''}
+          </div>
+          <EducationalContent text={trimmedContext} />
+        </div>
+      ) : null}
+
+      {bodyText ? <EducationalContent text={bodyText} /> : null}
     </div>
   );
 }

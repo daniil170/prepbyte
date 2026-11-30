@@ -11,24 +11,31 @@ export function useTeacherStudentAnalytics({
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const fetchAnalytics = useCallback(async (attemptNum = selectedAttempt) => {
-    if (!examId || !studentId) {
-      setAnalyticsData(null);
-      setIsLoading(false);
-      return;
-    }
+  const fetchAnalytics = useCallback(
+    async (attemptNum = selectedAttempt) => {
+      if (!examId || !studentId) {
+        setAnalyticsData(null);
+        setIsLoading(false);
+        return;
+      }
 
-    try {
-      setIsLoading(true);
-      setError(null);
-      const res = await examRepo.getStudentExamAnalytics(examId, studentId, attemptNum);
-      setAnalyticsData(res);
-    } catch (err) {
-      setError(err.message || 'Ошибка загрузки аналитики ученика.');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [examId, studentId, selectedAttempt, examRepo]);
+      try {
+        setIsLoading(true);
+        setError(null);
+        const res = await examRepo.getStudentExamAnalytics(
+          examId,
+          studentId,
+          attemptNum
+        );
+        setAnalyticsData(res);
+      } catch (err) {
+        setError(err.message || 'Ошибка загрузки аналитики ученика.');
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [examId, studentId, selectedAttempt, examRepo]
+  );
 
   useEffect(() => {
     let isCancelled = false;
@@ -42,7 +49,11 @@ export function useTeacherStudentAnalytics({
       try {
         setIsLoading(true);
         setError(null);
-        const res = await examRepo.getStudentExamAnalytics(examId, studentId, selectedAttempt);
+        const res = await examRepo.getStudentExamAnalytics(
+          examId,
+          studentId,
+          selectedAttempt
+        );
         if (!isCancelled) {
           setAnalyticsData(res);
         }

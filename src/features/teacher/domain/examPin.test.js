@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  generateExamPin,
-  isValidExamPin,
-  normalizeExamPin,
-} from './examPin';
+import { generateExamPin, isValidExamPin, normalizeExamPin } from './examPin';
 
 describe('examPin domain module', () => {
   it('generates a 6-digit numeric PIN', () => {

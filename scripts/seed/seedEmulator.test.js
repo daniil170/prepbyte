@@ -34,8 +34,12 @@ describe('seedEmulator module', () => {
     await expect(seedEmulator()).resolves.not.toThrow();
 
     expect(mockCreateUser).toHaveBeenCalledTimes(4);
-    expect(mockSetCustomUserClaims).toHaveBeenCalledWith('admin_user_id', { admin: true });
-    expect(mockSetCustomUserClaims).toHaveBeenCalledWith('teacher_user_id', { teacher: true });
+    expect(mockSetCustomUserClaims).toHaveBeenCalledWith('admin_user_id', {
+      admin: true,
+    });
+    expect(mockSetCustomUserClaims).toHaveBeenCalledWith('teacher_user_id', {
+      teacher: true,
+    });
     expect(mockDocSet).toHaveBeenCalled();
   });
 });

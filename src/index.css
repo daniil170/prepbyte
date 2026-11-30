@@ -55,10 +55,7 @@ html[data-theme='light'] {
 body {
   min-height: 100vh;
   background-color: var(--color-bg);
-  background-image: radial-gradient(
-    var(--color-dot) 1px,
-    transparent 1px
-  );
+  background-image: radial-gradient(var(--color-dot) 1px, transparent 1px);
   background-size: 24px 24px;
   background-attachment: fixed;
   color: var(--color-text);

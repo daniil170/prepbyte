@@ -183,7 +183,12 @@
     {
       "number": 19,
       "questionText": "Какое логическое выражение эквивалентно отрицанию конъюнкции not (A and B) по закону де Моргана?",
-      "options": ["(not A) or (not B)", "(not A) and (not B)", "A or B", "A and (not B)"],
+      "options": [
+        "(not A) or (not B)",
+        "(not A) and (not B)",
+        "A or B",
+        "A and (not B)"
+      ],
       "correctAnswers": [0],
       "explanation": "Закон де Моргана гласит: отрицание конъюнкции равно дизъюнкции отрицаний: not (A and B) <=> (not A) or (not B).",
       "topic": "number_systems",
@@ -373,7 +378,13 @@
     {
       "number": 37,
       "questionText": "Выберите свойства языка CSS, которые используются для стилизации и оформления текста:",
-      "options": ["margin", "color", "border-radius", "font-family", "text-align"],
+      "options": [
+        "margin",
+        "color",
+        "border-radius",
+        "font-family",
+        "text-align"
+      ],
       "correctAnswers": [1, 3, 4],
       "explanation": "color (цвет текста), font-family (гарнитура шрифта) и text-align (выравнивание) относятся к оформлению текста. margin и border-radius задают блочные отступы и скругления границ.",
       "topic": "html_css",

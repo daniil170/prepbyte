@@ -16,16 +16,36 @@ function formatDate(ts) {
 function getStatusBadge(status) {
   switch (status) {
     case 'completed':
-      return <span className={`${styles.badge} ${styles.badgeCompleted}`}>Завершён</span>;
+      return (
+        <span className={`${styles.badge} ${styles.badgeCompleted}`}>
+          Завершён
+        </span>
+      );
     case 'disqualified':
-      return <span className={`${styles.badge} ${styles.badgeDisqualified}`}>Аннулирован</span>;
+      return (
+        <span className={`${styles.badge} ${styles.badgeDisqualified}`}>
+          Аннулирован
+        </span>
+      );
     case 'in_progress':
-      return <span className={`${styles.badge} ${styles.badgeInProgress}`}>● В процессе</span>;
+      return (
+        <span className={`${styles.badge} ${styles.badgeInProgress}`}>
+          ● В процессе
+        </span>
+      );
     case 'waiting':
-      return <span className={`${styles.badge} ${styles.badgeWaiting}`}>Ожидает</span>;
+      return (
+        <span className={`${styles.badge} ${styles.badgeWaiting}`}>
+          Ожидает
+        </span>
+      );
     case 'not_started':
     default:
-      return <span className={`${styles.badge} ${styles.badgeNotStarted}`}>Не начал</span>;
+      return (
+        <span className={`${styles.badge} ${styles.badgeNotStarted}`}>
+          Не начал
+        </span>
+      );
   }
 }
 
@@ -51,7 +71,9 @@ export function TeacherExamResultsPage() {
   if (isLoading) {
     return (
       <div className={styles.page}>
-        <div className={styles.loadingBox}>Загрузка результатов экзамена...</div>
+        <div className={styles.loadingBox}>
+          Загрузка результатов экзамена...
+        </div>
       </div>
     );
   }
@@ -77,9 +99,7 @@ export function TeacherExamResultsPage() {
         <Link to="/teacher/exams" className={styles.backLink}>
           &larr; Назад к экзаменам
         </Link>
-        <h1 className={styles.title}>
-          Результаты: {exam?.title || 'Экзамен'}
-        </h1>
+        <h1 className={styles.title}>Результаты: {exam?.title || 'Экзамен'}</h1>
         <div className={styles.subtitle}>
           Группа: <strong>{exam?.groupName || 'Все'}</strong> • Вопросов:{' '}
           <strong>{exam?.totalQuestions || 0}</strong> • Статус:{' '}
@@ -95,11 +115,18 @@ export function TeacherExamResultsPage() {
             {summary?.totalParticipants || 0}
           </div>
           <div className={styles.kpiSub}>
-            <span className={styles.kpiSubSuccess}>{summary?.completedCount || 0} сдал</span>
+            <span className={styles.kpiSubSuccess}>
+              {summary?.completedCount || 0} сдал
+            </span>
             <span className={styles.kpiSubDot}>·</span>
-            <span className={styles.kpiSubWarning}>{(summary?.notStartedCount || 0) + (summary?.waitingCount || 0)} не начал</span>
+            <span className={styles.kpiSubWarning}>
+              {(summary?.notStartedCount || 0) + (summary?.waitingCount || 0)}{' '}
+              не начал
+            </span>
             <span className={styles.kpiSubDot}>·</span>
-            <span className={styles.kpiSubInfo}>{summary?.inProgressCount || 0} в процессе</span>
+            <span className={styles.kpiSubInfo}>
+              {summary?.inProgressCount || 0} в процессе
+            </span>
           </div>
         </div>
 
@@ -109,7 +136,10 @@ export function TeacherExamResultsPage() {
             {summary?.averagePercentage || 0}%
           </div>
           <div className={styles.kpiSub}>
-            <span>{summary?.averageScore || 0} баллов из {exam?.totalQuestions || 'N'}</span>
+            <span>
+              {summary?.averageScore || 0} баллов из{' '}
+              {exam?.totalQuestions || 'N'}
+            </span>
           </div>
         </div>
 
@@ -118,16 +148,23 @@ export function TeacherExamResultsPage() {
           <div className={styles.scoreRangeWrapper}>
             <div className={styles.scoreRangeItem}>
               <span className={styles.scoreRangeLabel}>Мин.</span>
-              <span className={styles.scoreRangeVal}>{summary?.lowestScore ?? 0}</span>
+              <span className={styles.scoreRangeVal}>
+                {summary?.lowestScore ?? 0}
+              </span>
             </div>
             <div className={styles.scoreRangeDivider} />
             <div className={styles.scoreRangeItem}>
               <span className={styles.scoreRangeLabel}>Макс.</span>
-              <span className={styles.scoreRangeVal}>{summary?.highestScore ?? 0}</span>
+              <span className={styles.scoreRangeVal}>
+                {summary?.highestScore ?? 0}
+              </span>
             </div>
           </div>
           <div className={styles.kpiSub}>
-            <span>Разброс: {(summary?.highestScore || 0) - (summary?.lowestScore || 0)} б.</span>
+            <span>
+              Разброс:{' '}
+              {(summary?.highestScore || 0) - (summary?.lowestScore || 0)} б.
+            </span>
           </div>
         </div>
       </div>
@@ -168,7 +205,9 @@ export function TeacherExamResultsPage() {
             <span className={styles.cardHint}>Средний балл темы</span>
           </div>
           {Object.keys(topicPerf).length === 0 ? (
-            <div className={styles.emptyChartBox}>Данные по темам отсутствуют</div>
+            <div className={styles.emptyChartBox}>
+              Данные по темам отсутствуют
+            </div>
           ) : (
             <div className={styles.topicsContainer}>
               {Object.entries(topicPerf).map(([tName, tPct]) => (
@@ -232,7 +271,9 @@ export function TeacherExamResultsPage() {
             <button
               type="button"
               className={styles.sortOrderBtn}
-              onClick={() => setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'))}
+              onClick={() =>
+                setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'))
+              }
               title="Переключить порядок сортировки"
             >
               {sortOrder === 'asc' ? '▲ Возр.' : '▼ Убыв.'}
@@ -262,7 +303,9 @@ export function TeacherExamResultsPage() {
                 {participants.map((p) => (
                   <tr key={p.studentId}>
                     <td>
-                      <strong className={styles.studentName}>{p.studentName}</strong>
+                      <strong className={styles.studentName}>
+                        {p.studentName}
+                      </strong>
                     </td>
                     <td>{getStatusBadge(p.status)}</td>
                     <td>
@@ -270,7 +313,11 @@ export function TeacherExamResultsPage() {
                     </td>
                     <td>
                       {p.status !== 'not_started' ? (
-                        <span style={{ color: p.violationCount > 0 ? '#ef4444' : 'inherit' }}>
+                        <span
+                          style={{
+                            color: p.violationCount > 0 ? '#ef4444' : 'inherit',
+                          }}
+                        >
                           {p.violationCount || 0} / {p.maxViolations || 3}
                         </span>
                       ) : (
@@ -284,7 +331,9 @@ export function TeacherExamResultsPage() {
                     </td>
                     <td>
                       {p.status === 'completed' ? (
-                        <strong className={styles.percentageText}>{p.percentage}%</strong>
+                        <strong className={styles.percentageText}>
+                          {p.percentage}%
+                        </strong>
                       ) : (
                         '—'
                       )}

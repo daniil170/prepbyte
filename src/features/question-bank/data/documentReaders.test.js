@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  docxHtmlToStructuredText,
   extractPageTextFromItems,
   MAX_DOCUMENT_SIZE_BYTES,
   MAX_PDF_PAGES,
@@ -270,6 +271,39 @@ describe('documentReaders', () => {
 
       const text = await readDocumentText(file, { pdfjs: mockPdfjs });
       expect(text).toBe('1. Тест PDF');
+    });
+  });
+
+  describe('docxHtmlToStructuredText', () => {
+    it('preserves continuous top-level <ol> question numbering across interrupted <ul> option lists and tables', () => {
+      const html = `
+        <h1>Часть 1. Одиночный выбор</h1>
+        <ol><li>Первый вопрос?</li></ol>
+        <ul><li>A) Да</li><li>B) Нет</li></ul>
+        <ol><li>Второй вопрос?</li></ol>
+        <ul><li>A) Один</li><li>B) Два</li></ul>
+        <table><tr><th>1</th><th>A</th></tr><tr><th>2</th><th>B</th></tr></table>
+      `;
+      const text = docxHtmlToStructuredText(html);
+      expect(text).toContain('1. Первый вопрос?');
+      expect(text).toContain('2. Второй вопрос?');
+      expect(text).toContain('A) Да');
+      expect(text).toContain('1 | A');
+      expect(text).toContain('2 | B');
+    });
+
+    it('uses convertToHtml when available in mammoth and preserves structure', async () => {
+      const file = new File(['docx'], 'test.docx');
+      const mockMammoth = {
+        convertToHtml: vi.fn().mockResolvedValue({
+          value: '<ol><li>Вопрос 1</li></ol><ul><li>A) Opt 1</li></ul>',
+        }),
+        extractRawText: vi.fn(),
+      };
+      const text = await readDocxText(file, { mammoth: mockMammoth });
+      expect(mockMammoth.convertToHtml).toHaveBeenCalled();
+      expect(text).toContain('1. Вопрос 1');
+      expect(text).toContain('A) Opt 1');
     });
   });
 });

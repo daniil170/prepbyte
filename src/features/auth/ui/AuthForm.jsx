@@ -112,7 +112,9 @@ export function AuthForm({
                   />
                   {fieldErrors.firstName && (
                     <span className={styles.fieldError}>
-                      <span className={styles.errorIcon} aria-hidden="true">[!]</span>
+                      <span className={styles.errorIcon} aria-hidden="true">
+                        [!]
+                      </span>
                       <span>{fieldErrors.firstName}</span>
                     </span>
                   )}
@@ -134,7 +136,9 @@ export function AuthForm({
                   />
                   {fieldErrors.lastName && (
                     <span className={styles.fieldError}>
-                      <span className={styles.errorIcon} aria-hidden="true">[!]</span>
+                      <span className={styles.errorIcon} aria-hidden="true">
+                        [!]
+                      </span>
                       <span>{fieldErrors.lastName}</span>
                     </span>
                   )}
@@ -156,7 +160,9 @@ export function AuthForm({
                 />
                 {fieldErrors.className && (
                   <span className={styles.fieldError}>
-                    <span className={styles.errorIcon} aria-hidden="true">[!]</span>
+                    <span className={styles.errorIcon} aria-hidden="true">
+                      [!]
+                    </span>
                     <span>{fieldErrors.className}</span>
                   </span>
                 )}
@@ -176,14 +182,22 @@ export function AuthForm({
               onChange={handleFieldChange(setEmail, 'email')}
               disabled={isPending}
               className={`${styles.input} ${fieldErrors.email ? styles.inputError : ''}`}
-              placeholder={isRegister ? 'name@pifagorschool.kz' : 'student@pifagorschool.kz'}
+              placeholder={
+                isRegister
+                  ? 'name@pifagorschool.kz'
+                  : 'student@pifagorschool.kz'
+              }
             />
             {isRegister && !fieldErrors.email && (
-              <span className={styles.hintText}>Доступна только корпоративная почта @pifagorschool.kz</span>
+              <span className={styles.hintText}>
+                Доступна только корпоративная почта @pifagorschool.kz
+              </span>
             )}
             {fieldErrors.email && (
               <span className={styles.fieldError}>
-                <span className={styles.errorIcon} aria-hidden="true">[!]</span>
+                <span className={styles.errorIcon} aria-hidden="true">
+                  [!]
+                </span>
                 <span>{fieldErrors.email}</span>
               </span>
             )}
@@ -205,7 +219,9 @@ export function AuthForm({
             />
             {fieldErrors.password && (
               <span className={styles.fieldError}>
-                <span className={styles.errorIcon} aria-hidden="true">[!]</span>
+                <span className={styles.errorIcon} aria-hidden="true">
+                  [!]
+                </span>
                 <span>{fieldErrors.password}</span>
               </span>
             )}
@@ -221,14 +237,19 @@ export function AuthForm({
                 type="password"
                 autoComplete="new-password"
                 value={confirmPassword}
-                onChange={handleFieldChange(setConfirmPassword, 'confirmPassword')}
+                onChange={handleFieldChange(
+                  setConfirmPassword,
+                  'confirmPassword'
+                )}
                 disabled={isPending}
                 className={`${styles.input} ${fieldErrors.confirmPassword ? styles.inputError : ''}`}
                 placeholder="••••••••"
               />
               {fieldErrors.confirmPassword && (
                 <span className={styles.fieldError}>
-                  <span className={styles.errorIcon} aria-hidden="true">[!]</span>
+                  <span className={styles.errorIcon} aria-hidden="true">
+                    [!]
+                  </span>
                   <span>{fieldErrors.confirmPassword}</span>
                 </span>
               )}

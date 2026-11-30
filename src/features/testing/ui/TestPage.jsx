@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { getTopicLabel, isMultipleAnswer } from '@features/question-bank';
+import {
+  getTopicLabel,
+  isMatchingAnswer,
+  isMultipleAnswer,
+} from '@features/question-bank';
 import { ConfirmDialog } from '@shared/ui/ConfirmDialog/ConfirmDialog';
 import { Logo } from '@shared/ui/Logo/Logo';
 import { countAnswered } from '../domain/testSession';
@@ -152,12 +156,19 @@ export function TestPage() {
                 </button>
               </div>
 
-              <QuestionContent text={currentQuestion.questionText} />
+              <QuestionContent
+                text={currentQuestion.questionText}
+                contextText={currentQuestion.contextText}
+                contextTitle={currentQuestion.contextTitle}
+              />
 
               <AnswerOptions
+                question={currentQuestion}
                 options={currentQuestion.options}
+                matching={currentQuestion.matching}
                 selectedAnswers={session.answers[currentQuestion.id] || []}
                 multiple={isMultipleAnswer(currentQuestion)}
+                isMatching={isMatchingAnswer(currentQuestion)}
                 onSelect={actions.select}
               />
             </div>

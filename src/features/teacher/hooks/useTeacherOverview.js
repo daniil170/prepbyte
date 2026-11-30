@@ -18,7 +18,8 @@ export function useTeacherOverview(explicitTeacherId) {
     setLoading(true);
     setError(null);
     try {
-      const data = await teacherStudentRepository.getTeacherOverviewData(teacherId);
+      const data =
+        await teacherStudentRepository.getTeacherOverviewData(teacherId);
       setOverview(data);
     } catch (err) {
       setError(err?.message || 'Не удалось загрузить аналитику учителя');
@@ -39,7 +40,8 @@ export function useTeacherOverview(explicitTeacherId) {
       }
 
       try {
-        const data = await teacherStudentRepository.getTeacherOverviewData(teacherId);
+        const data =
+          await teacherStudentRepository.getTeacherOverviewData(teacherId);
         if (!isCancelled) {
           setOverview(data);
         }

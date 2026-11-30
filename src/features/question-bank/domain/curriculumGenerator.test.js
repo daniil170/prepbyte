@@ -8,11 +8,16 @@ describe('curriculumGenerator domain module', () => {
 
     expect(questions).toHaveLength(40);
 
-    const singleChoice = questions.filter((q) => q.correctAnswers.length === 1);
-    const multiChoice = questions.filter((q) => q.correctAnswers.length > 1);
+    const singleChoice = questions.filter((q) => q.type === 'single');
+    const contextQuestions = questions.filter((q) => q.type === 'context');
+    const matchingQuestions = questions.filter((q) => q.type === 'matching');
+    const multiChoice = questions.filter((q) => q.type === 'multiple');
 
-    expect(singleChoice).toHaveLength(30);
-    expect(multiChoice).toHaveLength(10);
+    expect(singleChoice).toHaveLength(25);
+    expect(contextQuestions).toHaveLength(5);
+    expect(matchingQuestions).toHaveLength(5);
+    expect(multiChoice).toHaveLength(5);
+    expect(new Set(contextQuestions.map((q) => q.contextId)).size).toBe(1);
 
     // Every generated question must validate against domain rules
     questions.forEach((q) => {
@@ -22,7 +27,7 @@ describe('curriculumGenerator domain module', () => {
 
     // Check topic coverage
     const topicsSet = new Set(questions.map((q) => q.topic));
-    expect(topicsSet.size).toBe(14);
+    expect(topicsSet.size).toBeGreaterThanOrEqual(14);
   });
 
   it('generates a topic deep-dive set for a specific topic', () => {

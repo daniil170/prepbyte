@@ -43,7 +43,8 @@ export function validateExamInput(input = {}) {
 
   if (input.questionIds !== undefined) {
     if (!Array.isArray(input.questionIds) || input.questionIds.length === 0) {
-      errors.questionIds = 'Необходимо выбрать хотя бы один вопрос для экзамена.';
+      errors.questionIds =
+        'Необходимо выбрать хотя бы один вопрос для экзамена.';
     }
   }
 
@@ -109,8 +110,8 @@ export function createExam({
     pin === null
       ? null
       : pin && isValidExamPin(pin)
-      ? String(pin)
-      : generateExamPin();
+        ? String(pin)
+        : generateExamPin();
 
   return Object.freeze({
     id,
@@ -120,7 +121,10 @@ export function createExam({
     groupId: groupId.trim(),
     groupName: (groupName || '').trim(),
     questionIds: [...questionIds],
-    questionSnapshots: questionSnapshots && typeof questionSnapshots === 'object' ? { ...questionSnapshots } : {},
+    questionSnapshots:
+      questionSnapshots && typeof questionSnapshots === 'object'
+        ? { ...questionSnapshots }
+        : {},
     totalQuestions: questionIds.length,
     durationMinutes,
     durationSeconds,

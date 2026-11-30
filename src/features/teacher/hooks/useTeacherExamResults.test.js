@@ -16,15 +16,39 @@ describe('useTeacherExamResults hook', () => {
       averagePercentage: 85,
       highestScore: 10,
       lowestScore: 7,
-      scoreDistribution: { '0-20%': 0, '21-40%': 0, '41-60%': 0, '61-80%': 1, '81-100%': 1 },
+      scoreDistribution: {
+        '0-20%': 0,
+        '21-40%': 0,
+        '41-60%': 0,
+        '61-80%': 1,
+        '81-100%': 1,
+      },
       topicPerformance: { math: 85 },
       easiestQuestions: [],
       hardestQuestions: [],
     },
     participants: [
-      { studentId: 's1', studentName: 'Алексей И.', status: 'completed', score: 10, percentage: 100 },
-      { studentId: 's2', studentName: 'Борис П.', status: 'completed', score: 7, percentage: 70 },
-      { studentId: 's3', studentName: 'Виктор С.', status: 'in_progress', score: 0, percentage: 0 },
+      {
+        studentId: 's1',
+        studentName: 'Алексей И.',
+        status: 'completed',
+        score: 10,
+        percentage: 100,
+      },
+      {
+        studentId: 's2',
+        studentName: 'Борис П.',
+        status: 'completed',
+        score: 7,
+        percentage: 70,
+      },
+      {
+        studentId: 's3',
+        studentName: 'Виктор С.',
+        status: 'in_progress',
+        score: 0,
+        percentage: 0,
+      },
     ],
   };
 

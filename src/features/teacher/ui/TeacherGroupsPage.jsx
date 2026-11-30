@@ -6,7 +6,8 @@ import { formatActivityDate } from '../domain/studentProfile';
 import styles from './TeacherGroupsPage.module.css';
 
 export function TeacherGroupsPage() {
-  const { groups, loading, error, refresh, createGroup, deleteGroup } = useTeacherGroups();
+  const { groups, loading, error, refresh, createGroup, deleteGroup } =
+    useTeacherGroups();
   const [isCreating, setIsCreating] = useState(false);
   const [newGroupName, setNewGroupName] = useState('');
   const [createError, setCreateError] = useState(null);
@@ -151,14 +152,23 @@ export function TeacherGroupsPage() {
       {groups.length === 0 ? (
         <div className={styles.emptyBox}>
           <p>У вас еще нет созданных учебных групп.</p>
-          <p style={{ color: 'var(--color-text-muted)', fontSize: '0.875rem', marginTop: '8px' }}>
-            Создайте группу, чтобы прикрепить учеников и отслеживать их успеваемость.
+          <p
+            style={{
+              color: 'var(--color-text-muted)',
+              fontSize: '0.875rem',
+              marginTop: '8px',
+            }}
+          >
+            Создайте группу, чтобы прикрепить учеников и отслеживать их
+            успеваемость.
           </p>
         </div>
       ) : (
         <div className={styles.groupsGrid}>
           {groups.map((grp) => {
-            const studentCount = Array.isArray(grp.studentIds) ? grp.studentIds.length : 0;
+            const studentCount = Array.isArray(grp.studentIds)
+              ? grp.studentIds.length
+              : 0;
             return (
               <div key={grp.id} className={styles.groupCard}>
                 <div className={styles.groupHeader}>
@@ -173,7 +183,10 @@ export function TeacherGroupsPage() {
                 </div>
 
                 <div className={styles.groupFooter}>
-                  <Link to={`/teacher/groups/${grp.id}`} className={styles.openLink}>
+                  <Link
+                    to={`/teacher/groups/${grp.id}`}
+                    className={styles.openLink}
+                  >
                     Открыть группу &rarr;
                   </Link>
 

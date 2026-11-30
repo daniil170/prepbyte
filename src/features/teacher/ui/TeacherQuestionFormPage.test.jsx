@@ -29,9 +29,13 @@ describe('TeacherQuestionFormPage component', () => {
     );
 
     expect(screen.getByText('Создание вопроса')).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('Введите текст вопроса...')).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText('Введите текст вопроса...')
+    ).toBeInTheDocument();
     expect(screen.getByText('+ Добавить вариант')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Сохранить вопрос' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Сохранить вопрос' })
+    ).toBeInTheDocument();
   });
 
   it('displays validation errors when submitting empty form', async () => {
@@ -75,7 +79,9 @@ describe('TeacherQuestionFormPage component', () => {
       </MemoryRouter>
     );
 
-    expect(await screen.findByDisplayValue('Существующий вопрос по SQL')).toBeInTheDocument();
+    expect(
+      await screen.findByDisplayValue('Существующий вопрос по SQL')
+    ).toBeInTheDocument();
     expect(screen.getByDisplayValue('SELECT')).toBeInTheDocument();
     expect(screen.getByDisplayValue('DELETE')).toBeInTheDocument();
   });

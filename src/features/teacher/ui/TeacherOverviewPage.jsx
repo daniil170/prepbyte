@@ -18,7 +18,12 @@ export function TeacherOverviewPage() {
       <div className={styles.page}>
         <div className={styles.errorBox}>
           <p>{error}</p>
-          <button type="button" onClick={refresh} className={styles.actionButton} style={{ marginTop: '12px' }}>
+          <button
+            type="button"
+            onClick={refresh}
+            className={styles.actionButton}
+            style={{ marginTop: '12px' }}
+          >
             Повторить попытку
           </button>
         </div>
@@ -50,7 +55,10 @@ export function TeacherOverviewPage() {
           <Link to="/teacher/groups" className={styles.actionButton}>
             + Создать группу
           </Link>
-          <Link to="/teacher/students" className={`${styles.actionButton} ${styles.actionButtonPrimary}`}>
+          <Link
+            to="/teacher/students"
+            className={`${styles.actionButton} ${styles.actionButtonPrimary}`}
+          >
             Все ученики &rarr;
           </Link>
         </div>
@@ -72,7 +80,9 @@ export function TeacherOverviewPage() {
           <span className={styles.kpiLabel}>Средний балл</span>
           <span className={styles.kpiValue}>
             {kpis.averageScore !== null ? kpis.averageScore : '—'}
-            {kpis.averageScore !== null && <span className={styles.kpiScale}>/ 50</span>}
+            {kpis.averageScore !== null && (
+              <span className={styles.kpiScale}>/ 50</span>
+            )}
           </span>
         </div>
 
@@ -83,7 +93,9 @@ export function TeacherOverviewPage() {
 
         <div className={styles.kpiCard}>
           <span className={styles.kpiLabel}>Активны (7 дней)</span>
-          <span className={styles.kpiValue}>{kpis.activeStudentsLast7Days}</span>
+          <span className={styles.kpiValue}>
+            {kpis.activeStudentsLast7Days}
+          </span>
         </div>
       </section>
 
@@ -102,9 +114,13 @@ export function TeacherOverviewPage() {
           <div className={styles.emptyBox}>
             <p>У вас пока нет прикрепленных учеников.</p>
             <p className={styles.emptyText}>
-              Создайте группу в разделе «Группы» и добавьте учеников по их зарегистрированному email или UID.
+              Создайте группу в разделе «Группы» и добавьте учеников по их
+              зарегистрированному email или UID.
             </p>
-            <Link to="/teacher/groups" className={`${styles.actionButton} ${styles.actionButtonPrimary}`}>
+            <Link
+              to="/teacher/groups"
+              className={`${styles.actionButton} ${styles.actionButtonPrimary}`}
+            >
               Перейти к группам
             </Link>
           </div>
@@ -115,7 +131,9 @@ export function TeacherOverviewPage() {
                 <tr>
                   <th className={styles.th}>Ученик</th>
                   <th className={styles.th}>Школа / Класс</th>
-                  <th className={styles.th} style={{ textAlign: 'right' }}>Действие</th>
+                  <th className={styles.th} style={{ textAlign: 'right' }}>
+                    Действие
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -130,10 +148,15 @@ export function TeacherOverviewPage() {
                       </div>
                     </td>
                     <td className={styles.td}>
-                      {st.school ? `${st.school}${st.grade ? `, ${st.grade} класс` : ''}` : '—'}
+                      {st.school
+                        ? `${st.school}${st.grade ? `, ${st.grade} класс` : ''}`
+                        : '—'}
                     </td>
                     <td className={styles.td} style={{ textAlign: 'right' }}>
-                      <Link to={`/teacher/students/${st.uid}`} className={styles.detailLink}>
+                      <Link
+                        to={`/teacher/students/${st.uid}`}
+                        className={styles.detailLink}
+                      >
                         Профиль &rarr;
                       </Link>
                     </td>

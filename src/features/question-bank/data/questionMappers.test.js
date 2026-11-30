@@ -85,6 +85,7 @@ describe('questionMappers', () => {
 
       expect(docData).toEqual({
         topic: 'python_loops',
+        type: 'single',
         questionText:
           'Какой цикл в Python используется при известном числе итераций?',
         options: ['for', 'while', 'repeat', 'loop'],

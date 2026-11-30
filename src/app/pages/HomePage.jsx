@@ -73,8 +73,7 @@ export default function HomePage() {
     (import.meta.env?.DEV && import.meta.env?.VITE_ADMIN_ALL === 'true') ||
     isUserAdmin(user, import.meta.env?.VITE_ADMIN_EMAILS || '');
   const isTeacher =
-    isAdmin ||
-    isUserTeacher(user, import.meta.env?.VITE_TEACHER_EMAILS || '');
+    isAdmin || isUserTeacher(user, import.meta.env?.VITE_TEACHER_EMAILS || '');
 
   return (
     <div className={styles.page}>
@@ -145,9 +144,8 @@ export default function HomePage() {
 
               <p className={styles.heroSubtitle}>
                 Адаптивная среда подготовки к Единому национальному тестированию
-                (ЕНТ) по информатике. 40 сбалансированных заданий,
-                официальный регламент оценивания до 50 баллов и глубокий разбор
-                ошибок.
+                (ЕНТ) по информатике. 40 сбалансированных заданий, официальный
+                регламент оценивания до 50 баллов и глубокий разбор ошибок.
               </p>
 
               <div className={styles.ctaGroup}>

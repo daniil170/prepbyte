@@ -58,7 +58,9 @@ describe('TeacherQuestionsPage component', () => {
     expect(screen.getByText('Банк вопросов')).toBeInTheDocument();
     expect(screen.getByText('+ Создать вопрос')).toBeInTheDocument();
     expect(screen.getByText('Что такое Python?')).toBeInTheDocument();
-    expect(screen.getByText('Какие SQL команды изменяют данные?')).toBeInTheDocument();
+    expect(
+      screen.getByText('Какие SQL команды изменяют данные?')
+    ).toBeInTheDocument();
     expect(screen.getAllByText('Один ответ').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Несколько ответов').length).toBeGreaterThan(0);
   });
@@ -96,7 +98,9 @@ describe('TeacherQuestionsPage component', () => {
       </MemoryRouter>
     );
 
-    const searchInput = screen.getByPlaceholderText('Поиск по тексту или теме...');
+    const searchInput = screen.getByPlaceholderText(
+      'Поиск по тексту или теме...'
+    );
     fireEvent.change(searchInput, { target: { value: 'Python' } });
     expect(setSearchQuery).toHaveBeenCalledWith('Python');
 
@@ -152,7 +156,9 @@ describe('TeacherQuestionsPage component', () => {
     // Dialog heading
     expect(screen.getByText('Архивировать вопрос?')).toBeInTheDocument();
     expect(
-      screen.getByText('Этот вопрос будет перемещён в архив и скрыт из основного банка вопросов.')
+      screen.getByText(
+        'Этот вопрос будет перемещён в архив и скрыт из основного банка вопросов.'
+      )
     ).toBeInTheDocument();
   });
 });

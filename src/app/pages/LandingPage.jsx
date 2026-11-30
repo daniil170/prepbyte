@@ -9,7 +9,6 @@ import {
   AnalyticsIcon,
   CodeIcon,
   ShieldIcon,
-  UserIcon,
   TargetIcon,
   CheckCircleIcon,
   ArrowRightIcon,
@@ -21,25 +20,29 @@ const STATS = [
   {
     value: '96+',
     label: 'Верифицированных задач',
-    detail: 'Фактически исполненные алгоритмы, SQL и теория по спецификации НЦТ РК.',
+    detail:
+      'Фактически исполненные алгоритмы, SQL и теория по спецификации НЦТ РК.',
     highlight: '100% верификация',
   },
   {
     value: '12',
     label: 'Профильных тем ЕНТ',
-    detail: 'Python, базы данных, сетевые модели OSI, архитектура ЭВМ и кибербезопасность.',
+    detail:
+      'Python, базы данных, сетевые модели OSI, архитектура ЭВМ и кибербезопасность.',
     highlight: 'Актуально на 2026',
   },
   {
     value: '50 б.',
     label: 'Шкала оценивания',
-    detail: 'Реалистичный расчет: 30 задач с 1 выбором и 10 заданий с множественным баллом.',
+    detail:
+      'Реалистичный расчет: 30 задач с 1 выбором и 10 заданий с множественным баллом.',
     highlight: 'Официальный регламент',
   },
   {
     value: '60 мин',
     label: 'Боевой таймер',
-    detail: 'Защита от сбоев интернета, мгновенное автосохранение и пошаговый навигатор.',
+    detail:
+      'Защита от сбоев интернета, мгновенное автосохранение и пошаговый навигатор.',
     highlight: 'Без потерь сессии',
   },
 ];
@@ -177,8 +180,9 @@ export default function LandingPage() {
             </h1>
 
             <p className={styles.heroSubtitle}>
-              40 верифицированных заданий в каждом варианте, боевой таймер на 60 минут,
-              официальная 50-балльная шкала оценивания и пошаговая аналитика освоения 12 профильных тем.
+              40 верифицированных заданий в каждом варианте, боевой таймер на 60
+              минут, официальная 50-балльная шкала оценивания и пошаговая
+              аналитика освоения 12 профильных тем.
             </p>
 
             <div className={styles.heroCtaGroup}>
@@ -222,7 +226,10 @@ export default function LandingPage() {
         </section>
 
         {/* Stats Grid */}
-        <section className={styles.statsSection} aria-label="Ключевые показатели платформы">
+        <section
+          className={styles.statsSection}
+          aria-label="Ключевые показатели платформы"
+        >
           <div className={styles.statsGrid}>
             {STATS.map((stat, idx) => (
               <div key={idx} className={styles.statCard}>
@@ -252,8 +259,9 @@ export default function LandingPage() {
               Визуализация результатов подготовки
             </h2>
             <p className={styles.sectionDescription}>
-              Интерактивные диаграммы и динамика: исследуйте прогнозируемый рост баллов,
-              баланс по 12 темам спецификации и структуру национального экзамена.
+              Интерактивные диаграммы и динамика: исследуйте прогнозируемый рост
+              баллов, баланс по 12 темам спецификации и структуру национального
+              экзамена.
             </p>
           </div>
 
@@ -274,7 +282,8 @@ export default function LandingPage() {
               Возможности платформы PrepByte
             </h2>
             <p className={styles.sectionDescription}>
-              Инженерные решения, спроектированные для достижения максимального балла на ЕНТ.
+              Инженерные решения, спроектированные для достижения максимального
+              балла на ЕНТ.
             </p>
           </div>
 
@@ -311,7 +320,8 @@ export default function LandingPage() {
               Методология гарантированного результата
             </h2>
             <p className={styles.sectionDescription}>
-              Четкая последовательность шагов, исключающая пробелы в теории и алгоритмах.
+              Четкая последовательность шагов, исключающая пробелы в теории и
+              алгоритмах.
             </p>
           </div>
 
@@ -327,7 +337,10 @@ export default function LandingPage() {
         </section>
 
         {/* CTA Bottom Card */}
-        <section className={styles.bottomCtaSection} aria-label="Призыв к действию">
+        <section
+          className={styles.bottomCtaSection}
+          aria-label="Призыв к действию"
+        >
           <div className={styles.bottomCtaCard}>
             <div className={styles.bottomCtaBadge}>
               <span className={styles.pulseDot} aria-hidden="true" />
@@ -337,7 +350,8 @@ export default function LandingPage() {
               Начните подготовку к ЕНТ прямо сейчас
             </h2>
             <p className={styles.bottomCtaSubtitle}>
-              Бесплатный доступ к тренировочным вариантам, симулятору боевого таймера и разбору ответов.
+              Бесплатный доступ к тренировочным вариантам, симулятору боевого
+              таймера и разбору ответов.
             </p>
             <div className={styles.bottomCtaButtons}>
               <Link to="/register" className={styles.heroCtaPrimary}>
@@ -352,7 +366,10 @@ export default function LandingPage() {
         </section>
 
         {/* Author / Engineering Signature */}
-        <section className={styles.authorSection} aria-label="Об авторе платформы">
+        <section
+          className={styles.authorSection}
+          aria-label="Об авторе платформы"
+        >
           <div className={styles.authorInfo}>
             <div className={styles.authorHeader}>
               <span className={styles.authorBadge}>Разработчик</span>
@@ -363,8 +380,9 @@ export default function LandingPage() {
             </div>
             <h2 className={styles.authorName}>Ivakin Daniil</h2>
             <p className={styles.authorBio}>
-              Архитектура платформы построена на принципах Feature-Driven Clean Architecture,
-              детерминированной верификации фактов и надежного сохранения состояния тестирования.
+              Архитектура платформы построена на принципах Feature-Driven Clean
+              Architecture, детерминированной верификации фактов и надежного
+              сохранения состояния тестирования.
             </p>
             <span className={styles.authorTechStack}>
               Стек: React 19 • JavaScript (ES6+) • Vite • Firebase • Vitest
@@ -377,7 +395,9 @@ export default function LandingPage() {
       <footer className={styles.footer}>
         <div className={styles.footerLeft}>
           <Logo variant="mark" size={18} />
-          <span>PrepByte © 2026. Платформа подготовки к ЕНТ по Информатике.</span>
+          <span>
+            PrepByte © 2026. Платформа подготовки к ЕНТ по Информатике.
+          </span>
         </div>
         <div className={styles.footerLinks}>
           <Link to="/privacy-policy" className={styles.footerLink}>

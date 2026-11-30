@@ -22,7 +22,13 @@ describe('TeacherExamFormPage component', () => {
       { id: 'groupB', name: 'Группа 10-Б', studentIds: ['s2'] },
     ],
     pickerQuestions: [
-      { id: 'q1', questionText: 'Вопрос из банка 1', topic: 'math', difficulty: 'easy', multiple: false },
+      {
+        id: 'q1',
+        questionText: 'Вопрос из банка 1',
+        topic: 'math',
+        difficulty: 'easy',
+        multiple: false,
+      },
     ],
     availableTopics: ['math'],
     searchQuery: '',
@@ -46,7 +52,9 @@ describe('TeacherExamFormPage component', () => {
   };
 
   it('renders form fields and header in creation mode', () => {
-    vi.spyOn(useExamBuilderModule, 'useExamBuilder').mockReturnValue(mockBuilderState);
+    vi.spyOn(useExamBuilderModule, 'useExamBuilder').mockReturnValue(
+      mockBuilderState
+    );
 
     render(
       <MemoryRouter initialEntries={['/teacher/exams/new']}>
@@ -71,7 +79,13 @@ describe('TeacherExamFormPage component', () => {
       title: 'Контрольная 10-А',
       questionIds: ['q1'],
       selectedQuestions: [
-        { id: 'q1', questionText: 'Выбранный вопрос 1', topic: 'math', difficulty: 'medium', multiple: false },
+        {
+          id: 'q1',
+          questionText: 'Выбранный вопрос 1',
+          topic: 'math',
+          difficulty: 'medium',
+          multiple: false,
+        },
       ],
       pickerQuestions: [],
     };
@@ -81,12 +95,17 @@ describe('TeacherExamFormPage component', () => {
     render(
       <MemoryRouter initialEntries={['/teacher/exams/exam1/edit']}>
         <Routes>
-          <Route path="/teacher/exams/:examId/edit" element={<TeacherExamFormPage />} />
+          <Route
+            path="/teacher/exams/:examId/edit"
+            element={<TeacherExamFormPage />}
+          />
         </Routes>
       </MemoryRouter>
     );
 
-    expect(screen.getByText('Редактирование черновика экзамена')).toBeInTheDocument();
+    expect(
+      screen.getByText('Редактирование черновика экзамена')
+    ).toBeInTheDocument();
     expect(screen.getByText('Выбранный вопрос 1')).toBeInTheDocument();
     expect(screen.getByText('Удалить черновик')).toBeInTheDocument();
   });
@@ -107,6 +126,8 @@ describe('TeacherExamFormPage component', () => {
     );
 
     fireEvent.click(screen.getByText('+ Добавить'));
-    expect(addQuestionSpy).toHaveBeenCalledWith(mockBuilderState.pickerQuestions[0]);
+    expect(addQuestionSpy).toHaveBeenCalledWith(
+      mockBuilderState.pickerQuestions[0]
+    );
   });
 });

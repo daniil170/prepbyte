@@ -10,14 +10,19 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '../../');
 
-process.env.FIREBASE_AUTH_EMULATOR_HOST = process.env.FIREBASE_AUTH_EMULATOR_HOST || '127.0.0.1:9099';
-process.env.FIRESTORE_EMULATOR_HOST = process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080';
+process.env.FIREBASE_AUTH_EMULATOR_HOST =
+  process.env.FIREBASE_AUTH_EMULATOR_HOST || '127.0.0.1:9099';
+process.env.FIRESTORE_EMULATOR_HOST =
+  process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080';
 
 console.log('🔄 Запуск очистки базы и загрузки канонических вариантов...');
 console.log(`- Auth Emulator: ${process.env.FIREBASE_AUTH_EMULATOR_HOST}`);
 console.log(`- Firestore Emulator: ${process.env.FIRESTORE_EMULATOR_HOST}`);
 
-const app = getApps().length === 0 ? initializeApp({ projectId: 'prepbyte-ba7f8' }) : getApps()[0];
+const app =
+  getApps().length === 0
+    ? initializeApp({ projectId: 'prepbyte-ba7f8' })
+    : getApps()[0];
 const auth = getAuth(app);
 const db = getFirestore(app);
 
@@ -35,7 +40,9 @@ async function deleteCollection(collectionPath, batchSize = 100) {
     totalDeleted += snapshot.size;
   }
 
-  console.log(`🗑️ Очищена коллекция "${collectionPath}": удалено ${totalDeleted} документов.`);
+  console.log(
+    `🗑️ Очищена коллекция "${collectionPath}": удалено ${totalDeleted} документов.`
+  );
   return totalDeleted;
 }
 
@@ -106,27 +113,36 @@ export async function resetAndSeedCanonicalVariants() {
       await auth.setCustomUserClaims(u.uid, u.claims);
     }
 
-    await db.collection('users').doc(u.uid).set(
+    await db
+      .collection('users')
+      .doc(u.uid)
+      .set(
+        {
+          uid: u.uid,
+          email: u.email,
+          name: u.displayName,
+          role: u.role,
+          ...(u.teacherId ? { teacherId: u.teacherId } : {}),
+          updatedAt: Date.now(),
+        },
+        { merge: true }
+      );
+  }
+
+  const groupId = 'group10a';
+  await db
+    .collection('groups')
+    .doc(groupId)
+    .set(
       {
-        uid: u.uid,
-        email: u.email,
-        name: u.displayName,
-        role: u.role,
-        ...(u.teacherId ? { teacherId: u.teacherId } : {}),
+        name: '10A Информатика',
+        teacherId: 'teacher_user_id',
+        studentIds: ['student1_user_id', 'student2_user_id'],
+        createdAt: Date.now(),
         updatedAt: Date.now(),
       },
       { merge: true }
     );
-  }
-
-  const groupId = 'group10a';
-  await db.collection('groups').doc(groupId).set({
-    name: '10A Информатика',
-    teacherId: 'teacher_user_id',
-    studentIds: ['student1_user_id', 'student2_user_id'],
-    createdAt: Date.now(),
-    updatedAt: Date.now(),
-  }, { merge: true });
 
   // 3. Подготовка 3-х канонических вариантов
   console.log('\n--- ШАГ 3: Загрузка канонических вариантов ---');
@@ -146,19 +162,36 @@ export async function resetAndSeedCanonicalVariants() {
   });
 
   // Вариант 3 (исправленный пользователем)
+  const v3RepoPath = path.join(
+    rootDir,
+    'scripts/seed/fixtures/canonical-variants/variant-3.json'
+  );
   const v3UserPath = '/Users/ivakindaniil/Documents/variant1.json';
-  const v3Raw = JSON.parse(fs.readFileSync(v3UserPath, 'utf-8'));
+  const v3Path = fs.existsSync(v3UserPath) ? v3UserPath : v3RepoPath;
+  const v3Raw = JSON.parse(fs.readFileSync(v3Path, 'utf-8'));
   v3Raw.variantId = 'unt-var-2026-10-12-03';
   v3Raw.title = 'ЕНТ Информатика — Вариант №3';
 
   // Сохраним Вариант 2 и 3 в репозиторий в fixtures/canonical-variants/
-  const canonicalDir = path.join(rootDir, 'scripts/seed/fixtures/canonical-variants');
+  const canonicalDir = path.join(
+    rootDir,
+    'scripts/seed/fixtures/canonical-variants'
+  );
   if (!fs.existsSync(canonicalDir)) {
     fs.mkdirSync(canonicalDir, { recursive: true });
   }
-  fs.writeFileSync(path.join(canonicalDir, 'variant-1.json'), JSON.stringify(v1Raw, null, 2));
-  fs.writeFileSync(path.join(canonicalDir, 'variant-2.json'), JSON.stringify(v2Raw, null, 2));
-  fs.writeFileSync(path.join(canonicalDir, 'variant-3.json'), JSON.stringify(v3Raw, null, 2));
+  fs.writeFileSync(
+    path.join(canonicalDir, 'variant-1.json'),
+    JSON.stringify(v1Raw, null, 2)
+  );
+  fs.writeFileSync(
+    path.join(canonicalDir, 'variant-2.json'),
+    JSON.stringify(v2Raw, null, 2)
+  );
+  fs.writeFileSync(
+    path.join(canonicalDir, 'variant-3.json'),
+    JSON.stringify(v3Raw, null, 2)
+  );
 
   const variants = [v1Raw, v2Raw, v3Raw];
   let totalSavedQuestions = 0;
@@ -167,25 +200,34 @@ export async function resetAndSeedCanonicalVariants() {
   for (const variant of variants) {
     const val = validateCanonicalJsonVariant(variant);
     if (!val.isValid) {
-      throw new Error(`Вариант ${variant.variantId} не прошёл валидацию: ${val.errors.join('; ')}`);
+      throw new Error(
+        `Вариант ${variant.variantId} не прошёл валидацию: ${val.errors.join('; ')}`
+      );
     }
 
     console.log(`\n📌 Вариант "${val.meta.title}" (${val.meta.variantId}):`);
-    console.log(`   Заданий: ${val.questions.length}, Баллов: ${val.stats.totalPoints}`);
-    console.log(`   1 часть (одиночные): ${val.stats.singleChoiceCount}, 2 часть (множественные): ${val.stats.multiChoiceCount}`);
+    console.log(
+      `   Заданий: ${val.questions.length}, Баллов: ${val.stats.totalPoints}`
+    );
+    console.log(
+      `   1 часть (одиночные): ${val.stats.singleChoiceCount}, 2 часть (множественные): ${val.stats.multiChoiceCount}`
+    );
 
     // Сохранить метаданные варианта
-    await db.collection('variants').doc(val.meta.variantId).set({
-      variantId: val.meta.variantId,
-      title: val.meta.title,
-      createdAt: val.meta.createdAt || new Date().toISOString(),
-      questionCount: val.questions.length,
-      maxPoints: val.stats.totalPoints,
-      singleChoiceCount: val.stats.singleChoiceCount,
-      multiChoiceCount: val.stats.multiChoiceCount,
-      isCanonical: true,
-      updatedAt: Date.now(),
-    });
+    await db
+      .collection('variants')
+      .doc(val.meta.variantId)
+      .set({
+        variantId: val.meta.variantId,
+        title: val.meta.title,
+        createdAt: val.meta.createdAt || new Date().toISOString(),
+        questionCount: val.questions.length,
+        maxPoints: val.stats.totalPoints,
+        singleChoiceCount: val.stats.singleChoiceCount,
+        multiChoiceCount: val.stats.multiChoiceCount,
+        isCanonical: true,
+        updatedAt: Date.now(),
+      });
 
     // Пакетная запись вопросов
     const batch = db.batch();
@@ -237,23 +279,27 @@ export async function resetAndSeedCanonicalVariants() {
   const pin = '123456';
   const now = Date.now();
 
-  await db.collection('exams').doc(examId).set({
-    title: 'ЕНТ Информатика — Вариант №1 (Тренировочный)',
-    description: 'Официальный канонический пробник ЕНТ (40 заданий, 50 баллов)',
-    teacherId: 'teacher_user_id',
-    groupId,
-    groupName: '10A Информатика',
-    questionIds: firstExamQuestionIds,
-    totalQuestions: firstExamQuestionIds.length,
-    durationMinutes: 120,
-    durationSeconds: 7200,
-    pin,
-    status: 'active',
-    startsAt: now,
-    endsAt: now + 7200000,
-    createdAt: now,
-    updatedAt: now,
-  });
+  await db
+    .collection('exams')
+    .doc(examId)
+    .set({
+      title: 'ЕНТ Информатика — Вариант №1 (Тренировочный)',
+      description:
+        'Официальный канонический пробник ЕНТ (40 заданий, 50 баллов)',
+      teacherId: 'teacher_user_id',
+      groupId,
+      groupName: '10A Информатика',
+      questionIds: firstExamQuestionIds,
+      totalQuestions: firstExamQuestionIds.length,
+      durationMinutes: 120,
+      durationSeconds: 7200,
+      pin,
+      status: 'active',
+      startsAt: now,
+      endsAt: now + 7200000,
+      createdAt: now,
+      updatedAt: now,
+    });
 
   await db.collection('exam_pin_lookup').doc(pin).set({
     examId,
@@ -267,9 +313,15 @@ export async function resetAndSeedCanonicalVariants() {
   console.log('---------------------------------------------------------');
   console.log(`📚 Всего сохранено вопросов в банке: ${totalSavedQuestions}`);
   console.log('📋 Загруженные канонические варианты:');
-  console.log('   1. unt-var-2026-10-12-01 (Вариант №1 Эталонный) - 40 заданий');
-  console.log('   2. unt-var-2026-10-12-02 (Вариант №2)           - 40 заданий');
-  console.log('   3. unt-var-2026-10-12-03 (Вариант №3)           - 40 заданий');
+  console.log(
+    '   1. unt-var-2026-10-12-01 (Вариант №1 Эталонный) - 40 заданий'
+  );
+  console.log(
+    '   2. unt-var-2026-10-12-02 (Вариант №2)           - 40 заданий'
+  );
+  console.log(
+    '   3. unt-var-2026-10-12-03 (Вариант №3)           - 40 заданий'
+  );
   console.log('🔑 Активный экзамен в кабинете учителя:');
   console.log('   ID: exam_emu_101 | PIN: 123456');
   console.log('   Класс: 10A Информатика');

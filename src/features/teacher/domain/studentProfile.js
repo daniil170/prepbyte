@@ -45,7 +45,12 @@ export function formatActivityDate(timestamp, now = Date.now()) {
  * @param {number} [now=Date.now()]
  * @returns {object} Enriched student summary for teacher table.
  */
-export function enrichStudentSummary(student, sessions = [], groups = [], now = Date.now()) {
+export function enrichStudentSummary(
+  student,
+  sessions = [],
+  groups = [],
+  now = Date.now()
+) {
   if (!student || typeof student !== 'object') {
     return null;
   }
@@ -76,9 +81,7 @@ export function enrichStudentSummary(student, sessions = [], groups = [], now = 
   }
 
   const averageScore =
-    completedCount > 0
-      ? Math.round((scoreSum / completedCount) * 10) / 10
-      : 0;
+    completedCount > 0 ? Math.round((scoreSum / completedCount) * 10) / 10 : 0;
 
   const studentGroupIds = new Set(student.groupIds || []);
   const matchingGroups = safeGroups.filter(
@@ -94,7 +97,8 @@ export function enrichStudentSummary(student, sessions = [], groups = [], now = 
   return {
     uid: student.uid,
     displayName:
-      student.displayName || (student.email ? student.email.split('@')[0] : 'Ученик'),
+      student.displayName ||
+      (student.email ? student.email.split('@')[0] : 'Ученик'),
     email: student.email || '',
     groupNames: groupNames.length > 0 ? groupNames : ['Без группы'],
     testCount: safeSessions.length,

@@ -15,9 +15,7 @@ describe('ScratchpadDrawer', () => {
   });
 
   it('renders whiteboard drawer and saves input to localStorage', () => {
-    render(
-      <ScratchpadDrawer isOpen={true} onClose={vi.fn()} sessionId="s1" />
-    );
+    render(<ScratchpadDrawer isOpen={true} onClose={vi.fn()} sessionId="s1" />);
 
     expect(screen.getByText('Белый лист / Черновик')).toBeInTheDocument();
 
@@ -27,13 +25,13 @@ describe('ScratchpadDrawer', () => {
     fireEvent.change(textarea, { target: { value: '1010_2 = 10_10' } });
 
     expect(textarea.value).toBe('1010_2 = 10_10');
-    expect(localStorage.getItem('prepbyte_scratchpad_s1')).toBe('1010_2 = 10_10');
+    expect(localStorage.getItem('prepbyte_scratchpad_s1')).toBe(
+      '1010_2 = 10_10'
+    );
   });
 
   it('inserts helper snippets when quick buttons are clicked', () => {
-    render(
-      <ScratchpadDrawer isOpen={true} onClose={vi.fn()} sessionId="s1" />
-    );
+    render(<ScratchpadDrawer isOpen={true} onClose={vi.fn()} sessionId="s1" />);
 
     const quickBtn = screen.getByRole('button', { name: '2ⁿ' });
     fireEvent.click(quickBtn);

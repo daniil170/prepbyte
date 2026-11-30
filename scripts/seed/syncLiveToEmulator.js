@@ -9,11 +9,16 @@ import { getFirestore } from 'firebase-admin/firestore';
  *   GOOGLE_APPLICATION_CREDENTIALS="service_acount.json" node scripts/seed/syncLiveToEmulator.js
  */
 async function syncLiveToEmulator() {
-  const saPath = process.env.GOOGLE_APPLICATION_CREDENTIALS || './service_acount.json';
+  const saPath =
+    process.env.GOOGLE_APPLICATION_CREDENTIALS || './service_acount.json';
 
   if (!existsSync(saPath)) {
-    console.error(`❌ Ошибка: Файл сервисного аккаунта не найден по пути "${saPath}".`);
-    console.error('Пожалуйста, укажите верный путь: export GOOGLE_APPLICATION_CREDENTIALS="service_acount.json"');
+    console.error(
+      `❌ Ошибка: Файл сервисного аккаунта не найден по пути "${saPath}".`
+    );
+    console.error(
+      'Пожалуйста, укажите верный путь: export GOOGLE_APPLICATION_CREDENTIALS="service_acount.json"'
+    );
     process.exit(1);
   }
 
@@ -26,15 +31,24 @@ async function syncLiveToEmulator() {
   );
   const liveDb = getFirestore(liveApp);
 
-  console.log('💻 Подключение к локальному Firestore Emulator (127.0.0.1:8080)...');
-  process.env.FIRESTORE_EMULATOR_HOST = process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080';
+  console.log(
+    '💻 Подключение к локальному Firestore Emulator (127.0.0.1:8080)...'
+  );
+  process.env.FIRESTORE_EMULATOR_HOST =
+    process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080';
   const emuApp = initializeApp(
     { projectId: serviceAccount.project_id || 'prepbyte-ba7f8' },
     'emulatorProject'
   );
   const emuDb = getFirestore(emuApp);
 
-  const collectionsToSync = ['questions', 'question_answers', 'groups', 'exams', 'users'];
+  const collectionsToSync = [
+    'questions',
+    'question_answers',
+    'groups',
+    'exams',
+    'users',
+  ];
   let totalCopied = 0;
 
   for (const collName of collectionsToSync) {
@@ -45,7 +59,9 @@ async function syncLiveToEmulator() {
         continue;
       }
 
-      console.log(`- Перенос коллекции "${collName}": ${snapshot.docs.length} документов...`);
+      console.log(
+        `- Перенос коллекции "${collName}": ${snapshot.docs.length} документов...`
+      );
       const batchSize = 400;
       let batch = emuDb.batch();
       let countInBatch = 0;
@@ -67,11 +83,16 @@ async function syncLiveToEmulator() {
         await batch.commit();
       }
     } catch (err) {
-      console.error(`⚠️ Ошибка копирования коллекции "${collName}":`, err.message);
+      console.error(
+        `⚠️ Ошибка копирования коллекции "${collName}":`,
+        err.message
+      );
     }
   }
 
-  console.log(`\n✅ Успешно скопировано ${totalCopied} документов из живого Firestore в эмулятор!`);
+  console.log(
+    `\n✅ Успешно скопировано ${totalCopied} документов из живого Firestore в эмулятор!`
+  );
 }
 
 syncLiveToEmulator()

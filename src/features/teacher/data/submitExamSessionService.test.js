@@ -110,7 +110,11 @@ describe('submitExamSessionService Unit Tests', () => {
   it('2. Throws NOT_FOUND if exam session does not exist', async () => {
     const db = createMockFirestore({ sessionData: null });
     await expect(
-      submitExamSessionService(db, { uid: 'student1' }, { sessionId: 'missing_session' })
+      submitExamSessionService(
+        db,
+        { uid: 'student1' },
+        { sessionId: 'missing_session' }
+      )
     ).rejects.toThrow('Сессия экзамена [id=missing_session] не найдена.');
   });
 
@@ -124,8 +128,14 @@ describe('submitExamSessionService Unit Tests', () => {
     });
 
     await expect(
-      submitExamSessionService(db, { uid: 'studentA' }, { sessionId: 'exam1_studentB' })
-    ).rejects.toThrow('Вы не являетесь владельцем этой экзаменационной сессии.');
+      submitExamSessionService(
+        db,
+        { uid: 'studentA' },
+        { sessionId: 'exam1_studentB' }
+      )
+    ).rejects.toThrow(
+      'Вы не являетесь владельцем этой экзаменационной сессии.'
+    );
   });
 
   it('4. Successfully and deterministically scores 5 questions with mixed single/multi choice', async () => {
@@ -298,7 +308,9 @@ describe('submitExamSessionService Unit Tests', () => {
 
 describe('submitExamSessionClient Transport Unit Tests', () => {
   it('1. Validates sessionId is present and non-empty', async () => {
-    await expect(submitExamSessionClient({})).rejects.toThrow(SubmitExamSessionError);
+    await expect(submitExamSessionClient({})).rejects.toThrow(
+      SubmitExamSessionError
+    );
     await expect(submitExamSessionClient({ sessionId: '   ' })).rejects.toThrow(
       'Идентификатор сессии (sessionId) обязателен.'
     );
@@ -343,18 +355,18 @@ describe('submitExamSessionClient Transport Unit Tests', () => {
     const mockFunctions = {};
 
     await expect(
-      submitExamSessionClient(
-        { sessionId: 'exam1_student1' },
-        mockFunctions,
-        { callableFactory }
-      )
+      submitExamSessionClient({ sessionId: 'exam1_student1' }, mockFunctions, {
+        callableFactory,
+      })
     ).rejects.toThrow(SubmitExamSessionError);
   });
 });
 
 describe('startExamSessionClient Transport Unit Tests', () => {
   it('1. Validates examId is present and non-empty', async () => {
-    await expect(startExamSessionClient({})).rejects.toThrow(SubmitExamSessionError);
+    await expect(startExamSessionClient({})).rejects.toThrow(
+      SubmitExamSessionError
+    );
     await expect(startExamSessionClient({ examId: '   ' })).rejects.toThrow(
       'Идентификатор экзамена (examId) обязателен.'
     );
@@ -390,4 +402,3 @@ describe('startExamSessionClient Transport Unit Tests', () => {
     expect(result.questionOrder).toEqual(['q1', 'q2']);
   });
 });
-

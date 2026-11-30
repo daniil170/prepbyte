@@ -510,6 +510,17 @@
   color: var(--color-text-muted);
 }
 
+.tagMissed {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 2px;
+  background-color: rgba(234, 179, 8, 0.16);
+  border: 1px solid #ca8a04;
+  color: #eab308;
+}
+
 .tagUserMistake {
   font-family: var(--font-mono);
   font-size: 0.6875rem;
@@ -521,19 +532,83 @@
 }
 
 .optionSelectedCorrect {
-  border-color: var(--color-text);
-  background-color: rgba(255, 255, 255, 0.06);
+  border-color: #22c55e;
+  background-color: rgba(34, 197, 94, 0.12);
 }
 
 .optionSelectedIncorrect {
-  border-color: var(--color-error);
-  background-color: rgba(255, 107, 107, 0.06);
+  border-color: #ef4444;
+  background-color: rgba(239, 68, 68, 0.12);
 }
 
 .optionMissedCorrect {
   border-style: dashed;
-  border-color: var(--color-border-strong);
-  background-color: rgba(255, 255, 255, 0.02);
+  border-color: #eab308;
+  background-color: rgba(234, 179, 8, 0.1);
+}
+
+.matchingPairsReview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pairReviewContent {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.pairLeftHeader {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.pairAnswerComparison {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  padding-left: 26px;
+}
+
+.retakeBanner {
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.retakeBtn {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  padding: 8px 16px;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-text);
+  border-radius: var(--radius);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.retakeBtn:hover:not(:disabled) {
+  background-color: var(--color-text);
+  color: var(--color-bg);
+}
+
+.retakeError {
+  color: var(--color-error);
+  font-size: 0.8125rem;
 }
 
 /* Explanation Box */
@@ -739,4 +814,3 @@
   opacity: 0.85;
   transform: translateY(-1px);
 }
-

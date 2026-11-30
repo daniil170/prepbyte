@@ -32,9 +32,11 @@ export function useTeacherGroupDetails(groupId) {
       const enrichedStudents = await Promise.all(
         studentIds.map(async (studentId) => {
           try {
-            const profile = await teacherStudentRepository.getStudentProfile(studentId);
+            const profile =
+              await teacherStudentRepository.getStudentProfile(studentId);
             if (!profile) return null;
-            const sessions = await teacherStudentRepository.getStudentSessions(studentId);
+            const sessions =
+              await teacherStudentRepository.getStudentSessions(studentId);
             return enrichStudentSummary(profile, sessions, [groupData]);
           } catch {
             return null;
@@ -71,9 +73,11 @@ export function useTeacherGroupDetails(groupId) {
         const enrichedStudents = await Promise.all(
           studentIds.map(async (studentId) => {
             try {
-              const profile = await teacherStudentRepository.getStudentProfile(studentId);
+              const profile =
+                await teacherStudentRepository.getStudentProfile(studentId);
               if (!profile) return null;
-              const sessions = await teacherStudentRepository.getStudentSessions(studentId);
+              const sessions =
+                await teacherStudentRepository.getStudentSessions(studentId);
               return enrichStudentSummary(profile, sessions, [groupData]);
             } catch {
               return null;
@@ -110,7 +114,8 @@ export function useTeacherGroupDetails(groupId) {
         throw new Error('Введите email или UID ученика');
       }
 
-      const found = await userProfileRepository.findStudentsByEmailOrId(searchQuery);
+      const found =
+        await userProfileRepository.findStudentsByEmailOrId(searchQuery);
       if (!found || found.length === 0) {
         throw new Error('Ученик с таким email или UID не найден');
       }
@@ -148,7 +153,9 @@ export function useTeacherGroupDetails(groupId) {
     async (newName) => {
       if (!groupId || !newName) return;
       await groupRepository.renameGroup(groupId, newName);
-      setGroup((prev) => (prev ? { ...prev, name: newName.trim(), updatedAt: Date.now() } : prev));
+      setGroup((prev) =>
+        prev ? { ...prev, name: newName.trim(), updatedAt: Date.now() } : prev
+      );
     },
     [groupId]
   );

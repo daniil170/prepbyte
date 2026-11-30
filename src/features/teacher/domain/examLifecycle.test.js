@@ -65,8 +65,8 @@ describe('examLifecycle domain module', () => {
 
   it('throws when attempting invalid transition', () => {
     const finishedExam = { id: 'exam-1', status: 'finished' };
-    expect(() =>
-      transitionExamStatus(finishedExam, 'active')
-    ).toThrowError(/Недопустимый переход статуса/);
+    expect(() => transitionExamStatus(finishedExam, 'active')).toThrowError(
+      /Недопустимый переход статуса/
+    );
   });
 });

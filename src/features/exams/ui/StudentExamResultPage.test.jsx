@@ -18,8 +18,18 @@ describe('StudentExamResultPage Component', () => {
       maxPossibleScore: 50,
       percentage: 80,
       byTopicBreakdown: {
-        'Алгоритмы': { topic: 'Алгоритмы', score: 8, maxScore: 10, percentage: 80 },
-        'Базы данных': { topic: 'Базы данных', score: 9, maxScore: 10, percentage: 90 },
+        Алгоритмы: {
+          topic: 'Алгоритмы',
+          score: 8,
+          maxScore: 10,
+          percentage: 80,
+        },
+        'Базы данных': {
+          topic: 'Базы данных',
+          score: 9,
+          maxScore: 10,
+          percentage: 90,
+        },
       },
     },
   };

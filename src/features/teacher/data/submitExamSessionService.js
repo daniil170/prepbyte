@@ -11,6 +11,7 @@ import {
 } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { evaluateExamAnswers } from '../domain/examSession';
+import { sanitizeStudentAnswers } from '#scoring-core';
 import { chunk } from '@shared/lib/chunk';
 import { functions as defaultFunctions } from '@infrastructure/firebase/functions';
 
@@ -154,21 +155,123 @@ export async function submitExamSessionService(
     : sessionData.status === 'submitted';
 
   if (isSubmitted) {
-    const scoreObj = typeof sessionData.score === 'object' && sessionData.score !== null ? sessionData.score : {};
+    const scoreObj =
+      typeof sessionData.score === 'object' && sessionData.score !== null
+        ? sessionData.score
+        : {};
+    const existingResults =
+      sessionData.questionResults ?? sessionData.questionSnapshots ?? [];
+    const needsHydration =
+      Array.isArray(existingResults) &&
+      existingResults.some(
+        (r) => !Array.isArray(r.correctAnswers) && !r.correctMatches
+      );
+
+    if (!needsHydration) {
+      return {
+        sessionId: cleanSessionId,
+        status: sessionData.status,
+        score:
+          sessionData.score?.totalScore ??
+          sessionData.totalScore ??
+          sessionData.score ??
+          0,
+        totalScore: sessionData.totalScore ?? scoreObj.totalScore ?? 0,
+        part1Score: sessionData.part1Score ?? scoreObj.part1Score ?? 0,
+        part2Score: sessionData.part2Score ?? scoreObj.part2Score ?? 0,
+        part1MaxScore:
+          sessionData.part1MaxScore ?? scoreObj.part1MaxScore ?? 30,
+        part2MaxScore:
+          sessionData.part2MaxScore ?? scoreObj.part2MaxScore ?? 20,
+        maxPossibleScore:
+          sessionData.maxPossibleScore ?? scoreObj.maxPossibleScore ?? 50,
+        percentage: sessionData.percentage ?? scoreObj.percentage ?? 0,
+        correctAnswersCount:
+          sessionData.correctAnswersCount ?? scoreObj.correctAnswersCount ?? 0,
+        partialAnswersCount:
+          sessionData.partialAnswersCount ?? scoreObj.partialAnswersCount ?? 0,
+        incorrectAnswersCount:
+          sessionData.incorrectAnswersCount ??
+          scoreObj.incorrectAnswersCount ??
+          0,
+        unansweredCount:
+          sessionData.unansweredCount ?? scoreObj.unansweredCount ?? 0,
+        passed: Boolean(sessionData.passed ?? scoreObj.passed),
+        byTopicBreakdown:
+          sessionData.byTopicBreakdown ?? scoreObj.byTopicBreakdown ?? {},
+        questionResults: existingResults,
+        alreadySubmitted: true,
+        serverPersisted: true,
+      };
+    }
+
+    // Backfill correctAnswers / explanation for historical completed sessions
+    const legacyIds =
+      (Array.isArray(sessionData.questionIds) && sessionData.questionIds) ||
+      (Array.isArray(sessionData.questionOrder) && sessionData.questionOrder) ||
+      existingResults.map((r) => r.id).filter(Boolean);
+    const uniqueLegacyIds = [...new Set(legacyIds)];
+    const legacyChunks = chunk(uniqueLegacyIds, 30);
+    const ansSnaps = await Promise.all(
+      legacyChunks.map(async (idChunk) => {
+        const q = query(
+          collection(firestore, 'question_answers'),
+          where(documentId(), 'in', idChunk)
+        );
+        const snap = await getDocs(q);
+        return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      })
+    );
+    const ansById = new Map(ansSnaps.flat().map((a) => [a.id, a]));
+    const hydratedResults = existingResults.map((r) => {
+      const a = ansById.get(r.id);
+      if (!a) return r;
+      return {
+        ...r,
+        correctAnswers: Array.isArray(r.correctAnswers) && r.correctAnswers.length > 0
+          ? r.correctAnswers
+          : Array.isArray(a.correctAnswers)
+            ? a.correctAnswers
+            : [],
+        ...(a.correctMatches && !r.correctMatches
+          ? { correctMatches: a.correctMatches }
+          : {}),
+        explanation: r.explanation || a.explanation || '',
+      };
+    });
+
     return {
       sessionId: cleanSessionId,
       status: sessionData.status,
-      score: sessionData.score?.totalScore ?? sessionData.totalScore ?? sessionData.score ?? 0,
+      score:
+        sessionData.score?.totalScore ??
+        sessionData.totalScore ??
+        sessionData.score ??
+        0,
       totalScore: sessionData.totalScore ?? scoreObj.totalScore ?? 0,
       part1Score: sessionData.part1Score ?? scoreObj.part1Score ?? 0,
       part2Score: sessionData.part2Score ?? scoreObj.part2Score ?? 0,
-      maxPossibleScore: sessionData.maxPossibleScore ?? scoreObj.maxPossibleScore ?? 50,
+      part1MaxScore: sessionData.part1MaxScore ?? scoreObj.part1MaxScore ?? 30,
+      part2MaxScore: sessionData.part2MaxScore ?? scoreObj.part2MaxScore ?? 20,
+      maxPossibleScore:
+        sessionData.maxPossibleScore ?? scoreObj.maxPossibleScore ?? 50,
       percentage: sessionData.percentage ?? scoreObj.percentage ?? 0,
-      correctAnswersCount: sessionData.correctAnswersCount ?? scoreObj.correctAnswersCount ?? 0,
+      correctAnswersCount:
+        sessionData.correctAnswersCount ?? scoreObj.correctAnswersCount ?? 0,
+      partialAnswersCount:
+        sessionData.partialAnswersCount ?? scoreObj.partialAnswersCount ?? 0,
+      incorrectAnswersCount:
+        sessionData.incorrectAnswersCount ??
+        scoreObj.incorrectAnswersCount ??
+        0,
+      unansweredCount:
+        sessionData.unansweredCount ?? scoreObj.unansweredCount ?? 0,
       passed: Boolean(sessionData.passed ?? scoreObj.passed),
-      byTopicBreakdown: sessionData.byTopicBreakdown ?? scoreObj.byTopicBreakdown ?? {},
-      questionResults: sessionData.questionResults ?? sessionData.questionSnapshots ?? [],
+      byTopicBreakdown:
+        sessionData.byTopicBreakdown ?? scoreObj.byTopicBreakdown ?? {},
+      questionResults: hydratedResults,
       alreadySubmitted: true,
+      serverPersisted: true,
     };
   }
 
@@ -180,7 +283,10 @@ export async function submitExamSessionService(
       );
     }
   } else {
-    if (sessionData.status !== 'waiting' && sessionData.status !== 'in_progress') {
+    if (
+      sessionData.status !== 'waiting' &&
+      sessionData.status !== 'in_progress'
+    ) {
       throw new SubmitExamSessionError(
         `Невозможно отправить сессию со статусом [${sessionData.status}].`,
         'FAILED_PRECONDITION'
@@ -191,7 +297,9 @@ export async function submitExamSessionService(
   // 5. Load Question IDs
   let questionIds = [];
   if (isTestSession) {
-    questionIds = Array.isArray(sessionData.questionIds) ? sessionData.questionIds : [];
+    questionIds = Array.isArray(sessionData.questionIds)
+      ? sessionData.questionIds
+      : [];
   } else {
     const examId = sessionData.examId;
     const examDocRef = doc(firestore, 'exams', examId);
@@ -205,9 +313,13 @@ export async function submitExamSessionService(
     }
 
     const examData = examSnap.data();
-    questionIds = Array.isArray(sessionData.questionOrder) && sessionData.questionOrder.length > 0
-      ? sessionData.questionOrder
-      : (Array.isArray(examData?.questionIds) ? examData.questionIds : []);
+    questionIds =
+      Array.isArray(sessionData.questionOrder) &&
+      sessionData.questionOrder.length > 0
+        ? sessionData.questionOrder
+        : Array.isArray(examData?.questionIds)
+          ? examData.questionIds
+          : [];
   }
 
   if (questionIds.length === 0) {
@@ -240,8 +352,14 @@ export async function submitExamSessionService(
           topic: d.data().topic || 'unknown',
           questionText: d.data().questionText || '',
           options: d.data().options || [],
+          matching: d.data().matching || null,
+          contextId: d.data().contextId || null,
+          contextTitle: d.data().contextTitle || null,
+          contextText: d.data().contextText || null,
+          difficulty: d.data().difficulty || 'medium',
           multiple: d.data().multiple,
           type: d.data().type,
+          number: d.data().number,
           correctAnswers: d.data().correctAnswers,
         }));
       })
@@ -249,46 +367,96 @@ export async function submitExamSessionService(
   ]);
 
   const answerDocsMap = new Map(answersResults.flat().map((a) => [a.id, a]));
-  const questionDocsMap = new Map(questionsResults.flat().map((q) => [q.id, q]));
+  const questionDocsMap = new Map(
+    questionsResults.flat().map((q) => [q.id, q])
+  );
 
   // Build protected question items for pure domain evaluation in questionIds order
-  const protectedQuestions = questionIds.map((id) => {
+  const optionsMetaMap = new Map();
+  const protectedQuestions = questionIds.map((id, idx) => {
     const ansData = answerDocsMap.get(id);
     const qData = questionDocsMap.get(id);
-    const resolvedCorrectAnswers =
-      Array.isArray(ansData?.correctAnswers)
-        ? ansData.correctAnswers
-        : Array.isArray(qData?.correctAnswers)
-          ? qData.correctAnswers
-          : [];
+    const resolvedCorrectAnswers = Array.isArray(ansData?.correctAnswers)
+      ? ansData.correctAnswers
+      : Array.isArray(qData?.correctAnswers)
+        ? qData.correctAnswers
+        : [];
+    const resolvedCorrectMatches =
+      ansData?.correctMatches ?? qData?.matching?.correctMatches;
+    const isMatching =
+      qData?.type === 'matching' ||
+      Boolean(qData?.matching && Array.isArray(qData.matching.left));
+    optionsMetaMap.set(
+      id,
+      isMatching
+        ? {
+            type: 'matching',
+            isNative: Boolean(qData?.matching),
+            leftCount: qData?.matching?.left?.length || 2,
+            rightCount: qData?.matching?.right?.length || 6,
+            optionsCount:
+              Array.isArray(qData?.options) && qData.options.length > 0
+                ? qData.options.length
+                : 10,
+          }
+        : Array.isArray(qData?.options) && qData.options.length > 0
+          ? qData.options.length
+          : 10
+    );
+
     return {
       id,
+      number: typeof qData?.number === 'number' ? qData.number : idx + 1,
       topic: qData?.topic || 'unknown',
+      difficulty: qData?.difficulty || 'medium',
       questionText: qData?.questionText || '',
       options: Array.isArray(qData?.options) ? qData.options : [],
+      ...(qData?.matching ? { matching: qData.matching } : {}),
+      ...(qData?.contextId ? { contextId: qData.contextId } : {}),
+      ...(qData?.contextTitle ? { contextTitle: qData.contextTitle } : {}),
+      ...(qData?.contextText ? { contextText: qData.contextText } : {}),
       multiple: qData?.multiple,
       type: qData?.type,
       correctAnswers: resolvedCorrectAnswers,
+      ...(resolvedCorrectMatches !== undefined
+        ? { correctMatches: resolvedCorrectMatches }
+        : {}),
+      explanation: ansData?.explanation || qData?.explanation || '',
     };
   });
 
   // 7. Execute pure server-side evaluation (ignoring any client-supplied scores)
-  const sanitizedAnswers = answers && typeof answers === 'object' && !Array.isArray(answers)
-    ? answers
-    : sessionData.answers || {};
+  const rawSubmittedAnswers =
+    answers && typeof answers === 'object' && Object.keys(answers).length > 0
+      ? answers
+      : sessionData.answers || {};
 
-  const evaluationResult = evaluateExamAnswers(sanitizedAnswers, protectedQuestions);
+  const sanitizedAnswers = sanitizeStudentAnswers(
+    rawSubmittedAnswers,
+    uniqueIds,
+    optionsMetaMap
+  );
+
+  const evaluationResult = evaluateExamAnswers(
+    sanitizedAnswers,
+    protectedQuestions,
+    { includeCorrect: true }
+  );
 
   // 8. Write authoritative immutable result to Firestore
   const patch = {
     status: isTestSession ? 'completed' : 'submitted',
-    ...(isTestSession ? { finishedAt: serverTimestamp() } : { submittedAt: serverTimestamp() }),
+    ...(isTestSession
+      ? { finishedAt: serverTimestamp() }
+      : { submittedAt: serverTimestamp() }),
     answers: sanitizedAnswers,
     score: isTestSession
       ? {
           totalScore: evaluationResult.totalScore,
           part1Score: evaluationResult.part1Score,
           part2Score: evaluationResult.part2Score,
+          part1MaxScore: evaluationResult.part1MaxScore,
+          part2MaxScore: evaluationResult.part2MaxScore,
           maxPossibleScore: evaluationResult.maxPossibleScore,
           percentage: evaluationResult.percentage,
           passed: evaluationResult.passed,
@@ -298,9 +466,14 @@ export async function submitExamSessionService(
     totalScore: evaluationResult.totalScore,
     part1Score: evaluationResult.part1Score,
     part2Score: evaluationResult.part2Score,
+    part1MaxScore: evaluationResult.part1MaxScore,
+    part2MaxScore: evaluationResult.part2MaxScore,
     maxPossibleScore: evaluationResult.maxPossibleScore,
     percentage: evaluationResult.percentage,
     correctAnswersCount: evaluationResult.correctAnswersCount,
+    partialAnswersCount: evaluationResult.partialAnswersCount,
+    incorrectAnswersCount: evaluationResult.incorrectAnswersCount,
+    unansweredCount: evaluationResult.unansweredCount,
     passed: evaluationResult.passed,
     byTopicBreakdown: evaluationResult.byTopicBreakdown,
     questionResults: evaluationResult.questionResults,
@@ -310,7 +483,7 @@ export async function submitExamSessionService(
 
   await updateDoc(sessionDocRef, patch);
 
-  // 9. Return safe result WITHOUT correctAnswers
+  // 9. Return post-submission review with revealed correctAnswers & explanations
   return {
     sessionId: cleanSessionId,
     status: isTestSession ? 'completed' : 'submitted',
@@ -318,12 +491,18 @@ export async function submitExamSessionService(
     totalScore: evaluationResult.totalScore,
     part1Score: evaluationResult.part1Score,
     part2Score: evaluationResult.part2Score,
+    part1MaxScore: evaluationResult.part1MaxScore,
+    part2MaxScore: evaluationResult.part2MaxScore,
     maxPossibleScore: evaluationResult.maxPossibleScore,
     percentage: evaluationResult.percentage,
     correctAnswersCount: evaluationResult.correctAnswersCount,
+    partialAnswersCount: evaluationResult.partialAnswersCount,
+    incorrectAnswersCount: evaluationResult.incorrectAnswersCount,
+    unansweredCount: evaluationResult.unansweredCount,
     passed: evaluationResult.passed,
     byTopicBreakdown: evaluationResult.byTopicBreakdown,
     questionResults: evaluationResult.questionResults,
     alreadySubmitted: false,
+    serverPersisted: true,
   };
 }

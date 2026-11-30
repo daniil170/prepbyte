@@ -43,7 +43,9 @@ export function useStudentExamJoin({
 
         const exam = await examRepo.findExamByPin(targetPin);
         if (!exam) {
-          setError('Экзамен с таким PIN-кодом не найден. Проверьте код и попробуйте снова.');
+          setError(
+            'Экзамен с таким PIN-кодом не найден. Проверьте код и попробуйте снова.'
+          );
           return null;
         }
 

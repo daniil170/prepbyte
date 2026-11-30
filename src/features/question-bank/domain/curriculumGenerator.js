@@ -1,4 +1,5 @@
 import { TOPICS } from './topics.js';
+import { validateQuestion } from './questionValidation.js';
 
 const TOPIC_TEMPLATES = {
   python_loops: [
@@ -524,17 +525,270 @@ const TOPIC_TEMPLATES = {
         'AES — симметричный шифр, RSA — асимметричный шифр, SHA-256 — хэш-функция. Шифр Цезаря тривиально ломается, Base64 — это кодирование, а не шифрование.',
     },
   ],
+
+  algorithms_data_structures: [
+    {
+      text: (seed) => {
+        const n = seed <= 6 ? 16 : seed <= 12 ? 32 : 64;
+        return `Сколько сравнений в худшем случае потребуется алгоритму бинарного поиска в отсортированном массиве из ${n} элементов?`;
+      },
+      options: (seed) => {
+        const n = seed <= 6 ? 16 : seed <= 12 ? 32 : 64;
+        const steps = Math.ceil(Math.log2(n));
+        return [`${steps}`, `${n}`, `${Math.floor(n / 2)}`, `${steps * 2}`];
+      },
+      correctAnswers: [0],
+      difficulty: 'medium',
+      explanation:
+        'Бинарный поиск на каждом шаге делит диапазон пополам, поэтому в худшем случае требуется порядка ⌈log₂(N)⌉ сравнений.',
+    },
+    {
+      isMulti: true,
+      text: () =>
+        'Какие алгоритмы сортировки имеют временную сложность O(N²) в худшем случае?',
+      options: () => [
+        'Пузырьковая сортировка (Bubble Sort)',
+        'Сортировка выбором (Selection Sort)',
+        'Сортировка вставками (Insertion Sort)',
+        'Сортировка слиянием (Merge Sort)',
+        'Пирамидальная сортировка (Heap Sort)',
+      ],
+      correctAnswers: [0, 1, 2],
+      difficulty: 'medium',
+      explanation:
+        'Bubble, Selection и Insertion Sort используют вложенные проходы и дают квадратичную сложность O(N²). Merge Sort и Heap Sort имеют гарантированную оценку O(N log N).',
+    },
+  ],
+
+  info_measurement: [
+    {
+      text: (seed) => {
+        const chars = seed * 10;
+        return `Сообщение содержит ${chars} символов в 8-битной кодировке ASCII. Определите информационный объём сообщения в битах:`;
+      },
+      options: (seed) => {
+        const bits = seed * 10 * 8;
+        return [`${bits} бит`, `${seed * 10} бит`, `${bits * 2} бит`, `${bits / 2} бит`];
+      },
+      correctAnswers: [0],
+      difficulty: 'easy',
+      explanation:
+        'Один символ в 8-битной кодировке занимает 8 бит: I = K · i = (число символов) · 8 бит.',
+    },
+  ],
+
+  html_css: [
+    {
+      text: () => 'Какой HTML-тег задаёт заголовок первого (наивысшего) уровня документа?',
+      options: () => ['<h1>', '<head>', '<h6>', '<title>'],
+      correctAnswers: [0],
+      difficulty: 'easy',
+      explanation:
+        'Тег <h1> определяет главный заголовок первого уровня на веб-странице, тогда как <head> и <title> содержат служебные метаданные.',
+    },
+    {
+      isMulti: true,
+      text: () => 'Какие CSS-свойства непосредственно формируют блочную модель (Box Model) отступов и границ элемента?',
+      options: () => ['margin', 'padding', 'border', 'color', 'cursor'],
+      correctAnswers: [0, 1, 2],
+      difficulty: 'medium',
+      explanation:
+        'margin (внешний отступ), padding (внутренний отступ) и border (рамка) определяют размеры отступов вокруг содержимого в CSS Box Model.',
+    },
+  ],
+
+  web_technologies: [
+    {
+      text: () => 'Какой HTTP-метод используется клиентом для безопасного (идемпотентного) запроса ресурса без изменения состояния на сервере?',
+      options: () => ['GET', 'POST', 'DELETE', 'PATCH'],
+      correctAnswers: [0],
+      difficulty: 'easy',
+      explanation:
+        'Метод GET запрашивает представление ресурса у сервера и не должен изменять данные на сервере.',
+    },
+  ],
+
+  computer_graphics: [
+    {
+      isMulti: true,
+      text: () => 'Какие форматы файлов относятся к векторной графике?',
+      options: () => ['SVG', 'AI', 'CDR', 'PNG', 'BMP', 'TIFF'],
+      correctAnswers: [0, 1, 2],
+      difficulty: 'medium',
+      explanation:
+        'SVG, Adobe Illustrator (AI) и CorelDRAW (CDR) описывают изображение математическими примитивами и кривыми. PNG, BMP и TIFF — растровые форматы.',
+    },
+  ],
+
+  it_startups: [
+    {
+      text: () =>
+        'Какой инструмент визуального стратегического планирования стартапа включает 9 ключевых блоков (ценностное предложение, сегменты клиентов, потоки доходов и др.)?',
+      options: () => [
+        'Business Model Canvas',
+        'Диаграмма Ганта',
+        'Табличный процессор',
+        'Трассировочная таблица',
+      ],
+      correctAnswers: [0],
+      difficulty: 'easy',
+      explanation:
+        'Business Model Canvas (А. Остервальдер) — стандартный шаблон проектирования бизнес-модели стартапа из 9 структурных блоков.',
+    },
+  ],
 };
 
+const MATCHING_TEMPLATES = [
+  {
+    topic: 'python_functions',
+    difficulty: 'medium',
+    questionText: 'Соотнесите структуры данных в Python с их свойствами:',
+    matching: {
+      prompt: 'Соотнесите структуры данных в Python с их свойствами:',
+      left: ['Словарь (dict)', 'Кортеж (tuple)'],
+      right: [
+        'Неизменяемая упорядоченная последовательность',
+        'Хранилище пар «ключ: значение»',
+        'Список с динамическим изменением',
+      ],
+    },
+    correctMatches: { 0: 1, 1: 0 },
+    explanation:
+      'Словарь (dict) хранит пары «ключ: значение», а кортеж (tuple) является неизменяемой последовательностью.',
+  },
+  {
+    topic: 'number_systems',
+    difficulty: 'medium',
+    questionText: 'Соотнесите логические законы с их алгебраической записью:',
+    matching: {
+      prompt: 'Соотнесите логические законы с их алгебраической записью:',
+      left: ['Закон исключённого третьего', 'Закон противоречия'],
+      right: ['¬(A ∧ B) = ¬A ∨ ¬B', 'A ∧ ¬A = 0', 'A ∨ ¬A = 1'],
+    },
+    correctMatches: { 0: 2, 1: 1 },
+    explanation:
+      'Закон исключённого третьего: A ∨ ¬A = 1; закон противоречия: A ∧ ¬A = 0.',
+  },
+  {
+    topic: 'network_protocols',
+    difficulty: 'medium',
+    questionText: 'Соотнесите сетевые протоколы со стандартными номерами TCP-портов:',
+    matching: {
+      prompt: 'Соотнесите сетевые протоколы со стандартными номерами TCP-портов:',
+      left: ['HTTPS', 'FTP (передача команд)'],
+      right: ['80', '443', '21', '25'],
+    },
+    correctMatches: { 0: 1, 1: 2 },
+    explanation:
+      'HTTPS работает по защищённому порту 443, а управляющее соединение FTP использует порт 21.',
+  },
+  {
+    topic: 'sql_queries',
+    difficulty: 'medium',
+    questionText: 'Соотнесите операторы SQL с подъязыком БД, к которому они относятся:',
+    matching: {
+      prompt: 'Соотнесите операторы SQL с подъязыком БД, к которому они относятся:',
+      left: ['CREATE, ALTER, DROP', 'SELECT, INSERT, UPDATE, DELETE'],
+      right: ['DCL (управление правами)', 'DML (манипулирование данными)', 'DDL (определение схемы)'],
+    },
+    correctMatches: { 0: 2, 1: 1 },
+    explanation:
+      'CREATE/ALTER/DROP изменяют структуру таблиц (DDL), а SELECT/INSERT/UPDATE/DELETE работают со строками данных (DML).',
+  },
+  {
+    topic: 'html_css',
+    difficulty: 'medium',
+    questionText: 'Соотнесите HTML-теги с их назначением на странице:',
+    matching: {
+      prompt: 'Соотнесите HTML-теги с их назначением на странице:',
+      left: ['Тег `<th>`', 'Тег `<a>`'],
+      right: [
+        'Гиперссылка на другой ресурс',
+        'Ячейка-заголовок таблицы',
+        'Изображение на странице',
+      ],
+    },
+    correctMatches: { 0: 1, 1: 0 },
+    explanation:
+      'Тег <th> задаёт ячейку заголовка HTML-таблицы, а <a> создаёт гиперссылку.',
+  },
+];
+
+function buildGeneratedContextBlock(timestamp) {
+  const ctxId = `ctx_gen_${timestamp}`;
+  const ctxTitle = 'База данных результатов тестирования «Results»';
+  const ctxText = `Ниже приведена таблица \`Results\` (диапазон электронной таблицы \`A1:D5\`, строка 1 — заголовки):\n\n| id | student | score | passed |\n| :-: | :--- | :-: | :-: |\n| 1 | Алия | 46 | Да |\n| 2 | Дамир | 38 | Да |\n| 3 | Арман | 21 | Нет |\n| 4 | Зарина | 49 | Да |`;
+
+  const subQuestions = [
+    {
+      topic: 'sql_queries',
+      questionText: 'Какой SQL-запрос выведет имена (`student`) всех учащихся с баллом (`score`) строго выше 40?',
+      options: [
+        '`SELECT student FROM Results WHERE score > 40;`',
+        '`SELECT * FROM Results HAVING score > 40;`',
+        '`SELECT student WHERE score > 40 FROM Results;`',
+        '`COUNT(student) FROM Results WHERE score >= 40;`',
+      ],
+      correctAnswers: [0],
+      explanation: 'Фильтрация строк выполняется в предложении WHERE до выборки столбца student.',
+    },
+    {
+      topic: 'sql_joins',
+      questionText: 'Какое число вернёт запрос `SELECT COUNT(*) FROM Results WHERE passed = \'Да\';`?',
+      options: ['3', '2', '4', '1'],
+      correctAnswers: [0],
+      explanation: 'Статус «Да» указан у трёх учащихся: Алия (46), Дамир (38) и Зарина (49).',
+    },
+    {
+      topic: 'spreadsheet_formulas',
+      questionText: 'Что вернёт формула электронной таблицы `=СУММЕСЛИ(D2:D5; "Да"; C2:C5)`?',
+      options: ['133', '154', '84', '49'],
+      correctAnswers: [0],
+      explanation: 'Суммируются баллы строк со значением "Да": 46 + 38 + 49 = 133.',
+    },
+    {
+      topic: 'spreadsheet_formulas',
+      questionText: 'Какая формула вычислит средний балл по столбцу `C2:C5`?',
+      options: ['=СРЗНАЧ(C2:C5)', '=СУММ(C2:C5)', '=СЧЁТ(C2:C5)', '=МАКС(C2:C5)'],
+      correctAnswers: [0],
+      explanation: 'Функция СРЗНАЧ (AVERAGE) вычисляет среднее арифметическое диапазона чисел.',
+    },
+    {
+      topic: 'html_css',
+      questionText: 'Какая пара HTML-тегов задаёт строку таблицы и ячейку обычных данных?',
+      options: [
+        '`<tr>` и `<td>`',
+        '`<table>` и `<head>`',
+        '`<th>` и `<p>`',
+        '`<ul>` и `<li>`',
+      ],
+      correctAnswers: [0],
+      explanation: '<tr> (table row) определяет строку таблицы, а <td> (table data) — ячейку данных.',
+    },
+  ];
+
+  return subQuestions.map((sq, idx) => ({
+    id: `gen-unt-${timestamp}-${String(26 + idx).padStart(3, '0')}`,
+    number: 26 + idx,
+    type: 'context',
+    topic: sq.topic,
+    contextId: ctxId,
+    contextTitle: ctxTitle,
+    contextText: ctxText,
+    contextOrder: idx + 1,
+    questionText: sq.questionText,
+    options: sq.options,
+    correctAnswers: sq.correctAnswers,
+    explanation: sq.explanation,
+    difficulty: 'medium',
+    version: 1,
+  }));
+}
+
 /**
- * Generates an array of curriculum-accurate UNT questions.
- *
- * @param {object} options
- * @param {'full_exam'|'topic_deep_dive'} [options.mode='full_exam']
- * @param {string} [options.topicId='python_loops']
- * @param {number} [options.count=40]
- * @param {string} [options.difficulty='balanced']
- * @returns {Array<object>}
+ * Generates an array of curriculum-accurate UNT questions following official specification:
+ * - full_exam: 25 single + 5 contiguous shared-context + 5 native matching + 5 multiple-choice = 40 tasks / 50 pts.
+ * Validates every generated question before returning.
  */
 export function generateCurriculumQuestions({
   mode = 'full_exam',
@@ -566,6 +820,8 @@ export function generateCurriculumQuestions({
 
       generated.push({
         id: `gen-${topicId}-${timestamp}-${String(i + 1).padStart(3, '0')}`,
+        number: i + 1,
+        type: isMulti ? 'multiple' : 'single',
         topic: topicId,
         questionText: qText,
         options: qOptions,
@@ -577,43 +833,92 @@ export function generateCurriculumQuestions({
       });
     }
 
-    return generated;
+    return generated.filter((q) => validateQuestion(q).length === 0);
   }
 
-  // mode === 'full_exam': 40 questions (30 single-choice, 10 multi-choice)
-  // Evenly distributed across all 12 topics
-  for (let i = 0; i < 40; i++) {
-    const topicObj = TOPICS[i % TOPICS.length];
-    const templates =
-      TOPIC_TEMPLATES[topicObj.id] || TOPIC_TEMPLATES.python_loops;
-    const isMulti = i >= 30; // 31-40 are multi-choice
-    const template =
-      templates.find((t) => (isMulti ? t.isMulti : !t.isMulti)) ||
-      templates[i % templates.length];
-
+  // Block 1 (1–25): Single-choice practical & theory tasks balanced across topics
+  const singleTopics = TOPICS.filter(
+    (t) => Array.isArray(TOPIC_TEMPLATES[t.id]) && TOPIC_TEMPLATES[t.id].some((tpl) => !tpl.isMulti)
+  );
+  for (let i = 0; i < 25; i++) {
+    const topicObj = singleTopics[i % singleTopics.length] || TOPICS[0];
+    const templates = TOPIC_TEMPLATES[topicObj.id].filter((t) => !t.isMulti);
+    const tpl = templates[Math.floor(i / singleTopics.length) % templates.length] || TOPIC_TEMPLATES.python_loops[0];
     const seed = (((i + 2) * 5) % 17) + 5;
-    const qOptions = template.options(seed);
-    const qText =
-      typeof template.text === 'function' ? template.text(seed) : template.text;
-
-    let qCorrect = template.correctAnswers;
-    if (isMulti && qCorrect.length === 1 && qOptions.length >= 5) {
-      qCorrect = [0, 1];
-    } else if (!isMulti && qCorrect.length > 1) {
-      qCorrect = [qCorrect[0]];
-    }
-
     generated.push({
       id: `gen-unt-${timestamp}-${String(i + 1).padStart(3, '0')}`,
+      number: i + 1,
+      type: 'single',
       topic: topicObj.id,
-      questionText: qText,
-      options: qOptions,
-      correctAnswers: qCorrect,
-      explanation: template.explanation,
-      difficulty: i % 4 === 3 ? 'hard' : i % 2 === 0 ? 'easy' : 'medium',
+      questionText: typeof tpl.text === 'function' ? tpl.text(seed) : tpl.text,
+      options: tpl.options(seed),
+      correctAnswers: [tpl.correctAnswers[0]],
+      explanation: tpl.explanation,
+      difficulty:
+        difficulty === 'balanced'
+          ? i % 4 === 3
+            ? 'hard'
+            : i % 2 === 0
+              ? 'easy'
+              : 'medium'
+          : difficulty,
       version: 1,
     });
   }
 
-  return generated;
+  // Block 2 (26–30): 1 cohesive 5-question context group
+  generated.push(...buildGeneratedContextBlock(timestamp));
+
+  // Block 3 (31–35): 5 native matching questions (2 points each)
+  for (let i = 0; i < 5; i++) {
+    const mTpl = MATCHING_TEMPLATES[i % MATCHING_TEMPLATES.length];
+    generated.push({
+      id: `gen-unt-${timestamp}-${String(31 + i).padStart(3, '0')}`,
+      number: 31 + i,
+      type: 'matching',
+      topic: mTpl.topic,
+      questionText: mTpl.questionText,
+      options: [],
+      matching: {
+        prompt: mTpl.matching.prompt,
+        left: [...mTpl.matching.left],
+        right: [...mTpl.matching.right],
+      },
+      correctMatches: { ...mTpl.correctMatches },
+      correctAnswers: Object.values(mTpl.correctMatches),
+      explanation: mTpl.explanation,
+      difficulty: difficulty === 'balanced' ? mTpl.difficulty : difficulty,
+      version: 1,
+    });
+  }
+
+  // Block 4 (36–40): 5 multiple-choice questions (2 points each)
+  const multiTopics = TOPICS.filter(
+    (t) => Array.isArray(TOPIC_TEMPLATES[t.id]) && TOPIC_TEMPLATES[t.id].some((tpl) => tpl.isMulti)
+  );
+  for (let i = 0; i < 5; i++) {
+    const topicObj = multiTopics[i % multiTopics.length] || TOPICS[0];
+    const templates = TOPIC_TEMPLATES[topicObj.id].filter((t) => t.isMulti);
+    const tpl = templates[0] || TOPIC_TEMPLATES.python_loops[2];
+    const seed = (((i + 3) * 7) % 13) + 5;
+    const opts = tpl.options(seed);
+    let correct = [...tpl.correctAnswers];
+    if (correct.length < 2 && opts.length >= 5) correct = [0, 1];
+    generated.push({
+      id: `gen-unt-${timestamp}-${String(36 + i).padStart(3, '0')}`,
+      number: 36 + i,
+      type: 'multiple',
+      multiple: true,
+      topic: topicObj.id,
+      questionText: typeof tpl.text === 'function' ? tpl.text(seed) : tpl.text,
+      options: opts,
+      correctAnswers: correct,
+      explanation: tpl.explanation,
+      difficulty: difficulty === 'balanced' ? 'hard' : difficulty,
+      version: 1,
+    });
+  }
+
+  // Enforce structural validation before publishing
+  return generated.filter((q) => validateQuestion(q).length === 0);
 }

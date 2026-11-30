@@ -21,7 +21,9 @@ export function TeacherLayout() {
               to="/teacher"
               end
               className={({ isActive }) =>
-                isActive ? `${styles.navLink} ${styles.navLinkActive}` : styles.navLink
+                isActive
+                  ? `${styles.navLink} ${styles.navLinkActive}`
+                  : styles.navLink
               }
             >
               Обзор
@@ -29,7 +31,9 @@ export function TeacherLayout() {
             <NavLink
               to="/teacher/students"
               className={({ isActive }) =>
-                isActive ? `${styles.navLink} ${styles.navLinkActive}` : styles.navLink
+                isActive
+                  ? `${styles.navLink} ${styles.navLinkActive}`
+                  : styles.navLink
               }
             >
               Ученики
@@ -37,7 +41,9 @@ export function TeacherLayout() {
             <NavLink
               to="/teacher/groups"
               className={({ isActive }) =>
-                isActive ? `${styles.navLink} ${styles.navLinkActive}` : styles.navLink
+                isActive
+                  ? `${styles.navLink} ${styles.navLinkActive}`
+                  : styles.navLink
               }
             >
               Группы
@@ -45,7 +51,9 @@ export function TeacherLayout() {
             <NavLink
               to="/teacher/exams"
               className={({ isActive }) =>
-                isActive ? `${styles.navLink} ${styles.navLinkActive}` : styles.navLink
+                isActive
+                  ? `${styles.navLink} ${styles.navLinkActive}`
+                  : styles.navLink
               }
             >
               Экзамены
@@ -53,7 +61,9 @@ export function TeacherLayout() {
             <NavLink
               to="/teacher/questions"
               className={({ isActive }) =>
-                isActive ? `${styles.navLink} ${styles.navLinkActive}` : styles.navLink
+                isActive
+                  ? `${styles.navLink} ${styles.navLinkActive}`
+                  : styles.navLink
               }
             >
               Вопросы
@@ -66,7 +76,9 @@ export function TeacherLayout() {
             &larr; На платформу
           </Link>
           <ThemeToggle />
-          <span className={styles.teacherEmail}>{user?.email || 'Учитель'}</span>
+          <span className={styles.teacherEmail}>
+            {user?.email || 'Учитель'}
+          </span>
           <button
             type="button"
             onClick={signOut}

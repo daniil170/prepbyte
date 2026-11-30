@@ -13,7 +13,7 @@
 
 ---
 
-```text
+````text
 Output ONLY raw JSON. No markdown fences. No commentary. No explanation.
 
 Ты — эксперт-разработчик тестовых заданий Единого Национального Тестирования (ЕНТ) Республики Казахстан по предмету «Информатика».
@@ -95,4 +95,4 @@ Output ONLY raw JSON. No markdown fences. No commentary. No explanation.
 
 Сгенерируй полный вариант из ровно 40 вопросов (30 одиночных + 10 множественных).
 ВЕРНИ ТОЛЬКО ЧИСТЫЙ СЫРОЙ JSON (БЕЗ BACKTICKS ```json, БЕЗ ВВОДНЫХ И ЗАКЛЮЧИТЕЛЬНЫХ СЛОВ).
-```
+````

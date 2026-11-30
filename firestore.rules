@@ -140,17 +140,22 @@ service cloud.firestore {
         )
       );
 
-      // Allow creation only by the session owner with valid initial state and constraints
+      // Allow creation only by the session owner with valid initial state and no forged scores
       allow create: if isAuthenticated()
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.status == 'in_progress'
         && request.resource.data.questionIds is list
         && request.resource.data.questionIds.size() >= 1
         && request.resource.data.questionIds.size() <= 60
-        && request.resource.data.durationLimitSec == 3600
-        && request.resource.data.answers is map;
+        && request.resource.data.durationLimitSec is int
+        && request.resource.data.durationLimitSec >= 60
+        && request.resource.data.durationLimitSec <= 14400
+        && request.resource.data.answers is map
+        && !request.resource.data.keys().hasAny(['totalScore', 'part1Score', 'part2Score', 'maxPossibleScore', 'percentage', 'passed', 'correctAnswersCount', 'byTopicBreakdown', 'questionResults'])
+        && (!request.resource.data.keys().hasAny(['score']) || request.resource.data.score == null)
+        && (!request.resource.data.keys().hasAny(['questionSnapshots']) || request.resource.data.questionSnapshots == null);
 
-      // Allow updates only by the owner while in_progress, preserving immutable fields and enforcing allowed statuses
+      // Allow progress updates only by the owner while in_progress; completion and scoring are server-authoritative via submitExamSession
       allow update: if isAuthenticated()
         && resource.data.userId == request.auth.uid
         && resource.data.status == 'in_progress'
@@ -158,7 +163,8 @@ service cloud.firestore {
         && request.resource.data.questionIds == resource.data.questionIds
         && request.resource.data.startedAt == resource.data.startedAt
         && request.resource.data.durationLimitSec == resource.data.durationLimitSec
-        && request.resource.data.status in ['in_progress', 'completed', 'abandoned'];
+        && request.resource.data.status in ['in_progress', 'abandoned']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answers', 'flagged', 'currentIndex', 'status', 'updatedAt']);
 
       // Client deletions are strictly denied
       allow delete: if false;

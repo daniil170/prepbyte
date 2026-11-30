@@ -19,7 +19,8 @@ export function useTeacherStudents(explicitTeacherId) {
     setLoading(true);
     setError(null);
     try {
-      const data = await teacherStudentRepository.getTeacherStudentsList(teacherId);
+      const data =
+        await teacherStudentRepository.getTeacherStudentsList(teacherId);
       setStudents(data.students || []);
       setGroups(data.groups || []);
     } catch (err) {
@@ -41,7 +42,8 @@ export function useTeacherStudents(explicitTeacherId) {
       }
 
       try {
-        const data = await teacherStudentRepository.getTeacherStudentsList(teacherId);
+        const data =
+          await teacherStudentRepository.getTeacherStudentsList(teacherId);
         if (!isCancelled) {
           setStudents(data.students || []);
           setGroups(data.groups || []);

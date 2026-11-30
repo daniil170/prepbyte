@@ -1,0 +1,990 @@
+{
+  "variantId": "drive-var-14-doc",
+  "title": "ЕНТ Информатика — Вариант №14 (Google Docs)",
+  "source": "var_14.docx",
+  "totalQuestions": 40,
+  "maxPoints": 50,
+  "createdAt": "2026-11-28T08:40:14.749Z",
+  "questions": [
+    {
+      "id": "#20014-001",
+      "topic": "cpu_memory",
+      "questionText": "Как называется высокоскоростная шина расширения на современной материнской плате, предназначенная в первую очередь для подключения дискретной видеокарты и скоростных NVMe-накопителей?",
+      "options": [
+        "IDE",
+        "PCI Express (PCIe)",
+        "PS/2",
+        "LPT"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 1,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20014-002",
+      "topic": "number_systems",
+      "questionText": "На входы логического элемента «ИЛИ–НЕ» (NOR) поданы сигналы A = 0 и B = 1. Какой сигнал появится на выходе этого элемента?",
+      "options": [
+        "1",
+        "0",
+        "2",
+        "Сигнал не определён"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 2,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20014-003",
+      "topic": "network_addressing",
+      "questionText": "Какой протокол прикладного уровня используется для автоматического получения IP-адреса, маски подсети и шлюза по умолчанию при подключении устройства к локальной сети?",
+      "options": [
+        "DNS",
+        "ARP",
+        "DHCP",
+        "ICMP"
+      ],
+      "correctAnswers": [
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 3,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20014-004",
+      "topic": "network_addressing",
+      "questionText": "Сколько всего IPv4-адресов (включая адрес сети и широковещательный адрес) содержится в подсети с маской 255.255.255.224 (/27)?",
+      "options": [
+        "16",
+        "30",
+        "32",
+        "64"
+      ],
+      "correctAnswers": [
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 4,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20014-005",
+      "topic": "network_protocols",
+      "questionText": "Как называется вид сетевой атаки, при котором злоумышленник перехватывает и анализирует незашифрованный трафик, проходящий через канал связи?",
+      "options": [
+        "Сниффинг (Sniffing)",
+        "Дефрагментация",
+        "Резервное копирование",
+        "Кэширование"
+      ],
+      "correctAnswers": [
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 5,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20014-006",
+      "topic": "cpu_memory",
+      "questionText": "Сообщение состоит из 4096 символов. Информационный объём сообщения равен 3 Кбайта (при 1 Кбайт = 1024 байта). Какова максимальная мощность алфавита, с помощью которого записано это сообщение?",
+      "options": [
+        "32",
+        "64",
+        "128",
+        "256"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 6,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20014-007",
+      "topic": "cpu_memory",
+      "questionText": "Несжатое растровое изображение размером 640 × 480 пикселей занимает в памяти 900 Кбайт (при 1 Кбайт = 1024 байта). Определите глубину цвета (в битах на пиксель) этого изображения.",
+      "options": [
+        "8 бит",
+        "16 бит",
+        "24 бита",
+        "32 бита"
+      ],
+      "correctAnswers": [
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 7,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20014-008",
+      "topic": "number_systems",
+      "questionText": "Переведите шестнадцатеричное число 3E₁₆ в восьмеричную систему счисления:",
+      "options": [
+        "76₈",
+        "74₈",
+        "66₈",
+        "176₈"
+      ],
+      "correctAnswers": [
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 8,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20014-009",
+      "topic": "number_systems",
+      "questionText": "Сколько значащих нулей содержится в двоичной записи значения выражения 8³ + 2⁴ − 1?",
+      "options": [
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "correctAnswers": [
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 9,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20014-010",
+      "topic": "cpu_memory",
+      "questionText": "При каком значении целого числа X истинно высказывание: (X > 12) И НЕ (X > 18) И (X нечётное)?",
+      "options": [
+        "12",
+        "14",
+        "17",
+        "19"
+      ],
+      "correctAnswers": [
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 10,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20014-011",
+      "topic": "number_systems",
+      "questionText": "Упростите логическое выражение: ¬(¬A ∨ B) ∨ (A ∧ B).",
+      "options": [
+        "A",
+        "B",
+        "¬A",
+        "1"
+      ],
+      "correctAnswers": [
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 11,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20014-012",
+      "topic": "python_functions",
+      "questionText": "Что выведет на экран следующий код на Python?\nnums = [5, 2, 8, 1, 9]\nnums.sort(reverse=True)\nprint(nums[1] - nums[-1])",
+      "options": [
+        "7",
+        "8",
+        "6",
+        "4"
+      ],
+      "correctAnswers": [
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 12,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20014-013",
+      "topic": "python_functions",
+      "questionText": "Что выведет следующий фрагмент кода на Python?\n```python\ns = \"Алгоритмизация\"\nprint(s[2:9:2])\n```",
+      "options": [
+        "грти",
+        "гриа",
+        "оимз",
+        "грмз"
+      ],
+      "correctAnswers": [
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 13,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20014-014",
+      "topic": "python_functions",
+      "questionText": "Что выведет на экран следующий код на Python?\n```python\ndef f(n):\nif n <= 1:\nreturn 3\nreturn f(n - 1) + 2 * n\nprint(f(4))\n```",
+      "options": [
+        "18",
+        "21",
+        "15",
+        "24"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 14,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20014-015",
+      "topic": "spreadsheet_formulas",
+      "questionText": "Что выведет на экран следующая программа на Python?n scores = {\"Алия\": 42, \"Данияр\": 38} scores[\"Алия\"] += 5 scores[\"Тимур\"] = scores.get(\"Арман\", 40) print(sum(scores.values()))",
+      "options": [
+        "85",
+        "120",
+        "125",
+        "80"
+      ],
+      "correctAnswers": [
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 15,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20014-016",
+      "topic": "python_functions",
+      "questionText": "Какой метод файлового объекта в Python считывает содержимое текстового файла целиком в виде одной строки (`str`)?",
+      "options": [
+        "`readline()`",
+        "`readlines()`",
+        "`read()`",
+        "`load()`"
+      ],
+      "correctAnswers": [
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 16,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20014-017",
+      "topic": "number_systems",
+      "questionText": "Какая структура данных организована по принципу «первым пришёл — первым ушёл» (FIFO) и используется при реализации алгоритма поиска в ширину (BFS)?",
+      "options": [
+        "Стек (Stack)",
+        "Очередь (Queue)",
+        "Двоичное дерево поиска",
+        "Хеш-таблица"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 17,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20014-018",
+      "topic": "python_functions",
+      "questionText": "Какова временная сложность алгоритма быстрой сортировки (Quick Sort) в худшем случае?",
+      "options": [
+        "O(1)",
+        "O(log N)",
+        "O(N log N)",
+        "O(N²)"
+      ],
+      "correctAnswers": [
+        3
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 18,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20014-019",
+      "topic": "cpu_memory",
+      "questionText": "В полном неориентированном графе 6 вершин (каждая вершина соединена ребром с каждой другой вершиной, петель и кратных рёбер нет). Сколько всего рёбер в этом графе?",
+      "options": [
+        "12",
+        "15",
+        "18",
+        "30"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 19,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20014-020",
+      "topic": "cpu_memory",
+      "questionText": "Как называется область на жёстком диске или SSD (файл подкачки), которую операционная система использует для расширения доступной оперативной памяти при её нехватке?",
+      "options": [
+        "Кэш-память L1",
+        "Виртуальная память",
+        "ПЗУ (ROM)",
+        "Регистровая память"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 20,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20014-021",
+      "topic": "cpu_memory",
+      "questionText": "Какое требование нормализации нарушено, если в таблице «Заказы» хранятся столбцы ID_Заказа, ID_Клиента, Город_Клиента и Индекс_Города, причём Индекс_Города зависит от Города_Клиента, а не напрямую от первичного ключа ID_Заказа?",
+      "options": [
+        "Первая нормальная форма (1НФ)",
+        "Вторая нормальная форма (2НФ)",
+        "Третья нормальная форма (3НФ)",
+        "Ссылочная целостность"
+      ],
+      "correctAnswers": [
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 21,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20014-022",
+      "topic": "sql_queries",
+      "questionText": "Какая команда SQL быстро очищает таблицу от всех строк, сохраняя при этом саму структуру таблицы и её столбцы?",
+      "options": [
+        "`DROP TABLE`",
+        "`TRUNCATE TABLE`",
+        "`ALTER TABLE`",
+        "`REMOVE ALL`"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 22,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20014-023",
+      "topic": "spreadsheet_formulas",
+      "questionText": "В ячейке C2 электронной таблицы записана формула `=$B2+C$1`. Какой вид примет эта формула после копирования её в ячейку E5?",
+      "options": [
+        "`=$B5+E$1`",
+        "`=$D5+E$1`",
+        "`=$B5+C$4`",
+        "`=$D2+E$4`"
+      ],
+      "correctAnswers": [
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 23,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20014-024",
+      "topic": "cpu_memory",
+      "questionText": "Как называется методология проверки бизнес-идеи через проведение проблемных и решенческих интервью с потенциальными клиентами до начала масштабной разработки продукта?",
+      "options": [
+        "Customer Development (Кастдев)",
+        "Краудфандинг",
+        "Аутсорсинг",
+        "Рефакторинг"
+      ],
+      "correctAnswers": [
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 24,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20014-025",
+      "topic": "cpu_memory",
+      "questionText": "Какая цветовая модель является субтрактивной (основана на вычитании света) и применяется преимущественно в полиграфии для печати?",
+      "options": [
+        "RGB",
+        "HSB",
+        "CMYK",
+        "HEX"
+      ],
+      "correctAnswers": [
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 25,
+      "type": "single",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1
+    },
+    {
+      "id": "#20014-026",
+      "topic": "sql_joins",
+      "questionText": "Какой SQL-запрос выведет названия (`title`) всех курсов категории `'Программирование'`, отсортированных по убыванию цены?",
+      "options": [
+        "`SELECT title FROM Courses WHERE category = 'Программирование' ORDER BY price DESC;`",
+        "`SELECT title FROM Courses WHERE category = 'Программирование' GROUP BY price ASC;`",
+        "`SELECT * FROM Courses HAVING category = 'Программирование' ORDER BY price;`",
+        "`SELECT title FROM Courses ORDER BY price DESC WHERE category = 'Программирование';`"
+      ],
+      "correctAnswers": [
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 26,
+      "type": "context",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1,
+      "contextId": "ctx_drive_var_14_doc",
+      "contextTitle": "Электронный каталог онлайн-школы",
+      "contextText": "«Электронный каталог онлайн-школы»\nНиже представлена таблица `Courses` базы данных (она же загружена в лист электронной таблицы в диапазон A1:E6, где строка 1 — заголовки, а строки 2–6 — данные):\n| id | title | category | price | hours |\n| :-: | :--- | :--- | :-: | :-: |\n| 1 | Python Start | Программирование | 25000 | 24 |\n| 2 | SQL и БД | Базы данных | 28000 | 20 |\n| 3 | HTML и CSS | Веб | 18000 | 16 |\n| 4 | Алгоритмы | Программирование | 32000 | 30 |\n| 5 | Blender 3D | Графика | 35000 | 28 |",
+      "contextOrder": 1
+    },
+    {
+      "id": "#20014-027",
+      "topic": "sql_queries",
+      "questionText": "Какое значение вернёт SQL-запрос `SELECT COUNT(*) FROM Courses WHERE hours >= 20 AND price < 30000;`?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 27,
+      "type": "context",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1,
+      "contextId": "ctx_drive_var_14_doc",
+      "contextTitle": "Электронный каталог онлайн-школы",
+      "contextText": "«Электронный каталог онлайн-школы»\nНиже представлена таблица `Courses` базы данных (она же загружена в лист электронной таблицы в диапазон A1:E6, где строка 1 — заголовки, а строки 2–6 — данные):\n| id | title | category | price | hours |\n| :-: | :--- | :--- | :-: | :-: |\n| 1 | Python Start | Программирование | 25000 | 24 |\n| 2 | SQL и БД | Базы данных | 28000 | 20 |\n| 3 | HTML и CSS | Веб | 18000 | 16 |\n| 4 | Алгоритмы | Программирование | 32000 | 30 |\n| 5 | Blender 3D | Графика | 35000 | 28 |",
+      "contextOrder": 2
+    },
+    {
+      "id": "#20014-028",
+      "topic": "html_css",
+      "questionText": "Какой результат вернёт формула электронной таблицы `=СУММЕСЛИ(C2:C6; \"Программирование\"; D2:D6)`?",
+      "options": [
+        "25000",
+        "32000",
+        "57000",
+        "54"
+      ],
+      "correctAnswers": [
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 28,
+      "type": "context",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1,
+      "contextId": "ctx_drive_var_14_doc",
+      "contextTitle": "Электронный каталог онлайн-школы",
+      "contextText": "«Электронный каталог онлайн-школы»\nНиже представлена таблица `Courses` базы данных (она же загружена в лист электронной таблицы в диапазон A1:E6, где строка 1 — заголовки, а строки 2–6 — данные):\n| id | title | category | price | hours |\n| :-: | :--- | :--- | :-: | :-: |\n| 1 | Python Start | Программирование | 25000 | 24 |\n| 2 | SQL и БД | Базы данных | 28000 | 20 |\n| 3 | HTML и CSS | Веб | 18000 | 16 |\n| 4 | Алгоритмы | Программирование | 32000 | 30 |\n| 5 | Blender 3D | Графика | 35000 | 28 |",
+      "contextOrder": 3
+    },
+    {
+      "id": "#20014-029",
+      "topic": "html_css",
+      "questionText": "Какой HTML-код необходимо использовать на странице каталога, чтобы клик по названию курса «HTML и CSS» открывал страницу `course_html.html`?",
+      "options": [
+        "`<link href=\"course_html.html\">HTML и CSS</link>`",
+        "`<a href=\"course_html.html\">HTML и CSS</a>`",
+        "`<a src=\"course_html.html\">HTML и CSS</a>`",
+        "`<url to=\"course_html.html\">HTML и CSS</url>`"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 29,
+      "type": "context",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1,
+      "contextId": "ctx_drive_var_14_doc",
+      "contextTitle": "Электронный каталог онлайн-школы",
+      "contextText": "«Электронный каталог онлайн-школы»\nНиже представлена таблица `Courses` базы данных (она же загружена в лист электронной таблицы в диапазон A1:E6, где строка 1 — заголовки, а строки 2–6 — данные):\n| id | title | category | price | hours |\n| :-: | :--- | :--- | :-: | :-: |\n| 1 | Python Start | Программирование | 25000 | 24 |\n| 2 | SQL и БД | Базы данных | 28000 | 20 |\n| 3 | HTML и CSS | Веб | 18000 | 16 |\n| 4 | Алгоритмы | Программирование | 32000 | 30 |\n| 5 | Blender 3D | Графика | 35000 | 28 |",
+      "contextOrder": 4
+    },
+    {
+      "id": "#20014-030",
+      "topic": "html_css",
+      "questionText": "Какое сочетание свойств CSS превратит блок каталога в сетку (Grid) из трёх равных колонок с промежутком 20 пикселей между карточками?",
+      "options": [
+        "`display: flex; flex-columns: 3; margin: 20px;`",
+        "`display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;`",
+        "`display: block; columns-count: 3; padding: 20px;`",
+        "`position: grid; grid-rows: 3; border-spacing: 20px;`"
+      ],
+      "correctAnswers": [
+        1
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 30,
+      "type": "context",
+      "multiple": false,
+      "points": 1,
+      "maxPoints": 1,
+      "contextId": "ctx_drive_var_14_doc",
+      "contextTitle": "Электронный каталог онлайн-школы",
+      "contextText": "«Электронный каталог онлайн-школы»\nНиже представлена таблица `Courses` базы данных (она же загружена в лист электронной таблицы в диапазон A1:E6, где строка 1 — заголовки, а строки 2–6 — данные):\n| id | title | category | price | hours |\n| :-: | :--- | :--- | :-: | :-: |\n| 1 | Python Start | Программирование | 25000 | 24 |\n| 2 | SQL и БД | Базы данных | 28000 | 20 |\n| 3 | HTML и CSS | Веб | 18000 | 16 |\n| 4 | Алгоритмы | Программирование | 32000 | 30 |\n| 5 | Blender 3D | Графика | 35000 | 28 |",
+      "contextOrder": 5
+    },
+    {
+      "id": "#20014-031",
+      "topic": "network_protocols",
+      "questionText": "Соотнесите сетевые протоколы с их стандартными TCP-портами по умолчанию:",
+      "options": [],
+      "correctAnswers": [
+        1,
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 31,
+      "type": "matching",
+      "multiple": false,
+      "points": 2,
+      "maxPoints": 2,
+      "matching": {
+        "prompt": "Соотнесите сетевые протоколы с их стандартными TCP-портами по умолчанию:",
+        "left": [
+          "Позиция A",
+          "Позиция B"
+        ],
+        "right": [
+          "Вариант 1",
+          "Вариант 2",
+          "Вариант 3"
+        ]
+      },
+      "correctMatches": {
+        "0": 1,
+        "1": 0
+      }
+    },
+    {
+      "id": "#20014-032",
+      "topic": "python_functions",
+      "questionText": "Соотнесите выражения на языке Python с результатом их выполнения для строки `s = \"  ent_2026  \"`:",
+      "options": [],
+      "correctAnswers": [
+        1,
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 32,
+      "type": "matching",
+      "multiple": false,
+      "points": 2,
+      "maxPoints": 2,
+      "matching": {
+        "prompt": "Соотнесите выражения на языке Python с результатом их выполнения для строки `s = \"  ent_2026  \"`:",
+        "left": [
+          "Позиция A",
+          "Позиция B"
+        ],
+        "right": [
+          "Вариант 1",
+          "Вариант 2",
+          "Вариант 3"
+        ]
+      },
+      "correctMatches": {
+        "0": 1,
+        "1": 0
+      }
+    },
+    {
+      "id": "#20014-033",
+      "topic": "python_functions",
+      "questionText": "Соотнесите команды SQL с их функциональными группами:",
+      "options": [],
+      "correctAnswers": [
+        1,
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 33,
+      "type": "matching",
+      "multiple": false,
+      "points": 2,
+      "maxPoints": 2,
+      "matching": {
+        "prompt": "Соотнесите команды SQL с их функциональными группами:",
+        "left": [
+          "Позиция A",
+          "Позиция B"
+        ],
+        "right": [
+          "Вариант 1",
+          "Вариант 2",
+          "Вариант 3"
+        ]
+      },
+      "correctMatches": {
+        "0": 1,
+        "1": 0
+      }
+    },
+    {
+      "id": "#20014-034",
+      "topic": "html_css",
+      "questionText": "Соотнесите семантические теги HTML5 с их предназначением:",
+      "options": [],
+      "correctAnswers": [
+        1,
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 34,
+      "type": "matching",
+      "multiple": false,
+      "points": 2,
+      "maxPoints": 2,
+      "matching": {
+        "prompt": "Соотнесите семантические теги HTML5 с их предназначением:",
+        "left": [
+          "Позиция A",
+          "Позиция B"
+        ],
+        "right": [
+          "Вариант 1",
+          "Вариант 2",
+          "Вариант 3"
+        ]
+      },
+      "correctMatches": {
+        "0": 1,
+        "1": 0
+      }
+    },
+    {
+      "id": "#20014-035",
+      "topic": "web_technologies",
+      "questionText": "Соотнесите современные ИТ-технологии с их ключевой характеристикой:",
+      "options": [],
+      "correctAnswers": [
+        1,
+        0
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 35,
+      "type": "matching",
+      "multiple": false,
+      "points": 2,
+      "maxPoints": 2,
+      "matching": {
+        "prompt": "Соотнесите современные ИТ-технологии с их ключевой характеристикой:",
+        "left": [
+          "Позиция A",
+          "Позиция B"
+        ],
+        "right": [
+          "Вариант 1",
+          "Вариант 2",
+          "Вариант 3"
+        ]
+      },
+      "correctMatches": {
+        "0": 1,
+        "1": 0
+      }
+    },
+    {
+      "id": "#20014-036",
+      "topic": "cpu_memory",
+      "questionText": "Какие из перечисленных видов памяти компьютера являются энергонезависимыми (сохраняют данные при отключении питания)?",
+      "options": [
+        "Твердотельный накопитель (SSD)",
+        "Постоянное запоминающее устройство (ПЗУ / ROM)",
+        "Флеш-накопитель (USB Flash)",
+        "Оперативная память (RAM)",
+        "Кэш-память процессора L1",
+        "Регистры процессора"
+      ],
+      "correctAnswers": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 36,
+      "type": "multiple",
+      "multiple": true,
+      "points": 2,
+      "maxPoints": 2
+    },
+    {
+      "id": "#20014-037",
+      "topic": "number_systems",
+      "questionText": "Какие из приведённых выражений на языке Python вернут логическое значение `True`?",
+      "options": [
+        "`bool([0])`",
+        "`\"2026\".isdigit()`",
+        "`18 % 5 == 2`",
+        "`len({1, 1, 2, 3}) == 3`",
+        "`type(5 / 2) is int`",
+        "`not (3 < 5)`"
+      ],
+      "correctAnswers": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 37,
+      "type": "multiple",
+      "multiple": true,
+      "points": 2,
+      "maxPoints": 2
+    },
+    {
+      "id": "#20014-038",
+      "topic": "spreadsheet_formulas",
+      "questionText": "Какие из перечисленных функций относятся к логическим функциям в электронных таблицах (Excel / Google Таблицы)?",
+      "options": [
+        "ЕСЛИ (IF)",
+        "И (AND)",
+        "ИЛИ (OR)",
+        "СРЗНАЧ (AVERAGE)",
+        "СЦЕПИТЬ (CONCATENATE)",
+        "КОРЕНЬ (SQRT)"
+      ],
+      "correctAnswers": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 38,
+      "type": "multiple",
+      "multiple": true,
+      "points": 2,
+      "maxPoints": 2
+    },
+    {
+      "id": "#20014-039",
+      "topic": "sql_queries",
+      "questionText": "Какие из приведённых утверждений о реляционных базах данных являются верными?",
+      "options": [
+        "Первичный ключ (Primary Key) однозначно идентифицирует каждую запись в таблице",
+        "Внешний ключ (Foreign Key) обеспечивает ссылочную целостность между таблицами",
+        "В первой нормальной форме (1НФ) все значения в ячейках таблицы должны быть атомарными",
+        "Оператор `SELECT` используется для удаления таблицы из базы данных",
+        "Оператор `WHERE` применяется для сортировки строк по убыванию",
+        "Запись (кортеж) соответствует столбцу таблицы"
+      ],
+      "correctAnswers": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 39,
+      "type": "multiple",
+      "multiple": true,
+      "points": 2,
+      "maxPoints": 2
+    },
+    {
+      "id": "#20014-040",
+      "topic": "html_css",
+      "questionText": "Какие из перечисленных CSS-свойств непосредственно управляют оформлением текста и шрифта?",
+      "options": [
+        "`font-family`",
+        "`text-align`",
+        "`font-weight`",
+        "`margin-top`",
+        "`border-radius`",
+        "`z-index`"
+      ],
+      "correctAnswers": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Правильный ответ указан по официальному ключу варианта ЕНТ.",
+      "difficulty": "medium",
+      "version": 1,
+      "number": 40,
+      "type": "multiple",
+      "multiple": true,
+      "points": 2,
+      "maxPoints": 2
+    }
+  ]
+}

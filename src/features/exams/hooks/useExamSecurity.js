@@ -12,17 +12,13 @@ import { isDebugMode } from '@features/debug-mode';
  * - Context menu attempts (CONTEXT_MENU)
  * - Dangerous keyboard shortcuts (KEYBOARD_SHORTCUT)
  */
-export function useExamSecurity({
-  sessionId,
-  isActive = false,
-  onViolation,
-}) {
+export function useExamSecurity({ sessionId, isActive = false, onViolation }) {
   const lastTabSwitchRef = useRef(0);
   const wasInFullscreenRef = useRef(false);
 
   const report = useCallback(
     (type, metadata = {}) => {
-       if (isDebugMode()) return;  
+      if (isDebugMode()) return;
       if (!sessionId || !isActive || typeof onViolation !== 'function') return;
 
       const now = Date.now();
@@ -125,7 +121,10 @@ export function useExamSecurity({
 
     return () => {
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
-      document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
+      document.removeEventListener(
+        'webkitfullscreenchange',
+        handleFullscreenChange
+      );
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('blur', handleWindowBlur);
       document.removeEventListener('copy', handleCopy);

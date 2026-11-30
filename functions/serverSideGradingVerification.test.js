@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { evaluateAnswers, sanitizeStudentAnswers } from '../../../../functions/index';
-import { createQuestionRepository } from '../../question-bank/data/questionRepository';
-import { submitExamSessionService } from '../../teacher/data/submitExamSessionService';
+import { evaluateAnswers } from './index.js';
+import { createQuestionRepository } from '@features/question-bank';
+import { submitExamSessionService } from '@features/teacher';
 
 vi.mock(import('firebase/firestore'), async (importOriginal) => {
   const actual = await importOriginal();
@@ -35,10 +35,12 @@ vi.mock(import('firebase/firestore'), async (importOriginal) => {
         return { docs };
       }
       if (colRef._col === 'questions') {
-        const docs = Object.entries(db._questionsMap || {}).map(([id, data]) => ({
-          id,
-          data: () => data,
-        }));
+        const docs = Object.entries(db._questionsMap || {}).map(
+          ([id, data]) => ({
+            id,
+            data: () => data,
+          })
+        );
         return { docs };
       }
       return { docs: [] };
@@ -179,6 +181,9 @@ describe('Server-Side Grading Verification (P0 Bug Fix)', () => {
     }));
 
     const result = evaluateAnswers(studentAnswers, protectedQuestions);
+    const strippedResult = evaluateAnswers(studentAnswers, protectedQuestions, {
+      includeCorrect: false,
+    });
 
     expect(result.totalScore).toBe(38);
     expect(result.part1Score).toBe(25);
@@ -188,13 +193,14 @@ describe('Server-Side Grading Verification (P0 Bug Fix)', () => {
     expect(result.passed).toBe(true);
     expect(result.questionResults).toHaveLength(40);
 
-    // Verify questionResults contains pointsAwarded, isCorrect, isPartiallyCorrect but NOT correctAnswers
+    // Pre-finish stripped evaluation omits correctAnswers; post-submission evaluation preserves them for review & HTML export
     for (let i = 0; i < 25; i++) {
       const qr = result.questionResults[i];
       expect(qr.pointsAwarded).toBe(1);
       expect(qr.isCorrect).toBe(true);
       expect(qr.isPartiallyCorrect).toBe(false);
-      expect(qr.correctAnswers).toBeUndefined();
+      expect(qr.correctAnswers).toEqual(protectedAnswersMap[qr.id].correctAnswers);
+      expect(strippedResult.questionResults[i].correctAnswers).toBeUndefined();
     }
 
     for (let i = 25; i < 30; i++) {
@@ -202,7 +208,8 @@ describe('Server-Side Grading Verification (P0 Bug Fix)', () => {
       expect(qr.pointsAwarded).toBe(0);
       expect(qr.isCorrect).toBe(false);
       expect(qr.isPartiallyCorrect).toBe(false);
-      expect(qr.correctAnswers).toBeUndefined();
+      expect(qr.correctAnswers).toEqual(protectedAnswersMap[qr.id].correctAnswers);
+      expect(strippedResult.questionResults[i].correctAnswers).toBeUndefined();
     }
 
     // Part 2 full credit
@@ -211,7 +218,7 @@ describe('Server-Side Grading Verification (P0 Bug Fix)', () => {
       expect(qr.pointsAwarded).toBe(2);
       expect(qr.isCorrect).toBe(true);
       expect(qr.isPartiallyCorrect).toBe(false);
-      expect(qr.correctAnswers).toBeUndefined();
+      expect(qr.correctAnswers).toEqual(protectedAnswersMap[qr.id].correctAnswers);
     }
 
     // Part 2 partial credit
@@ -220,7 +227,7 @@ describe('Server-Side Grading Verification (P0 Bug Fix)', () => {
       expect(qr.pointsAwarded).toBe(1);
       expect(qr.isCorrect).toBe(false);
       expect(qr.isPartiallyCorrect).toBe(true);
-      expect(qr.correctAnswers).toBeUndefined();
+      expect(qr.correctAnswers).toEqual(protectedAnswersMap[qr.id].correctAnswers);
     }
 
     // Part 2 zero credit
@@ -229,7 +236,7 @@ describe('Server-Side Grading Verification (P0 Bug Fix)', () => {
       expect(qr.pointsAwarded).toBe(0);
       expect(qr.isCorrect).toBe(false);
       expect(qr.isPartiallyCorrect).toBe(false);
-      expect(qr.correctAnswers).toBeUndefined();
+      expect(qr.correctAnswers).toEqual(protectedAnswersMap[qr.id].correctAnswers);
     }
   });
 
@@ -253,14 +260,10 @@ describe('Server-Side Grading Verification (P0 Bug Fix)', () => {
       },
     };
 
-    const response = await submitExamSessionService(
-      mockDb,
-      studentUser,
-      {
-        sessionId: 'test_session_student_40q',
-        answers: studentAnswers,
-      }
-    );
+    const response = await submitExamSessionService(mockDb, studentUser, {
+      sessionId: 'test_session_student_40q',
+      answers: studentAnswers,
+    });
 
     // Verify response
     expect(response.status).toBe('completed');
@@ -281,7 +284,9 @@ describe('Server-Side Grading Verification (P0 Bug Fix)', () => {
     expect(savedPatch.score).toEqual({
       totalScore: 38,
       part1Score: 25,
+      part1MaxScore: 30,
       part2Score: 13,
+      part2MaxScore: 20,
       maxPossibleScore: 50,
       percentage: 76,
       passed: true,

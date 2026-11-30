@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { validateQuestion, validateQuestionFormData } from './questionValidation';
+import {
+  auditQuestionQuality,
+  validateQuestion,
+  validateQuestionFormData,
+} from './questionValidation';
 
 describe('validateQuestion', () => {
   const validQuestion = {
@@ -183,5 +187,39 @@ describe('validateQuestion', () => {
     expect(result.errors.difficulty).toBeDefined();
     expect(result.errors.options).toBeDefined();
     expect(result.errors.correctAnswers).toBeDefined();
+  });
+
+  it('validates native matching questions without requiring legacy options array', () => {
+    const errors = validateQuestion({
+      id: 'match-001',
+      topic: 'network_protocols',
+      type: 'matching',
+      questionText: 'Установите соответствие между протоколами и портами:',
+      matching: {
+        left: ['HTTP', 'FTP'],
+        right: ['21', '80', '443', '25'],
+      },
+      correctMatches: { 0: 1, 1: 0 },
+      correctAnswers: [1, 0],
+      explanation: 'HTTP использует порт 80, FTP использует порт 21.',
+      difficulty: 'medium',
+      version: 1,
+    });
+    expect(errors).toEqual([]);
+  });
+
+  it('flags Business Model Canvas in spreadsheet_charts, dangling figure references, and hardcoded numbers via auditQuestionQuality', () => {
+    const audit = auditQuestionQuality({
+      id: 'bad-q-1',
+      topic: 'spreadsheet_charts',
+      type: 'context',
+      questionText: 'Контекст для заданий 26–30. Как называется шаблон Business Model Canvas на рисунке ниже?',
+      options: ['Канва', 'Диаграмма Ганта', 'График', 'Спарклайн'],
+      correctAnswers: [0],
+      explanation: 'Правильный вариант указан выше.',
+    });
+
+    expect(audit.needsModeration).toBe(true);
+    expect(audit.qualityWarnings.length).toBeGreaterThanOrEqual(3);
   });
 });

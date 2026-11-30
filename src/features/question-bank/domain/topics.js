@@ -13,7 +13,7 @@ export const TOPIC_GROUPS = Object.freeze({
   },
   WEB_TECHNOLOGIES: {
     id: 'web_technologies',
-    label: 'Веб-технологии и HTML/CSS',
+    label: 'Веб-технологии и графика',
   },
 });
 
@@ -26,6 +26,11 @@ export const TOPICS = Object.freeze([
   {
     id: 'python_functions',
     label: 'Функции и структуры данных в Python',
+    group: 'python',
+  },
+  {
+    id: 'algorithms_data_structures',
+    label: 'Алгоритмы, графы и структуры данных',
     group: 'python',
   },
   {
@@ -59,6 +64,11 @@ export const TOPICS = Object.freeze([
     group: 'computer_architecture',
   },
   {
+    id: 'info_measurement',
+    label: 'Измерение и кодирование информации',
+    group: 'computer_architecture',
+  },
+  {
     id: 'spreadsheet_formulas',
     label: 'Формулы и функции электронных таблиц',
     group: 'spreadsheets',
@@ -88,6 +98,16 @@ export const TOPICS = Object.freeze([
     label: 'Веб-разработка и клиент-сервер',
     group: 'web_technologies',
   },
+  {
+    id: 'computer_graphics',
+    label: 'Компьютерная графика и 3D-моделирование',
+    group: 'web_technologies',
+  },
+  {
+    id: 'it_startups',
+    label: 'IT-стартапы и цифровая грамотность',
+    group: 'web_technologies',
+  },
 ]);
 
 const TOPICS_BY_ID = new Map(TOPICS.map((topic) => [topic.id, topic]));
@@ -111,76 +131,93 @@ export function isValidTopic(id) {
 
 /**
  * Automatically infers an ENT Informatics topic based on question text and options.
+ * Checks primary stem separately where distractors (e.g. "Диаграмма Ганта" in a Business Model Canvas question)
+ * would otherwise cause misclassification.
  *
  * @param {string} text - Question text
  * @param {string[]} [options=[]] - Option texts
  * @returns {string} Inferred topic ID
  */
 export function detectQuestionTopic(text = '', options = []) {
-  const combined = `${text} ${(options || []).join(' ')}`.toLowerCase();
+  const safeText = String(text || '').toLowerCase();
+  const safeOptions = Array.isArray(options) ? options.join(' ').toLowerCase() : '';
+  const combined = `${safeText} ${safeOptions}`;
 
-  // 1. SQL joins & relations
+  // 0. IT-startups & digital business models (check BEFORE charts because distractors often mention Gantt charts)
   if (
-    /(join\b|group by\b|inner join|left join|right join|связи таблиц|связь между таблицами|один ко многим|многие ко многим)/i.test(
+    /(business model canvas|шаблон бизнес-модели|остервальдер|стартап|краудфандинг|венчурн|mvp\b|swot-матриц|маркетплейс|e-gov|egov|электронное правительство)/i.test(
+      combined
+    )
+  ) {
+    return 'it_startups';
+  }
+
+  // 1. Computer graphics & 3D modeling (vector/raster, RGB/CMYK, Blender)
+  if (
+    /(растров[а-я]* график|векторн[а-я]* график|фрактальн|3d|blender|полигон|рендеринг|вершин[а-я]* координат|svg\b|cdr\b|tiff\b|cmyk\b|rgb\b|dpi\b|глубина цвета)/i.test(
+      combined
+    )
+  ) {
+    return 'computer_graphics';
+  }
+
+  // 2. SQL joins & relations
+  if (
+    /(join\b|group by\b|inner join|left join|right join|having\b|связи таблиц|связь между таблицами|один ко многим|многие ко многим)/i.test(
       combined
     )
   ) {
     return 'sql_joins';
   }
 
-  // 2. SQL queries & manipulation
+  // 3. SQL queries & database fundamentals
   if (
-    /(select\b|insert\b|update\b|delete\b|drop\b|truncate\b|order by|having|субд|реляционн|первичный ключ|primary key|foreign key|структуры самой таблицы)/i.test(
+    /(select\b|insert\b|update\b|delete\b|drop table|truncate\b|order by|субд|реляционн|первичный ключ|primary key|foreign key|нормализаци|структуры самой таблицы)/i.test(
       combined
     )
   ) {
     return 'sql_queries';
   }
 
-  // 3. HTML / CSS
+  // 4. HTML / CSS
   if (
-    /(html\b|css\b|style\b|margin\b|padding\b|border\b|flex\b|grid\b|box model|селектор|display\b|background|font-family|<article>|<aside>|<header>|<div>|<span>|<table>)/i.test(
+    /(html\b|css\b|flexbox|box model|селектор|<h[1-6]>|<head>|<title>|<table>|<tr>|<th>|<article>|<aside>|<header>|<div>|<span>|border-collapse|text-align|display:\s*grid)/i.test(
       combined
     )
   ) {
     return 'html_css';
   }
 
-  // 4. Network addressing
+  // 5. Network addressing
   if (
-    /(ip-адрес|ip адрес|ipv4|ipv6|маск[а-я]* подсет|подсет|mac-адрес|mac адрес|адрес из 48 бит|сетевой карте|сетевая карта|шлюз|dhcp)/i.test(
+    /(ip-адрес|ip адрес|ipv4|ipv6|cidr|маск[а-я]* подсет|подсет|mac-адрес|mac адрес|адрес из 48 бит|сетевой карте|сетевая карта|шлюз|dhcp)/i.test(
       combined
     )
   ) {
     return 'network_addressing';
   }
 
-  // 5. Network protocols & topology
+  // 6. Network protocols & topology
   if (
-    /(сетев|сеть|osi\b|tcp\b|udp\b|роутер|маршрутизатор|коммутатор|switch\b|dns\b|wi-fi|bluetooth|lan\b|wan\b|pan\b|топологи|протокол)/i.test(
+    /(сетев|сеть|osi\b|tcp\b|udp\b|роутер|маршрутизатор|коммутатор|switch\b|dns\b|wi-fi|bluetooth|pan\b|lan\b|wan\b|сниффинг|топологи|протокол)/i.test(
       combined
     )
   ) {
     return 'network_protocols';
   }
 
-  // 6. Web technologies
+  // 7. Web technologies & client-server
   if (
-    /(web\b|веб|браузер|клиент-сервер|http\b|https\b|url\b|домен|веб-сервер|хостинг)/i.test(
+    /(web\b|веб|браузер|клиент-сервер|http\b|https\b|url\b|домен|веб-сервер|хостинг|api\b|rest\b)/i.test(
       combined
     )
   ) {
     return 'web_technologies';
   }
 
-  // 7. Spreadsheets - Charts
-  if (/(диаграмм|график|круговая диаграмма|гистограмм)/i.test(combined)) {
-    return 'spreadsheet_charts';
-  }
-
   // 8. Spreadsheets - Formulas
   if (
-    /(excel|электронн[а-я]* таблиц|ячейк|впр|vlookup|sum\(|average\(|\$[a-z]\$\d)/i.test(
+    /(excel|электронн[а-я]* таблиц|ячейк|впр|vlookup|sum\(|average\(|суммесли|счётесли|счетесли|корень\(|округл\(|\$[a-z]\$\d|=если\()/i.test(
       combined
     ) ||
     combined.includes('копировании формулы')
@@ -188,36 +225,63 @@ export function detectQuestionTopic(text = '', options = []) {
     return 'spreadsheet_formulas';
   }
 
-  // 9. Cryptography
+  // 9. Spreadsheets - Charts & filtering (match primary stem, not arbitrary options)
   if (
-    /(шифрован|хэш|криптографи|эцп|симметричн|асимметричн|rsa\b|aes\b|des\b)/i.test(
+    /(диаграмм|автофильтр|сводн[а-я]* таблиц|условн[а-я]* форматирован)/i.test(
+      safeText
+    )
+  ) {
+    return 'spreadsheet_charts';
+  }
+
+  // 10. Cryptography
+  if (
+    /(шифрован|хэш|криптографи|эцп|симметричн|асимметричн|rsa\b|aes\b|des\b|sha-)/i.test(
       combined
     )
   ) {
     return 'cryptography_basics';
   }
 
-  // 10. Information security
+  // 11. Information security
   if (
-    /(безопасност|парол|вирус|атак|уязвимост|firewall|брандмауэр|фишинг|вредоносн|троян|шпионск)/i.test(
+    /(безопасност|парол|вирус|атак|уязвимост|firewall|брандмауэр|межсетевой экран|фишинг|вредоносн|троян|биометрическ|аутентификац|2fa)/i.test(
       combined
     )
   ) {
     return 'security_basics';
   }
 
-  // 11. CPU & Memory / Hardware
+  // 12. Algorithms & data structures
   if (
-    /(процессор|памят|озу|ram\b|rom\b|кэш|шина|материнск|северный мост|южный мост|фон нейман|bios|регистр|жесткий диск|ssd|hdd|тактов|разрядност|периферийн|устройства компьютера|арифметико-логическ|алу\b)/i.test(
+    /(сортировк|пузырьков|бинарн[а-я]* поиск|линейн[а-я]* поиск|сложност[ьи]|o\(n|o\(log|граф|взвешенн[а-я]*|дерев|стек(?=$|[^а-яё])|очеред|блок-схем|алгоритм)/i.test(
+      combined
+    )
+  ) {
+    return 'algorithms_data_structures';
+  }
+
+  // 13. Information measurement & encoding
+  if (
+    /((?:^|[\s.,:;(\d])бит(?=$|[^а-яё])|байт|килобайт|мегабайт|кбайт|мбайт|кодиров|ascii|utf-8|unicode|количество информации|объём звуков|частота дискретизац)/i.test(
+      combined
+    )
+  ) {
+    return 'info_measurement';
+  }
+
+  // 14. CPU & Memory / Hardware
+  if (
+    /(процессор|памят|озу|ram\b|rom\b|кэш|шина|pci express|pcie|материнск|северный мост|южный мост|фон нейман|bios|регистр|жесткий диск|ssd|hdd|sata|thunderbolt|тактов|разрядност|периферийн|планировщик задач|open source)/i.test(
       combined
     )
   ) {
     return 'cpu_memory';
   }
 
-  // 12. Number systems & Boolean logic
+  // 15. Number systems & Boolean logic
   if (
-    /(двоичн|шестнадцатеричн|восьмеричн|систем[а-я]* счисления|конъюнкци|дизъюнкци|инверси|вентил|логическ|булев|таблиц[а-я]* истинности|xor\b|логическому закону)/i.test(
+    /(двоичн|шестнадцатеричн|восьмеричн|систем[а-я]* счисления|конъюнкци|дизъюнкци|инверси|вентил|логическ|булев|таблиц[а-я]* истинности|xor\b|эквиваленц|закон противоречия|исключённого третьего)/i.test(
       combined
     ) ||
     /[₀-₉]/.test(combined) ||
@@ -226,14 +290,14 @@ export function detectQuestionTopic(text = '', options = []) {
     return 'number_systems';
   }
 
-  // 13. Python loops
-  if (/(for |while |range\(|цикл|итераци|break\b|continue\b)/i.test(combined)) {
+  // 16. Python loops
+  if (/(for\s+|while\s+|range\(|цикл|итераци|break\b|continue\b)/i.test(combined)) {
     return 'python_loops';
   }
 
-  // 14. Python functions & programming structures
+  // 17. Python functions & data structures
   if (
-    /(python|def |print\(|list\b|dict\b|tuple\b|set\b|lambda\b|elif\b|except\b|import |append\b|len\(|str\(|int\(|float\(|словар|массив|список|функци|алгоритм|стек|очеред|дерев|сортировк|рекурси|машинного обучения|инференс|нейросет)/i.test(
+    /(python|def\s+|print\(|list\b|dict\b|tuple\b|set\b|lambda\b|elif\b|except\b|import\s+|append\b|len\(|str\(|int\(|float\(|словар|массив|список|функци|кортеж|рекурси)/i.test(
       combined
     ) ||
     combined.includes('.split(')

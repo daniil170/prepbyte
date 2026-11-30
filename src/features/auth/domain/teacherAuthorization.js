@@ -15,7 +15,11 @@ import { isUserAdmin } from './adminAuthorization';
  * @param {string} [adminEmailsEnv=''] - Comma-separated list of admin emails from env.
  * @returns {boolean} True if user is authorized as teacher (or admin).
  */
-export function isUserTeacher(user, teacherEmailsEnv = '', adminEmailsEnv = '') {
+export function isUserTeacher(
+  user,
+  teacherEmailsEnv = '',
+  adminEmailsEnv = ''
+) {
   if (!user || typeof user !== 'object') {
     return false;
   }

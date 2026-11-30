@@ -19,7 +19,13 @@ describe('useTeacherStudentAnalytics hook', () => {
     },
     topicBreakdown: { math: { score: 10, maxScore: 10, percentage: 100 } },
     questions: [
-      { id: 'q1', index: 1, questionText: 'Текст вопроса 1', status: 'correct', pointsAwarded: 2 },
+      {
+        id: 'q1',
+        index: 1,
+        questionText: 'Текст вопроса 1',
+        status: 'correct',
+        pointsAwarded: 2,
+      },
     ],
   };
 
@@ -30,7 +36,11 @@ describe('useTeacherStudentAnalytics hook', () => {
   it('loads student analytics data', async () => {
     const examRepo = createMockRepo();
     const { result } = renderHook(() =>
-      useTeacherStudentAnalytics({ examId: 'exam1', studentId: 'studentA', examRepo })
+      useTeacherStudentAnalytics({
+        examId: 'exam1',
+        studentId: 'studentA',
+        examRepo,
+      })
     );
 
     await act(async () => {});

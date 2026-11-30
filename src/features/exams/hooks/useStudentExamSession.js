@@ -11,10 +11,7 @@ import { useExamSecurity } from './useExamSecurity';
 
 export function useStudentExamSession(
   examId,
-  {
-    examRepo = defaultExamRepo,
-    questionRepo = defaultQuestionRepo,
-  } = {}
+  { examRepo = defaultExamRepo, questionRepo = defaultQuestionRepo } = {}
 ) {
   const { user } = useAuth();
   const [exam, setExam] = useState(null);
@@ -90,7 +87,9 @@ export function useStudentExamSession(
   // Derived ordered questions based on session.questionOrder (or exam.questionIds fallback)
   const questions = useMemo(() => {
     if (!rawQuestions || rawQuestions.length === 0) return [];
-    const order = session?.questionOrder?.length ? session.questionOrder : exam?.questionIds;
+    const order = session?.questionOrder?.length
+      ? session.questionOrder
+      : exam?.questionIds;
     if (!order || order.length === 0) return rawQuestions;
 
     const questionMap = new Map(rawQuestions.map((q) => [q.id, q]));
@@ -105,10 +104,16 @@ export function useStudentExamSession(
       if (!sid || !type) return;
 
       try {
-        const result = await examRepo.reportViolation(sid, type, eventId, metadata);
+        const result = await examRepo.reportViolation(
+          sid,
+          type,
+          eventId,
+          metadata
+        );
         if (result?.session) {
           setSession(result.session);
-          const vCount = result.session.violationCount || result.violationCount || 0;
+          const vCount =
+            result.session.violationCount || result.violationCount || 0;
           setLatestViolation({
             type,
             violationCount: vCount,
@@ -168,7 +173,9 @@ export function useStudentExamSession(
     };
 
     const startMs = parseMs(session.startedAt);
-    const durSec = session.durationSeconds || (exam?.durationMinutes ? exam.durationMinutes * 60 : 3600);
+    const durSec =
+      session.durationSeconds ||
+      (exam?.durationMinutes ? exam.durationMinutes * 60 : 3600);
 
     const calculatedExpiresAt =
       parseMs(session.expiresAt) ||
@@ -196,37 +203,60 @@ export function useStudentExamSession(
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [session, exam?.endsAt, submit]);
+  }, [session, exam?.endsAt, exam?.durationMinutes, submit]);
 
-  // 7. Select/Toggle Answer
+  // 7. Select/Toggle Answer (supports single, multiple, and matching pair maps)
   const selectAnswer = useCallback(
-    async (questionId, optionIndex, { multiple = false } = {}) => {
-      if (!activeSessionId || !session || session.status !== 'in_progress') return;
+    async (questionId, optionIndex, { multiple = false, leftIndex } = {}) => {
+      if (!activeSessionId || !session || session.status !== 'in_progress')
+        return;
 
-      const currentAnswers = session.answers[questionId] || [];
-      let updatedOptions;
-
-      if (multiple) {
-        if (currentAnswers.includes(optionIndex)) {
-          updatedOptions = currentAnswers.filter((idx) => idx !== optionIndex);
+      let updatedAnswer;
+      if (typeof leftIndex === 'number' && Number.isInteger(leftIndex) && leftIndex >= 0) {
+        const prevRaw = session.answers[questionId];
+        const nextMap =
+          prevRaw && typeof prevRaw === 'object' && !Array.isArray(prevRaw)
+            ? { ...prevRaw }
+            : {};
+        const key = String(leftIndex);
+        if (optionIndex === null || optionIndex === undefined || optionIndex < 0) {
+          delete nextMap[key];
+        } else if (nextMap[key] === optionIndex) {
+          delete nextMap[key];
         } else {
-          updatedOptions = [...currentAnswers, optionIndex];
+          nextMap[key] = optionIndex;
         }
-        updatedOptions.sort((a, b) => a - b);
+        updatedAnswer = nextMap;
       } else {
-        updatedOptions = [optionIndex];
+        const currentAnswers = Array.isArray(session.answers[questionId])
+          ? session.answers[questionId]
+          : [];
+        if (multiple) {
+          if (currentAnswers.includes(optionIndex)) {
+            updatedAnswer = currentAnswers.filter((idx) => idx !== optionIndex);
+          } else {
+            updatedAnswer = [...currentAnswers, optionIndex];
+          }
+          updatedAnswer.sort((a, b) => a - b);
+        } else {
+          updatedAnswer = [optionIndex];
+        }
       }
 
       setSession((prev) => ({
         ...prev,
         answers: {
           ...prev.answers,
-          [questionId]: updatedOptions,
+          [questionId]: updatedAnswer,
         },
       }));
 
       try {
-        await examRepo.saveStudentAnswer(activeSessionId, questionId, updatedOptions);
+        await examRepo.saveStudentAnswer(
+          activeSessionId,
+          questionId,
+          updatedAnswer
+        );
       } catch (err) {
         console.error('Failed to save student answer:', err);
       }
@@ -237,7 +267,13 @@ export function useStudentExamSession(
   // 8. Toggle Flag Question
   const toggleFlag = useCallback(
     async (questionId) => {
-      if (!activeSessionId || !session || session.status !== 'in_progress' || !questionId) return;
+      if (
+        !activeSessionId ||
+        !session ||
+        session.status !== 'in_progress' ||
+        !questionId
+      )
+        return;
 
       const currentFlagged = session.flagged || [];
       const isAlreadyFlagged = currentFlagged.includes(questionId);

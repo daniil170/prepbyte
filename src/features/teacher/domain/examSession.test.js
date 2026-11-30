@@ -34,7 +34,18 @@ describe('examSession domain module', () => {
   });
 
   it('generates distinct questionOrder for two students with sufficient questions', () => {
-    const questionIds = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9', 'q10'];
+    const questionIds = [
+      'q1',
+      'q2',
+      'q3',
+      'q4',
+      'q5',
+      'q6',
+      'q7',
+      'q8',
+      'q9',
+      'q10',
+    ];
 
     // Deterministic mock RNGs
     let rA = 0.1;
@@ -218,6 +229,8 @@ describe('examSession domain module', () => {
     expect(session.violationCount).toBe(3);
     expect(session.status).toBe('disqualified');
     expect(session.disqualifiedAt).toBe(1700000000000);
-    expect(session.disqualificationReason).toBe('Превышен лимит нарушений (3/3).');
+    expect(session.disqualificationReason).toBe(
+      'Превышен лимит нарушений (3/3).'
+    );
   });
 });

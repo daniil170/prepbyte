@@ -1,13 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { AnswerOptions } from '@features/testing/ui/AnswerOptions';
+import { AnswerOptions, QuestionContent } from '@features/testing';
+import { isMatchingAnswer, isMultipleAnswer } from '@features/question-bank';
 import { CalculatorModal } from '@shared/ui/Calculator';
 import { ThemeToggle } from '@shared/theme';
 import { useStudentExamSession } from '../hooks/useStudentExamSession';
 import { StudentExamResultPage } from './StudentExamResultPage';
 import styles from './StudentExamPage.module.css';
-
-const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 
 function formatTime(seconds) {
   const num = Number(seconds);
@@ -95,10 +94,14 @@ export function StudentExamPage() {
             <div className={styles.disqualifiedIcon}>🛑</div>
             <h1 className={styles.disqualifiedTitle}>Экзамен аннулирован</h1>
             <p className={styles.disqualifiedReason}>
-              Причина: {disqualificationReason || 'Превышен допустимый лимит нарушений.'}
+              Причина:{' '}
+              {disqualificationReason || 'Превышен допустимый лимит нарушений.'}
             </p>
             <div className={styles.disqualifiedCounter}>
-              Нарушения: <strong>{violationCount}/{maxViolations}</strong>
+              Нарушения:{' '}
+              <strong>
+                {violationCount}/{maxViolations}
+              </strong>
             </div>
             <Link to="/" className={styles.disqualifiedHomeBtn}>
               Вернуться на главную
@@ -122,13 +125,20 @@ export function StudentExamPage() {
           <div className={styles.waitingCard}>
             <div className={styles.waitingPulse} />
             <span className={styles.waitingStatus}>Ожидание запуска</span>
-            <h1 className={styles.waitingTitle}>{exam?.title || 'Онлайн-экзамен'}</h1>
+            <h1 className={styles.waitingTitle}>
+              {exam?.title || 'Онлайн-экзамен'}
+            </h1>
             <p className={styles.waitingText}>
               Вы успешно подключились к экзамену по PIN-коду. Ожидайте, пока
               преподаватель запустит тестирование. Страница обновится
               автоматически.
             </p>
-            <div style={{ fontSize: '0.8125rem', color: 'var(--color-text-muted)' }}>
+            <div
+              style={{
+                fontSize: '0.8125rem',
+                color: 'var(--color-text-muted)',
+              }}
+            >
               Длительность: <strong>{exam?.durationMinutes || 60} мин</strong> •
               Вопросов: <strong>{exam?.totalQuestions || 40}</strong>
             </div>
@@ -151,18 +161,33 @@ export function StudentExamPage() {
           <div className={styles.prepCard}>
             <h1 className={styles.prepTitle}>Подготовка к экзамену</h1>
             <div style={{ width: '100%' }}>
-              <p style={{ fontSize: '0.875rem', marginBottom: 12, color: 'var(--color-text-muted)' }}>
+              <p
+                style={{
+                  fontSize: '0.875rem',
+                  marginBottom: 12,
+                  color: 'var(--color-text-muted)',
+                }}
+              >
                 Для прохождения необходимо:
               </p>
               <ul className={styles.prepList}>
                 <li className={styles.prepItem}>• Полноэкранный режим</li>
-                <li className={styles.prepItem}>• Не переключаться между вкладками</li>
-                <li className={styles.prepItem}>• Не копировать и не вставлять текст</li>
-                <li className={styles.prepItem}>• Не использовать контекстное меню</li>
+                <li className={styles.prepItem}>
+                  • Не переключаться между вкладками
+                </li>
+                <li className={styles.prepItem}>
+                  • Не копировать и не вставлять текст
+                </li>
+                <li className={styles.prepItem}>
+                  • Не использовать контекстное меню
+                </li>
               </ul>
             </div>
             <div className={styles.violationBadge}>
-              Нарушения: <strong>{violationCount}/{maxViolations}</strong>
+              Нарушения:{' '}
+              <strong>
+                {violationCount}/{maxViolations}
+              </strong>
             </div>
             <button
               type="button"
@@ -181,16 +206,19 @@ export function StudentExamPage() {
   const selectedOptions = currentQuestion
     ? session?.answers?.[currentQuestion.id] || []
     : [];
-  const isMultipleChoice =
-    currentQuestion?.multiple ||
-    (Array.isArray(currentQuestion?.correctAnswers) &&
-      currentQuestion.correctAnswers.length > 1);
+  const isMatching = isMatchingAnswer(currentQuestion);
+  const isMultipleChoice = isMultipleAnswer(currentQuestion);
 
-  const isCurrentFlagged = currentQuestion ? flagged.includes(currentQuestion.id) : false;
+  const isCurrentFlagged = currentQuestion
+    ? flagged.includes(currentQuestion.id)
+    : false;
 
-  const handleOptionClick = (index) => {
+  const handleOptionClick = (index, meta) => {
     if (!currentQuestion || isSubmitting) return;
-    selectAnswer(currentQuestion.id, index, { multiple: isMultipleChoice });
+    selectAnswer(currentQuestion.id, index, {
+      multiple: isMultipleChoice,
+      leftIndex: meta?.leftIndex,
+    });
   };
 
   const handleToggleFlag = () => {
@@ -198,9 +226,13 @@ export function StudentExamPage() {
     toggleFlag(currentQuestion.id);
   };
 
-  const answeredCount = Object.values(session?.answers || {}).filter(
-    (ans) => Array.isArray(ans) && ans.length > 0
-  ).length;
+  const answeredCount = Object.values(session?.answers || {}).filter((ans) => {
+    if (Array.isArray(ans)) return ans.length > 0;
+    if (ans && typeof ans === 'object') {
+      return Object.values(ans).some((v) => typeof v === 'number' && v >= 0);
+    }
+    return false;
+  }).length;
 
   const isLastQuestion = currentIndex === totalQuestions - 1;
   const isWarningTimer = remainingSeconds > 0 && remainingSeconds < 300;
@@ -214,7 +246,8 @@ export function StudentExamPage() {
     <div className={styles.page}>
       <header className={styles.header}>
         <div className={styles.headerTitle}>
-          {exam?.title || 'Экзамен'} • Вопрос {currentIndex + 1} из {totalQuestions}
+          {exam?.title || 'Экзамен'} • Вопрос {currentIndex + 1} из{' '}
+          {totalQuestions}
         </div>
 
         <div className={styles.headerRight}>
@@ -253,7 +286,10 @@ export function StudentExamPage() {
       </header>
 
       {/* Calculator Modal */}
-      <CalculatorModal isOpen={isCalcOpen} onClose={() => setIsCalcOpen(false)} />
+      <CalculatorModal
+        isOpen={isCalcOpen}
+        onClose={() => setIsCalcOpen(false)}
+      />
 
       {/* Violation Toast Notification */}
       {toastViolation && (
@@ -267,7 +303,9 @@ export function StudentExamPage() {
         {currentQuestion && (
           <div className={styles.questionCard}>
             <div className={styles.questionMeta}>
-              <span className={styles.questionTopic}>{currentQuestion.topic || 'Информатика'}</span>
+              <span className={styles.questionTopic}>
+                {currentQuestion.topic || 'Информатика'}
+              </span>
               <button
                 type="button"
                 className={`${styles.flagBtn} ${isCurrentFlagged ? styles.flagBtnActive : ''}`}
@@ -277,12 +315,19 @@ export function StudentExamPage() {
               </button>
             </div>
 
-            <h2 className={styles.questionText}>{currentQuestion.questionText}</h2>
+            <QuestionContent
+              text={currentQuestion.questionText}
+              contextText={currentQuestion.contextText}
+              contextTitle={currentQuestion.contextTitle}
+            />
 
             <AnswerOptions
+              question={currentQuestion}
               options={currentQuestion.options}
+              matching={currentQuestion.matching}
               selectedAnswers={selectedOptions}
               multiple={isMultipleChoice}
+              isMatching={isMatching}
               onSelect={handleOptionClick}
               disabled={isSubmitting}
             />
@@ -302,9 +347,16 @@ export function StudentExamPage() {
 
           <div className={styles.navGrid}>
             {questions.map((q, idx) => {
-              const isAns =
-                Array.isArray(session?.answers?.[q.id]) &&
-                session.answers[q.id].length > 0;
+              const rawAns = session?.answers?.[q.id];
+              const isAns = Array.isArray(rawAns)
+                ? rawAns.length > 0
+                : Boolean(
+                    rawAns &&
+                      typeof rawAns === 'object' &&
+                      Object.values(rawAns).some(
+                        (v) => typeof v === 'number' && v >= 0
+                      )
+                  );
               const isFlg = flagged.includes(q.id);
               const isCur = idx === currentIndex;
 
@@ -329,7 +381,9 @@ export function StudentExamPage() {
           <button
             type="button"
             className={styles.navBtn}
-            onClick={() => setCurrentIndex((prev) => Math.min(totalQuestions - 1, prev + 1))}
+            onClick={() =>
+              setCurrentIndex((prev) => Math.min(totalQuestions - 1, prev + 1))
+            }
             disabled={isLastQuestion}
           >
             Вперёд →
@@ -343,8 +397,8 @@ export function StudentExamPage() {
           <div className={styles.modalCard}>
             <h3 className={styles.modalTitle}>Завершить экзамен?</h3>
             <p className={styles.modalText}>
-              Вы ответили на {answeredCount} из {totalQuestions} вопросов. После завершения
-              изменение ответов будет невозможно.
+              Вы ответили на {answeredCount} из {totalQuestions} вопросов. После
+              завершения изменение ответов будет невозможно.
             </p>
             <div className={styles.modalActions}>
               <button

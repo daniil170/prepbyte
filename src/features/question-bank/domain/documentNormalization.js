@@ -5,27 +5,32 @@
 const BARE_PAGE_NUM_REGEX =
   /^(?:стр\.?|страница|page)?\s*[-–—]?\s*\d+\s*(?:(?:из|of|\/)\s*\d+)?\s*[-–—]?$/i;
 
-// Matches question starts like "1.", "1)", "№1", "№ 1.", "Вопрос 1.", "Задание 1:"
+// Matches question starts like "1.", "1)", "№1", "№ 1.", "Вопрос 1.", "Задание 1:", "**1.**"
 const QUESTION_START_REGEX =
-  /^(?:[○●•*▪▫◦–—\s-]*)?(?:(?:№|задание|вопрос)\s*)?\d+[.):-](?:\s+|$)/i;
+  /^(?:[○●•*▪▫◦–—\s-]*)?(?:\*\*)?(?:(?:№|задание|вопрос)\s*)?\d+[.):-](?:\*\*)?(?:\s+|$)/i;
 
 // Matches option starts like "A.", "A)", "(A)", "[A]", "А.", "Б)", "В.", "Г)", "○ А)", "● B."
 const OPTION_START_REGEX =
-  /^(?:[○●•*▪▫◦–—\s-]*)?(?:\(\s*[A-Za-zА-Яа-я]\s*\)|\[\s*[A-Za-zА-Яа-я]\s*\]|[A-Za-zА-Яа-я]\s*[.):-])(?:\s+|$)/;
+  /^(?:[○●•*▪▫◦–—\s-]*)?(?:\*\*)?(?:\(\s*[A-Za-zА-Яа-я]\s*\)|\[\s*[A-Za-zА-Яа-я]\s*\]|[A-Za-zА-Яа-я]\s*[.):-])(?:\*\*)?(?:\s+|$)/;
 
 // Matches inline answer markers like "Ответ:", "Правильный ответ:", "Ответы:"
 const ANSWER_MARKER_REGEX =
-  /^(?:правильный\s+)?(?:ответ(?:ы)?|ключ(?:и)?|answers?|key)\s*[:.-]/i;
+  /^(?:\*\*)?(?:правильный\s+)?(?:ответ(?:ы)?|ключ(?:и)?|answers?|key)(?:\*\*)?\s*[:.-]/i;
 
-// Matches answer key section headers like "Ключи правильных ответов (Вариант 8)", "Ответы:"
+// Matches answer key section headers like "Ключи правильных ответов (Вариант 8)", "Ответы:", "Таблица ответов", "Жауаптар:", "Ключ ответов (для самопроверки)"
 const KEY_SECTION_HEADER_REGEX =
-  /^(?:правильные\s+ответы|ключи\s+правильных\s+ответов|ответы(?:\s+к\s+тесту|\s+к\s+заданиям)?|ключи(?:\s+к\s+тесту|\s+ответов)?|answers?|keys?)(?:\s*\([^)]*\))?(?:\s+задания|\s+правильные\s+ответы)?\s*[:.-]?$/i;
+  /^(?:#+\s*)?(?:\*\*)?(?:(?:таблица|матрица|коды|лист|сводка)\s+(?:правильных\s+)?ответов|(?:правильные\s+)?ответы(?:\s+(?:на|к)\s+(?:тесту|заданиям|варианту(?:\s*№?\s*\d+)?|часть\s+\d+(?:\s+и\s+часть\s+\d+)?))?|(?:ключ(?:и)?|жауап(?:тар)?|кілт(?:тер)?|жауап\s+кілті|дұрыс\s+жауаптар)(?:\s+(?:правильных\s+)?ответов|\s+к\s+(?:тесту|заданиям|варианту(?:\s*№?\s*\d+)?))?|answers?|keys?|answer\s+keys?|correct\s+answers?)(?:\s*\(.*?\))?(?:\s+задания|\s+правильные\s+ответы)?\s*[:.-]?(?:\*\*)?$/i;
 
-// Matches section headers like "Часть 1. Одиночный выбор", "Раздел 2"
-const SECTION_HEADER_REGEX = /^(?:часть\s+\d+|раздел\s+\d+)/i;
+// Matches section headers like "Часть 1. Одиночный выбор", "Раздел 2", "### Контекст для заданий 26–30"
+const SECTION_HEADER_REGEX =
+  /^(?:#+\s*)?(?:\*\*)?(?:часть\s+\d+|раздел\s+\d+|блок\s+\d+|контекст\s+(?:для\s+)?(?:заданий|вопросов))/i;
 
-// Matches answer key line starts like "1. A", "1) B", "1-C", "1: D"
-const KEY_LINE_REGEX = /^\d+[.):\-\s]+[A-Za-zА-Яа-я](?:[\s,;иA-Za-zА-Яа-я]|$)/;
+// Matches answer key line starts like "1. A", "1) B", "1-C", "1: D", "№1 A", "● 1-A", "* **1:** B"
+const KEY_LINE_REGEX =
+  /^(?:[○●•*▪▫◦\s-]*)?(?:\*\*)?(?:№\s*)?\d+(?:\*\*)?[.):\-\s]+(?:\*\*)?[A-Za-zА-Яа-я0-9](?:[\s,;иandжәнеA-Za-zА-Яа-я0-9]|$)/;
+
+// Matches table rows with pipe separators like "| **1** | B |" or "1 | B"
+const TABLE_ROW_REGEX = /^\|?[^|\n]+\|[^|\n]+/;
 
 /**
  * Checks if a line initiates a new structural block in an ENT question document.
@@ -43,7 +48,34 @@ export function isStructuralStart(line) {
   if (OPTION_START_REGEX.test(trimmed)) return true;
   if (ANSWER_MARKER_REGEX.test(trimmed)) return true;
   if (KEY_LINE_REGEX.test(trimmed)) return true;
+  if (TABLE_ROW_REGEX.test(trimmed)) return true;
+  if (/^[○●•▪▫◦]\s+/.test(trimmed)) return true;
   return false;
+}
+
+/**
+ * Strips safe Markdown heading hashes and bold emphasis around structural labels
+ * without touching Python/code blocks.
+ */
+function stripSafeMarkdownMarkers(line) {
+  let out = line;
+  // Strip leading Markdown heading hashes like "# **Часть 1**" or "### Ключ ответов"
+  out = out.replace(/^#{1,6}\s+/, '');
+  // Strip wrapping **...** on the entire line or around structural prefixes like "**1.**", "**Ответ:**", "**A)**"
+  out = out.replace(/^\*\*(.+?)\*\*$/, '$1');
+  out = out.replace(/\*\*(\d+[.):]?)\*\*/g, '$1');
+  out = out.replace(/\*\*([A-Za-zА-Яа-я]\s*[.):])\*\*/g, '$1');
+  out = out.replace(
+    /\*\*(Ответ|Ключ(?:и)?|Категории|Варианты)(:)?\*\*/gi,
+    '$1$2'
+  );
+  // Unescape escaped dots/brackets from Google Docs markdown exports if any (e.g. "1\." -> "1.")
+  out = out.replace(/^(\s*\d+)\\\./, '$1.');
+  // Convert literal <br> inside Markdown table cells into clean semicolon separators
+  if (out.includes('|')) {
+    out = out.replace(/<br\s*\/?>/gi, '; ');
+  }
+  return out;
 }
 
 /**
@@ -70,12 +102,26 @@ export function normalizeDocumentText(raw) {
     .replace(/[\u00A0\u202F\u1680\u2000-\u200A\u205F\u3000]/g, ' ')
     .replace(/\uE081/g, '(')
     .replace(/\uE082/g, ')')
+    .replace(/\uE083/g, '[')
+    .replace(/\uE084/g, ']')
+    .replace(/\uE085/g, '{')
+    .replace(/\uE086/g, '}')
     .replace(/[\uE088\uE089]/g, '-')
     .replace(/\uE092/g, ':')
-    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+    .replace(/\uE09B/g, '=')
+    .replace(/\uE09D/g, '+')
+    .replace(/[\u200B-\u200D\uFEFF\uE000-\uF8FF]/g, '')
     .replace(/\f/g, '\n');
 
-  const initialLines = sanitized.split('\n').map((l) => l.trim());
+  let insideCodeFence = false;
+  const initialLines = sanitized.split('\n').map((l) => {
+    const trimmed = l.trim();
+    if (trimmed.startsWith('```')) {
+      insideCodeFence = !insideCodeFence;
+      return trimmed;
+    }
+    return insideCodeFence ? trimmed : stripSafeMarkdownMarkers(trimmed);
+  });
 
   // 2. Identify repeating running headers / footers (lines repeating 3+ times that are not structural)
   const lineCounts = new Map();

@@ -57,7 +57,8 @@ export function TeacherExamsPage() {
         <div>
           <h1 className={styles.title}>Экзамены и тестирования</h1>
           <p className={styles.subtitle}>
-            Создание, запуск и мониторинг онлайн-экзаменов по 6-значному PIN-коду
+            Создание, запуск и мониторинг онлайн-экзаменов по 6-значному
+            PIN-коду
           </p>
         </div>
 
@@ -153,7 +154,13 @@ export function TeacherExamsPage() {
                     <button
                       type="button"
                       className={styles.primaryActionBtn}
-                      onClick={() => setConfirmModal({ action: 'publish', examId: exam.id, title: exam.title })}
+                      onClick={() =>
+                        setConfirmModal({
+                          action: 'publish',
+                          examId: exam.id,
+                          title: exam.title,
+                        })
+                      }
                       disabled={isActing}
                     >
                       {isActing ? 'Публикация...' : 'Опубликовать (PIN)'}
@@ -164,7 +171,13 @@ export function TeacherExamsPage() {
                     <button
                       type="button"
                       className={styles.primaryActionBtn}
-                      onClick={() => setConfirmModal({ action: 'start', examId: exam.id, title: exam.title })}
+                      onClick={() =>
+                        setConfirmModal({
+                          action: 'start',
+                          examId: exam.id,
+                          title: exam.title,
+                        })
+                      }
                       disabled={isActing}
                     >
                       {isActing ? 'Запуск...' : 'Запустить экзамен ▶'}
@@ -175,7 +188,13 @@ export function TeacherExamsPage() {
                     <button
                       type="button"
                       className={styles.primaryActionBtn}
-                      onClick={() => setConfirmModal({ action: 'finish', examId: exam.id, title: exam.title })}
+                      onClick={() =>
+                        setConfirmModal({
+                          action: 'finish',
+                          examId: exam.id,
+                          title: exam.title,
+                        })
+                      }
                       disabled={isActing}
                     >
                       {isActing ? 'Завершение...' : 'Завершить ⏹'}
@@ -212,7 +231,13 @@ export function TeacherExamsPage() {
                   <button
                     type="button"
                     className={styles.deleteBtn}
-                    onClick={() => setConfirmModal({ action: 'delete', examId: exam.id, title: exam.title })}
+                    onClick={() =>
+                      setConfirmModal({
+                        action: 'delete',
+                        examId: exam.id,
+                        title: exam.title,
+                      })
+                    }
                     disabled={isActing}
                     title="Удалить экзамен"
                   >
@@ -255,7 +280,8 @@ export function TeacherExamsPage() {
               <button
                 type="button"
                 className={
-                  confirmModal.action === 'delete' || confirmModal.action === 'finish'
+                  confirmModal.action === 'delete' ||
+                  confirmModal.action === 'finish'
                     ? styles.modalDangerBtn
                     : styles.modalPrimaryBtn
                 }

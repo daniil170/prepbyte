@@ -154,5 +154,58 @@ export function useStartTest() {
     }
   }, [user, sessionRepository, questionRepository, exposureRepository, now]);
 
-  return { startTest, isStarting, error };
+  const startMistakePractice = useCallback(
+    async (mistakeQuestionIds = []) => {
+      if (!user) {
+        const authErr = new Error(
+          'Для прохождения работы над ошибками необходимо авторизоваться.'
+        );
+        setError(authErr.message);
+        throw authErr;
+      }
+
+      const uniqueMistakeIds = [
+        ...new Set(
+          (Array.isArray(mistakeQuestionIds) ? mistakeQuestionIds : [])
+            .map((id) => (typeof id === 'string' ? id.trim() : ''))
+            .filter(Boolean)
+        ),
+      ].slice(0, 60);
+
+      if (uniqueMistakeIds.length === 0) {
+        throw new Error('Нет ошибочных заданий для повторного прохождения.');
+      }
+
+      setIsStarting(true);
+      setError(null);
+
+      try {
+        const userId = user.id || user.uid;
+        const sessionId = generateSessionId();
+
+        const newSession = createSession({
+          id: sessionId,
+          userId,
+          questionIds: uniqueMistakeIds,
+          durationLimitSec: TEST_DURATION_SEC,
+          now,
+        });
+
+        await sessionRepository.startSession(newSession);
+        return newSession.id;
+      } catch (err) {
+        const message =
+          err instanceof Error
+            ? err.message
+            : 'Не удалось запустить работу над ошибками.';
+        setError(message);
+        throw err;
+      } finally {
+        setIsStarting(false);
+      }
+    },
+    [user, sessionRepository, now]
+  );
+
+  return { startTest, startMistakePractice, isStarting, error };
 }

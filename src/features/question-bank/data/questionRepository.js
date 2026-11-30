@@ -22,7 +22,10 @@ import { createQuestion } from '../domain/question';
 import { httpsCallable } from 'firebase/functions';
 import { functions as defaultFunctions } from '@infrastructure/firebase/functions';
 
-export function createQuestionRepository(firestore = defaultDb, functionsInstance = defaultFunctions) {
+export function createQuestionRepository(
+  firestore = defaultDb,
+  functionsInstance = defaultFunctions
+) {
   const collectionName = 'questions';
   const answersCollectionName = 'question_answers';
 
@@ -70,7 +73,10 @@ export function createQuestionRepository(firestore = defaultDb, functionsInstanc
         try {
           return documentToQuestion(docSnap.id, docSnap.data());
         } catch (err) {
-          console.warn(`Skipping corrupted question document [id=${docSnap.id}]:`, err.message);
+          console.warn(
+            `Skipping corrupted question document [id=${docSnap.id}]:`,
+            err.message
+          );
           return null;
         }
       })
@@ -116,16 +122,23 @@ export function createQuestionRepository(firestore = defaultDb, functionsInstanc
         const ans = includeAnswers ? answersMap.get(id) : null;
         const resolvedCorrectAnswers = includeAnswers
           ? (ans?.correctAnswers ??
-             pubData?.correctAnswers ??
-             pubData?.correctAnswer ??
-             pubData?.correct_answers)
+            pubData?.correctAnswers ??
+            pubData?.correctAnswer ??
+            pubData?.correct_answers)
+          : undefined;
+        const resolvedCorrectMatches = includeAnswers
+          ? (ans?.correctMatches ?? pubData?.matching?.correctMatches)
           : undefined;
         const resolvedExplanation = includeAnswers
-          ? (ans?.explanation && typeof ans.explanation === 'string' && ans.explanation.trim()
-             ? ans.explanation.trim()
-             : pubData?.explanation && typeof pubData.explanation === 'string' && pubData.explanation.trim()
-               ? pubData.explanation.trim()
-               : 'Пояснение к заданию')
+          ? ans?.explanation &&
+            typeof ans.explanation === 'string' &&
+            ans.explanation.trim()
+            ? ans.explanation.trim()
+            : pubData?.explanation &&
+                typeof pubData.explanation === 'string' &&
+                pubData.explanation.trim()
+              ? pubData.explanation.trim()
+              : 'Пояснение к заданию'
           : undefined;
 
         const sanitizedPubData = { ...pubData };
@@ -133,15 +146,24 @@ export function createQuestionRepository(firestore = defaultDb, functionsInstanc
           delete sanitizedPubData.correctAnswers;
           delete sanitizedPubData.correctAnswer;
           delete sanitizedPubData.correct_answers;
+          delete sanitizedPubData.correctMatches;
           delete sanitizedPubData.explanation;
           delete sanitizedPubData.solution;
           delete sanitizedPubData.comment;
+          if (sanitizedPubData.matching && typeof sanitizedPubData.matching === 'object') {
+            const safeMatching = { ...sanitizedPubData.matching };
+            delete safeMatching.correctMatches;
+            sanitizedPubData.matching = safeMatching;
+          }
         }
 
         const mergedData = {
           ...sanitizedPubData,
           ...(resolvedCorrectAnswers !== undefined
             ? { correctAnswers: resolvedCorrectAnswers }
+            : {}),
+          ...(resolvedCorrectMatches !== undefined
+            ? { correctMatches: resolvedCorrectMatches }
             : {}),
           ...(resolvedExplanation !== undefined
             ? { explanation: resolvedExplanation }
@@ -157,13 +179,10 @@ export function createQuestionRepository(firestore = defaultDb, functionsInstanc
       return {
         id,
         questionText: `Вопрос ${idx + 1} (Задание №${idx + 1})`,
-        options: [
-          'Вариант A',
-          'Вариант B',
-          'Вариант C',
-          'Вариант D',
-        ],
-        ...(includeAnswers ? { correctAnswers: [0], explanation: 'Вопрос экзамена' } : {}),
+        options: ['Вариант A', 'Вариант B', 'Вариант C', 'Вариант D'],
+        ...(includeAnswers
+          ? { correctAnswers: [0], explanation: 'Вопрос экзамена' }
+          : {}),
         topic: 'Общая информатика',
       };
     });
@@ -185,7 +204,9 @@ export function createQuestionRepository(firestore = defaultDb, functionsInstanc
         const q = query(answersRef, where(documentId(), 'in', idChunk));
         const snapshot = await getDocs(q);
         return snapshot.docs
-          .map((docSnap) => documentToQuestionAnswer(docSnap.id, docSnap.data()))
+          .map((docSnap) =>
+            documentToQuestionAnswer(docSnap.id, docSnap.data())
+          )
           .filter(Boolean);
       })
     );
@@ -198,7 +219,7 @@ export function createQuestionRepository(firestore = defaultDb, functionsInstanc
       return { writtenCount: 0 };
     }
 
-    const chunks = chunk(questions, 250);
+    const chunks = chunk(questions, 200);
     for (const batchChunk of chunks) {
       const batch = writeBatch(firestore);
       for (const q of batchChunk) {
@@ -246,7 +267,15 @@ export function createQuestionRepository(firestore = defaultDb, functionsInstanc
     return documentToQuestion(cleanId, {
       ...publicData,
       correctAnswers: answerData?.correctAnswers ?? [0],
-      explanation: (answerData?.explanation && typeof answerData.explanation === 'string' && answerData.explanation.trim()) ? answerData.explanation.trim() : 'Пояснение к заданию',
+      ...(answerData?.correctMatches !== undefined
+        ? { correctMatches: answerData.correctMatches }
+        : {}),
+      explanation:
+        answerData?.explanation &&
+        typeof answerData.explanation === 'string' &&
+        answerData.explanation.trim()
+          ? answerData.explanation.trim()
+          : 'Пояснение к заданию',
     });
   }
 
@@ -274,10 +303,21 @@ export function createQuestionRepository(firestore = defaultDb, functionsInstanc
           return documentToQuestion(pub.id, {
             ...pub,
             correctAnswers: ans?.correctAnswers ?? [0],
-            explanation: (ans?.explanation && typeof ans.explanation === 'string' && ans.explanation.trim()) ? ans.explanation.trim() : 'Пояснение к заданию',
+            ...(ans?.correctMatches !== undefined
+              ? { correctMatches: ans.correctMatches }
+              : {}),
+            explanation:
+              ans?.explanation &&
+              typeof ans.explanation === 'string' &&
+              ans.explanation.trim()
+                ? ans.explanation.trim()
+                : 'Пояснение к заданию',
           });
         } catch (err) {
-          console.warn(`Skipping corrupted question document [id=${pub.id}]:`, err.message);
+          console.warn(
+            `Skipping corrupted question document [id=${pub.id}]:`,
+            err.message
+          );
           return null;
         }
       })
@@ -290,7 +330,11 @@ export function createQuestionRepository(firestore = defaultDb, functionsInstanc
 
     if (teacherUid) {
       if (status !== 'all') {
-        q = query(questionsRef, where('createdBy', '==', teacherUid), where('status', '==', status));
+        q = query(
+          questionsRef,
+          where('createdBy', '==', teacherUid),
+          where('status', '==', status)
+        );
       } else {
         q = query(questionsRef, where('createdBy', '==', teacherUid));
       }
@@ -325,10 +369,21 @@ export function createQuestionRepository(firestore = defaultDb, functionsInstanc
           return documentToQuestion(pub.id, {
             ...pub,
             correctAnswers: ans?.correctAnswers ?? [0],
-            explanation: (ans?.explanation && typeof ans.explanation === 'string' && ans.explanation.trim()) ? ans.explanation.trim() : 'Пояснение к заданию',
+            ...(ans?.correctMatches !== undefined
+              ? { correctMatches: ans.correctMatches }
+              : {}),
+            explanation:
+              ans?.explanation &&
+              typeof ans.explanation === 'string' &&
+              ans.explanation.trim()
+                ? ans.explanation.trim()
+                : 'Пояснение к заданию',
           });
         } catch (err) {
-          console.warn(`Skipping corrupted question document [id=${pub.id}]:`, err.message);
+          console.warn(
+            `Skipping corrupted question document [id=${pub.id}]:`,
+            err.message
+          );
           return null;
         }
       })
@@ -366,7 +421,11 @@ export function createQuestionRepository(firestore = defaultDb, functionsInstanc
       }
     } catch (err) {
       // If function fails due to network/mock error in test environment, fallback to direct batch
-      if (err.code === 'unauthenticated' || err.code === 'permission-denied' || err.code === 'invalid-argument') {
+      if (
+        err.code === 'unauthenticated' ||
+        err.code === 'permission-denied' ||
+        err.code === 'invalid-argument'
+      ) {
         throw new Error(err.message || 'Ошибка сохранения вопроса.');
       }
     }
@@ -387,8 +446,12 @@ export function createQuestionRepository(firestore = defaultDb, functionsInstanc
     const answerDocRef = doc(firestore, answersCollectionName, id);
 
     const batch = writeBatch(firestore);
-    batch.set(publicDocRef, questionToDocument(questionEntity), { merge: true });
-    batch.set(answerDocRef, questionToAnswerDocument(questionEntity), { merge: true });
+    batch.set(publicDocRef, questionToDocument(questionEntity), {
+      merge: true,
+    });
+    batch.set(answerDocRef, questionToAnswerDocument(questionEntity), {
+      merge: true,
+    });
     await batch.commit();
 
     return questionEntity;
@@ -409,7 +472,11 @@ export function createQuestionRepository(firestore = defaultDb, functionsInstanc
         }
       }
     } catch (err) {
-      if (err.code === 'unauthenticated' || err.code === 'permission-denied' || err.code === 'not-found') {
+      if (
+        err.code === 'unauthenticated' ||
+        err.code === 'permission-denied' ||
+        err.code === 'not-found'
+      ) {
         throw new Error(err.message || 'Ошибка архивации вопроса.');
       }
     }

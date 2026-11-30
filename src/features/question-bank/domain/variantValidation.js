@@ -1,27 +1,14 @@
-import { validateQuestion } from './questionValidation';
+import { auditQuestionQuality, validateQuestion } from './questionValidation';
 import { TOPICS } from './topics';
+import { getQuestionType } from '#scoring-core';
 
 /**
  * Validates a complete variant payload (either an array of questions or an object with a questions array).
+ * Enforces official UNT Informatics structure, duplicate checks, score calculation,
+ * context group consistency, and question quality checks.
  *
  * @param {object|Array} payload - Parsed JSON variant data.
- * @returns {{
- *   isValid: boolean,
- *   errors: Array<string>,
- *   warnings: Array<string>,
- *   stats: {
- *     totalQuestions: number,
- *     totalPoints: number,
- *     singleChoiceCount: number,
- *     multiChoiceCount: number,
- *     topicCounts: Record<string, number>,
- *     difficultyCounts: Record<string, number>,
- *     coveredTopicsCount: number,
- *     isStandard40UNT: boolean
- *   },
- *   questions: Array<object>,
- *   meta: { variantId?: string, title?: string }
- * }}
+ * @returns {object} Validation summary with errors, warnings, stats, questions, meta.
  */
 export function validateVariantPayload(payload) {
   const errors = [];
@@ -75,9 +62,22 @@ export function validateVariantPayload(payload) {
     };
   }
 
-  // Pre-flight checks: ID deduplication
   const idSet = new Set();
   const duplicateIds = new Set();
+
+  let totalPoints = 0;
+  let singleChoiceCount = 0;
+  let contextChoiceCount = 0;
+  let matchingChoiceCount = 0;
+  let multiChoiceCount = 0;
+  const topicCounts = {};
+  const difficultyCounts = { easy: 0, medium: 0, hard: 0 };
+
+  TOPICS.forEach((t) => {
+    topicCounts[t.id] = 0;
+  });
+
+  const contextIdsInBlock2 = new Set();
 
   questions.forEach((q, index) => {
     if (!q || typeof q !== 'object') {
@@ -100,15 +100,47 @@ export function validateVariantPayload(payload) {
       });
     }
 
-    // If payload has 40 questions, enforce UNT structure: 1..30 single, 31..40 multiple
-    if (questions.length === 40 && Array.isArray(q.correctAnswers)) {
-      if (index < 30 && q.correctAnswers.length > 1) {
+    const qualityAudit = auditQuestionQuality(q);
+    if (qualityAudit.qualityWarnings.length > 0) {
+      qualityAudit.qualityWarnings.forEach((w) => {
+        warnings.push(`Задание #${index + 1} [${q.id || 'без ID'}]: ${w}`);
+      });
+    }
+
+    const qType = getQuestionType(q);
+    const points = qType === 'matching' || qType === 'multiple' ? 2 : 1;
+    totalPoints += points;
+
+    if (qType === 'matching') {
+      matchingChoiceCount += 1;
+    } else if (qType === 'multiple') {
+      multiChoiceCount += 1;
+    } else if (qType === 'context') {
+      contextChoiceCount += 1;
+      if (index >= 25 && index < 30 && q.contextId) {
+        contextIdsInBlock2.add(q.contextId);
+      }
+    } else {
+      singleChoiceCount += 1;
+    }
+
+    if (q.topic && topicCounts[q.topic] !== undefined) {
+      topicCounts[q.topic] += 1;
+    }
+
+    if (q.difficulty && difficultyCounts[q.difficulty] !== undefined) {
+      difficultyCounts[q.difficulty] += 1;
+    }
+
+    // For full 40-question variants, enforce UNT Part 1 (1–30 = 1 pt) vs Part 2 (31–40 = 2 pts)
+    if (questions.length === 40) {
+      if (index < 30 && points > 1) {
         errors.push(
-          `Задание #${index + 1} (Часть 1, 1–30): должно быть одиночным с 1 правильным ответом (получено: ${q.correctAnswers.length}).`
+          `Задание #${index + 1} (Часть 1, 1–30): должно оцениваться в 1 балл (текущий тип: ${qType}).`
         );
-      } else if (index >= 30 && q.correctAnswers.length < 2) {
+      } else if (index >= 30 && qType === 'single') {
         errors.push(
-          `Задание #${index + 1} (Часть 2, 31–40): должно быть множественным с минимум 2 правильными ответами (получено: ${q.correctAnswers.length}).`
+          `Задание #${index + 1} (Часть 2, 31–40): должно быть на соответствие (matching) или с множественным выбором (multiple).`
         );
       }
     }
@@ -120,38 +152,11 @@ export function validateVariantPayload(payload) {
     );
   }
 
-  // Calculate stats
-  let totalPoints = 0;
-  let singleChoiceCount = 0;
-  let multiChoiceCount = 0;
-  const topicCounts = {};
-  const difficultyCounts = { easy: 0, medium: 0, hard: 0 };
-
-  TOPICS.forEach((t) => {
-    topicCounts[t.id] = 0;
-  });
-
-  questions.forEach((q) => {
-    if (!q || typeof q !== 'object') return;
-
-    if (q.topic && topicCounts[q.topic] !== undefined) {
-      topicCounts[q.topic] += 1;
-    }
-
-    if (q.difficulty && difficultyCounts[q.difficulty] !== undefined) {
-      difficultyCounts[q.difficulty] += 1;
-    }
-
-    if (Array.isArray(q.correctAnswers)) {
-      if (q.correctAnswers.length === 1) {
-        singleChoiceCount += 1;
-        totalPoints += 1;
-      } else if (q.correctAnswers.length > 1) {
-        multiChoiceCount += 1;
-        totalPoints += 2;
-      }
-    }
-  });
+  if (contextIdsInBlock2.size > 1) {
+    errors.push(
+      `Задания контекстного блока №26–30 должны принадлежать одному общему контексту (обнаружено: ${Array.from(contextIdsInBlock2).join(', ')}).`
+    );
+  }
 
   const coveredTopicsCount = Object.values(topicCounts).filter(
     (count) => count > 0
@@ -159,8 +164,8 @@ export function validateVariantPayload(payload) {
 
   const isStandard40UNT =
     questions.length === 40 &&
-    singleChoiceCount === 30 &&
-    multiChoiceCount === 10 &&
+    singleChoiceCount + contextChoiceCount === 30 &&
+    matchingChoiceCount + multiChoiceCount === 10 &&
     totalPoints === 50;
 
   if (questions.length !== 40) {
@@ -171,13 +176,13 @@ export function validateVariantPayload(payload) {
 
   if (questions.length === 40 && totalPoints !== 50) {
     warnings.push(
-      `Сумма баллов составляет ${totalPoints} из 50 стандартных для ЕНТ (30x1 + 10x2).`
+      `Сумма баллов составляет ${totalPoints} из 50 стандартных для ЕНТ (30×1 + 10×2).`
     );
   }
 
-  if (coveredTopicsCount < 12) {
+  if (coveredTopicsCount < 10) {
     warnings.push(
-      `Охвачено ${coveredTopicsCount} из 12 официальных тем ЕНТ по информатике.`
+      `Охвачено ${coveredTopicsCount} тем из спецификации ЕНТ по информатике.`
     );
   }
 
@@ -190,8 +195,12 @@ export function validateVariantPayload(payload) {
     stats: {
       totalQuestions: questions.length,
       totalPoints,
-      singleChoiceCount,
-      multiChoiceCount,
+      singleChoiceCount: singleChoiceCount + contextChoiceCount,
+      standaloneSingleCount: singleChoiceCount,
+      contextCount: contextChoiceCount,
+      matchingCount: matchingChoiceCount,
+      multiChoiceCount: matchingChoiceCount + multiChoiceCount,
+      strictMultipleCount: multiChoiceCount,
       topicCounts,
       difficultyCounts,
       coveredTopicsCount,

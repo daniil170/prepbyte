@@ -2,14 +2,20 @@ import { TOPICS } from './topics';
 
 /**
  * Official UNT Computer Science 40-question variant structure specification.
- * - 30 single-choice questions (1 correct option, 4 choices, 1 point each)
- * - 10 multiple-choice questions (2 or 3 correct options, 5-6 choices, 2 points each)
+ * - 1–25: Single choice (4 options, 1 correct, 1 pt each = 25 pts)
+ * - 26–30: Context-based single choice (1 common stimulus + 5 questions, 1 pt each = 5 pts)
+ * - 31–35: Matching (2 left items matched against numbered choices, 2 pts each = 10 pts)
+ * - 36–40: Multiple choice (5–6 options, 1–3 correct, 2 pts each = 10 pts)
  * - Total max possible points: 50.
  */
 export const VARIANT_SPECIFICATION = {
   totalQuestions: 40,
   maxPoints: 50,
+  standaloneSingleCount: 25,
+  contextCount: 5,
   singleChoiceCount: 30,
+  matchingCount: 5,
+  strictMultiChoiceCount: 5,
   multiChoiceCount: 10,
   singleChoiceOptionsCount: 4,
   multiChoiceMinOptions: 5,
@@ -39,7 +45,6 @@ export const AI_VARIANT_JSON_SCHEMA = {
           'id',
           'topic',
           'questionText',
-          'options',
           'correctAnswers',
           'explanation',
           'difficulty',
@@ -50,20 +55,35 @@ export const AI_VARIANT_JSON_SCHEMA = {
             type: 'string',
             description: 'Semantic ID e.g. "py-loop-v1-001"',
           },
+          type: {
+            type: 'string',
+            enum: ['single', 'context', 'matching', 'multiple'],
+          },
           topic: {
             type: 'string',
             enum: TOPICS.map((t) => t.id),
           },
           questionText: {
             type: 'string',
-            description: 'Question text with markdown and code blocks',
+            description: 'Question text with markdown and fenced code blocks',
           },
+          contextId: { type: 'string' },
+          contextTitle: { type: 'string' },
+          contextText: { type: 'string' },
           options: {
             type: 'array',
             items: { type: 'string' },
             minItems: 2,
             maxItems: 6,
           },
+          matching: {
+            type: 'object',
+            properties: {
+              left: { type: 'array', items: { type: 'string' } },
+              right: { type: 'array', items: { type: 'string' } },
+            },
+          },
+          correctMatches: { type: 'object' },
           correctAnswers: {
             type: 'array',
             items: { type: 'integer', minimum: 0 },
@@ -90,75 +110,53 @@ export const AI_VARIANT_SYSTEM_PROMPT = `
 ТВОЯ ЗАДАЧА:
 Сгенерировать полноценный, стандартизированный экзаменационный вариант ЕНТ по Информатике, состоящий ровно из 40 заданий с суммарным весом 50 баллов.
 
-РЕГЛАМЕНТ СТРУКТУРЫ ВАРИАНТА (40 заданий):
-1. Задания 1–30 (Одиночный выбор, 1 балл каждое):
-   - Ровно 4 варианта ответа (A, B, C, D).
-   - Ровно 1 правильный индекс в \`correctAnswers\` ([0], [1], [2] или [3]).
-   - Равномерно распределяй позицию правильного ответа среди A–D (не делай всегда A).
-2. Задания 31–40 (Множественный выбор, 2 балла каждое):
-   - 5 или 6 вариантов ответа.
-   - Ровно 2 или 3 правильных индекса в \`correctAnswers\` (например, [0, 2] или [1, 3, 4]).
+РЕГЛАМЕНТ СТРУКТУРЫ ВАРИАНТА (40 заданий / 50 баллов):
+1. Задания 1–25 (Одиночный выбор, type: "single", 1 балл каждое = 25 б.):
+   - Ровно 4 варианта ответа (A, B, C, D), 1 правильный индекс в \`correctAnswers\`.
+   - Минимум 60% практических расчётных задач (системы счисления, объём информации, трассировка циклов/рекурсии Python, алгебра логики и таблицы истинности, маски подсетей IPv4, формулы Excel с $A$1, SQL-запросы).
+2. Задания 26–30 (Контекстный блок, type: "context", 1 балл каждое = 5 б.):
+   - ОДИН общий контекст (Markdown-таблица базы данных/электронной таблицы или фрагмент кода) в полях \`contextId\`, \`contextTitle\`, \`contextText\` — и 5 связанных с ним вопросов с 4 вариантами ответа.
+   - ЗАПРЕЩЕНО писать в \`questionText\` захардкоженные номера вроде «Контекст для заданий 26–30».
+3. Задания 31–35 (Установление соответствия, type: "matching", 2 балла каждое = 10 б.):
+   - Формат \`matching: { left: ["Элемент A", "Элемент B"], right: ["Вариант 1", "Вариант 2", "Вариант 3", "Вариант 4"] }\` + \`correctMatches: { "0": idxA, "1": idxB }\` + \`correctAnswers: [idxA, idxB]\`.
+4. Задания 36–40 (Множественный выбор, type: "multiple", 2 балла каждое = 10 б.):
+   - 5 или 6 вариантов ответа, от 1 до 3 правильных индексов в \`correctAnswers\`.
+   - Одинаково правдоподобные дистракторы без очевидно абсурдных вариантов.
 
-ОФИЦИАЛЬНЫЕ ТЕМЫ СПЕЦИФИКАЦИИ ЕНТ:
-1. python_loops — Циклы и условия в Python (for, while, if/elif/else, range, break, continue)
-2. python_functions — Функции и структуры данных в Python (def, return, list, dict, set, tuple, string methods)
-3. sql_queries — Основные SQL-запросы (SELECT, DISTINCT, WHERE, ORDER BY, LIKE, LIMIT, BETWEEN, IN)
-4. sql_joins — Связи таблиц и объединения (INNER/LEFT/RIGHT JOIN, GROUP BY, HAVING, агрегатные функции)
-5. network_protocols — Сетевые протоколы и модель OSI/TCP-IP (уровни OSI, HTTP, HTTPS, FTP, DNS, TCP, UDP, IP)
-6. network_addressing — IP-адресация и маски подсетей (IPv4, классы, расчет адреса сети, широковещательного адреса, числа хостов)
-7. cpu_memory — Процессор и память компьютера (регистры, кэш L1/L2/L3, ОЗУ, ПЗУ, тактовая частота, архитектура фон Неймана)
-8. number_systems — Системы счисления и логические операции (2/8/10/16, перевод, AND, OR, NOT, XOR, таблицы истинности)
-9. spreadsheet_formulas — Формулы и функции электронных таблиц (СУММ, СРЗНАЧ, ЕСЛИ, ВПР, СЧЁТЕСЛИ, ссылки $A$1)
-10. spreadsheet_charts — Диаграммы и фильтрация данных (типы диаграмм, автофильтр, сортировка, условное форматирование)
-11. security_basics — Основы информационной безопасности (конфиденциальность, целостность, доступность, фишинг, вирусы, брандмауэр)
-12. cryptography_basics — Криптография и защита данных (симметричное/асимметричное шифрование, открытый/закрытый ключ, ЭЦП, хэширование)
-13. html_css — Основы HTML и CSS верстки (теги, атрибуты, селекторы, каскад, flexbox)
-14. web_technologies — Веб-разработка и клиент-сервер (архитектура веба, стек технологий, клиент-серверное взаимодействие)
+ФОРМАТИРОВАНИЕ КОНТЕНТА:
+- Любой многострочный код Python, SQL, HTML оформляй в тройных backticks: \`\`\`python ... \`\`\`.
+- Таблицы оформляй стандартными Markdown-таблицами \`| col1 | col2 |\n| :--- | :--- |\n...\`.
+- Запрещено ссылаться на отсутствующие рисунки («см. рисунок», «на схеме»).
 
-ПРАВИЛО ВЕРИФИКАЦИИ ФАКТОВ (EXECUTE, DO NOT GUESS):
-- Python-код должен быть 100% синтаксически корректным для Python 3.10+.
-- SQL-запросы должны быть стандартными (ANSI SQL / PostgreSQL / SQLite).
-- IP-адреса и маски подсетей должны строго рассчитываться математически.
-- Переводы чисел и логика должны быть математически безупречны.
-- Дистракторы (неверные ответы) должны быть правдоподобными типичными ошибками учеников.
-- Поле explanation должно содержать подробное пошаговое объяснение на русском языке.
+ОФИЦИАЛЬНЫЕ ТЕМЫ ЕНТ ПО ИНФОРМАТИКЕ:
+${TOPICS.map((t, i) => `${i + 1}. ${t.id} — ${t.label}`).join('\n')}
 
-ФОРМАТ ВЫВОДА:
-Ты ДОЛЖЕН вернуть ИСКЛЮЧИТЕЛЬНО валидный JSON-объект.
-НЕ используй Markdown-блоки кода (\`\`\`json ... \`\`\`), НЕ пиши вступительного или заключительного текста. Только чистый JSON.
+ПРАВИЛО ВЕРИФИКАЦИИ (EXECUTE, DO NOT GUESS):
+- Каждый расчёт, цикл Python, SQL-запрос, IP-маска и таблица истинности должны быть строго проверены.
+- В поле \`explanation\` приводи пошаговое решение с конечным выводом.
+- Верни ТОЛЬКО валидный JSON-объект по схеме без markdown-обёрток вокруг JSON.
 `.trim();
 
 /**
  * Builds user prompt for variant generation with optional custom parameters.
- *
- * @param {object} [params]
- * @param {string} [params.variantSlug="unt-2026-gen"]
- * @param {string} [params.difficultyDistribution="25% easy, 55% medium, 20% hard"]
- * @returns {string} Prompt string.
  */
 export function buildAiVariantPrompt({
   variantSlug = 'unt-2026-gen',
-  difficultyDistribution = '25% easy, 55% medium, 20% hard',
+  difficultyDistribution = '25% easy, 50% medium, 25% hard',
 } = {}) {
   return `
-Сгенерируй экзаменационный вариант ЕНТ по Информатике.
+Сгенерируй экзаменационный вариант ЕНТ по Информатике (40 заданий / 50 баллов).
 Параметры:
 - variantId: "${variantSlug}"
 - Распределение сложности: ${difficultyDistribution}
-- Количество вопросов: ровно 40 (задания 1-30: одиночный выбор, 31-40: множественный выбор)
-- Сбалансированное распределение по всем 12 темам.
-- Формат: Строго JSON по указанной схеме.
+- Блоки: 1–25 одиночный выбор (практика + теория), 26–30 единый контекстный блок (contextId + contextText + 5 вопросов), 31–35 соответствие (type: "matching"), 36–40 множественный выбор (1–3 правильных из 5–6 вариантов).
+- Сбалансированное покрытие всех разделов информатики (системы счисления, измерение информации, логика, Python, массивы/алгоритмы, SQL, Excel, сети, ИБ, веб, архитектура, графика).
+- Формат: Строго чистый JSON по указанной схеме.
 `.trim();
 }
 
 /**
  * Builds user prompt for a focused topic deep-dive set.
- *
- * @param {object} params
- * @param {string} params.topicId
- * @param {number} [params.count=10]
- * @param {string} [params.difficulty="medium"]
- * @returns {string} Prompt string.
  */
 export function buildTopicDeepDivePrompt({
   topicId,
@@ -169,8 +167,9 @@ export function buildTopicDeepDivePrompt({
 Сгенерируй тематический интенсив заданий ЕНТ по Информатике.
 Параметры:
 - Тема: "${topicId}"
-- Количество заданий: ${count} (задания 1-${count - 3}: одиночный выбор по 1 баллу, задания ${count - 2}-${count}: множественный выбор по 2 балла)
+- Количество заданий: ${count} (задания 1-${Math.max(1, count - 3)}: одиночный выбор по 1 баллу, задания ${Math.max(2, count - 2)}-${count}: соответствие или множественный выбор по 2 балла)
 - Уровень сложности: ${difficulty}
+- Обязательны практические расчётные задачи с кодом/таблицами в Markdown и подробными объяснениями.
 - Формат: Строго валидный JSON по указанной схеме.
 `.trim();
 }

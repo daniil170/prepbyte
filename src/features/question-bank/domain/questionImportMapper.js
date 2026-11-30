@@ -68,8 +68,18 @@ export function buildImportedQuestions(
     const rawQuestion = {
       id: questionId,
       topic: assignedTopic,
+      ...(item.type ? { type: item.type } : {}),
+      ...(typeof item.number === 'number' ? { number: item.number } : {}),
       questionText: item.questionText || '',
       options: item.options || [],
+      ...(item.matching ? { matching: item.matching } : {}),
+      ...(item.correctMatches ? { correctMatches: item.correctMatches } : {}),
+      ...(item.contextId ? { contextId: item.contextId } : {}),
+      ...(item.contextTitle ? { contextTitle: item.contextTitle } : {}),
+      ...(item.contextText ? { contextText: item.contextText } : {}),
+      ...(typeof item.contextOrder === 'number'
+        ? { contextOrder: item.contextOrder }
+        : {}),
       correctAnswers: item.correctAnswers || [],
       explanation: item.explanation || defaultExplanation || '',
       difficulty: item.difficulty || defaultDifficulty || 'medium',

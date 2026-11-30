@@ -35,7 +35,11 @@ describe('Cloud Functions index.js logic tests', () => {
         ['q2', 4],
         ['q3', 4],
       ]);
-      const sanitized = sanitizeStudentAnswers(rawAnswers, authorizedIds, optionsMap);
+      const sanitized = sanitizeStudentAnswers(
+        rawAnswers,
+        authorizedIds,
+        optionsMap
+      );
 
       expect(sanitized.q1).toEqual([0]); // Only valid number 0 remains, duplicates removed
       expect(sanitized.q2).toEqual([]); // Non-array invalid turns to []
@@ -47,7 +51,11 @@ describe('Cloud Functions index.js logic tests', () => {
       const optionsMap = new Map([['q1', 4]]); // valid indices 0, 1, 2, 3
       const rawAnswers = { q1: [0, 3, 4, 99] };
 
-      const sanitized = sanitizeStudentAnswers(rawAnswers, authorizedIds, optionsMap);
+      const sanitized = sanitizeStudentAnswers(
+        rawAnswers,
+        authorizedIds,
+        optionsMap
+      );
       expect(sanitized.q1).toEqual([0, 3]);
     });
   });

@@ -23,9 +23,27 @@ describe('StudentExamPage Component', () => {
   };
 
   const mockQuestions = [
-    { id: 'q1', questionText: 'Что такое алгоритм?', options: ['Вариант A', 'Вариант B', 'Вариант C'], topic: 'Тема 1', multiple: false },
-    { id: 'q2', questionText: 'Выберите языки программирования', options: ['Python', 'HTML', 'Java'], topic: 'Тема 2', multiple: true },
-    { id: 'q3', questionText: 'Какая разрядность у IPv4?', options: ['32 бит', '64 бит', '128 бит'], topic: 'Тема 3', multiple: false },
+    {
+      id: 'q1',
+      questionText: 'Что такое алгоритм?',
+      options: ['Вариант A', 'Вариант B', 'Вариант C'],
+      topic: 'Тема 1',
+      multiple: false,
+    },
+    {
+      id: 'q2',
+      questionText: 'Выберите языки программирования',
+      options: ['Python', 'HTML', 'Java'],
+      topic: 'Тема 2',
+      multiple: true,
+    },
+    {
+      id: 'q3',
+      questionText: 'Какая разрядность у IPv4?',
+      options: ['32 бит', '64 бит', '128 бит'],
+      topic: 'Тема 3',
+      multiple: false,
+    },
   ];
 
   let mockHookReturn;
@@ -76,10 +94,14 @@ describe('StudentExamPage Component', () => {
   it('renders header with exam title, progress, timer, violation counter and finish button', () => {
     renderPage();
 
-    expect(screen.getByText(/ЕНТ — Информатика • Вопрос 1 из 3/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/ЕНТ — Информатика • Вопрос 1 из 3/i)
+    ).toBeInTheDocument();
     expect(screen.getByText(/⏱ 20:00/i)).toBeInTheDocument();
     expect(screen.getByText(/🛡️ Нарушения: 0\/3/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Завершить экзамен' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Завершить экзамен' })
+    ).toBeInTheDocument();
   });
 
   it('displays current question, topic, and options list', () => {
@@ -98,7 +120,9 @@ describe('StudentExamPage Component', () => {
     const optionB = screen.getByText('Вариант B');
     fireEvent.click(optionB);
 
-    expect(mockHookReturn.selectAnswer).toHaveBeenCalledWith('q1', 1, { multiple: false });
+    expect(mockHookReturn.selectAnswer).toHaveBeenCalledWith('q1', 1, {
+      multiple: false,
+    });
   });
 
   it('calls toggleFlag when flag button is clicked', () => {
@@ -160,8 +184,12 @@ describe('StudentExamPage Component', () => {
     renderPage();
 
     expect(screen.getByText('Экзамен аннулирован')).toBeInTheDocument();
-    expect(screen.getByText(/Превышен допустимый лимит нарушений/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Превышен допустимый лимит нарушений/i)
+    ).toBeInTheDocument();
     expect(screen.getByText(/3\/3/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Вернуться на главную' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Вернуться на главную' })
+    ).toBeInTheDocument();
   });
 });

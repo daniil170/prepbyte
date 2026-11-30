@@ -32,6 +32,7 @@ describe('questionImportMapper', () => {
 
     expect(item.question).toEqual({
       id: 'unt-2026-v1-001',
+      number: 1,
       topic: 'python_loops',
       questionText: 'Какая структура данных работает по принципу LIFO?',
       options: ['Очередь', 'Стек', 'Дерево', 'Граф'],

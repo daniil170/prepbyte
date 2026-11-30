@@ -1,5 +1,6 @@
 export {
   createQuestion,
+  isMatchingAnswer,
   isMultipleAnswer,
   QuestionDomainError,
 } from './domain/question';
@@ -12,7 +13,11 @@ export {
   TOPIC_GROUPS,
   TOPICS,
 } from './domain/topics';
-export { validateQuestion, validateQuestionFormData } from './domain/questionValidation';
+export {
+  auditQuestionQuality,
+  validateQuestion,
+  validateQuestionFormData,
+} from './domain/questionValidation';
 export { parseQuestionText } from './domain/questionText';
 export {
   createQuestionRepository,

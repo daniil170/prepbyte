@@ -48,7 +48,10 @@ describe('TeacherExamLivePage component', () => {
     render(
       <MemoryRouter initialEntries={['/teacher/exams/exam-1']}>
         <Routes>
-          <Route path="/teacher/exams/:examId" element={<TeacherExamLivePage />} />
+          <Route
+            path="/teacher/exams/:examId"
+            element={<TeacherExamLivePage />}
+          />
         </Routes>
       </MemoryRouter>
     );

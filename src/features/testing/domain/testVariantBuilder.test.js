@@ -327,4 +327,96 @@ describe('buildTestVariant', () => {
       expect(v3.newQuestionCount).toBe(40);
     });
   });
+
+  describe('Official 4-block UNT partitioning & context group isolation', () => {
+    it('prevents context questions from leaking into Block 1 (№1-25) and keeps 1 cohesive context group at №26-30', () => {
+      const questions = [];
+      for (let i = 1; i <= 30; i++) {
+        questions.push({
+          id: `sc-${i}`,
+          type: 'single',
+          topic: `topic_${i % 6}`,
+          correctAnswers: [0],
+        });
+      }
+      for (let g = 1; g <= 2; g++) {
+        for (let k = 1; k <= 5; k++) {
+          questions.push({
+            id: `ctx-g${g}-${k}`,
+            type: 'context',
+            contextId: `ctx-group-${g}`,
+            contextOrder: k,
+            topic: 'sql_queries',
+            correctAnswers: [0],
+          });
+        }
+      }
+      for (let i = 1; i <= 6; i++) {
+        questions.push({
+          id: `match-${i}`,
+          type: 'matching',
+          topic: 'network_protocols',
+          matching: { left: ['A', 'B'], right: ['1', '2', '3', '4'] },
+          correctMatches: { 0: 0, 1: 1 },
+          correctAnswers: [0, 1],
+        });
+      }
+      for (let i = 1; i <= 6; i++) {
+        questions.push({
+          id: `multi-${i}`,
+          type: 'multiple',
+          topic: 'python_loops',
+          options: ['1', '2', '3', '4', '5'],
+          correctAnswers: [0, 1],
+        });
+      }
+
+      const byId = new Map(questions.map((q) => [q.id, q]));
+      const { questionIds } = buildTestVariant(questions, {
+        subject: 'informatics',
+        random: createSeededRandom(99),
+      });
+
+      expect(questionIds).toHaveLength(40);
+      expect(new Set(questionIds).size).toBe(40);
+
+      const block1 = questionIds.slice(0, 25).map((id) => byId.get(id));
+      const block2 = questionIds.slice(25, 30).map((id) => byId.get(id));
+      const block3 = questionIds.slice(30, 35).map((id) => byId.get(id));
+      const block4 = questionIds.slice(35, 40).map((id) => byId.get(id));
+
+      expect(block1.every((q) => q.type === 'single' && !q.contextId)).toBe(true);
+      expect(block2.every((q) => q.type === 'context')).toBe(true);
+      expect(new Set(block2.map((q) => q.contextId)).size).toBe(1);
+      expect(block2.map((q) => q.contextOrder)).toEqual([1, 2, 3, 4, 5]);
+      expect(block3.every((q) => q.type === 'matching')).toBe(true);
+      expect(block4.every((q) => q.type === 'multiple')).toBe(true);
+    });
+
+    it('isolates questions by subject (history_kz vs informatics)', () => {
+      const mixedBank = [
+        ...Array.from({ length: 20 }, (_, i) => ({
+          id: `hkz-${i}`,
+          subject: 'history_kz',
+          type: 'single',
+          topic: 'history_kz',
+          correctAnswers: [0],
+        })),
+        ...Array.from({ length: 40 }, (_, i) => ({
+          id: `inf-${i}`,
+          subject: 'informatics',
+          type: 'single',
+          topic: 'python_loops',
+          correctAnswers: [0],
+        })),
+      ];
+
+      const { questionIds } = buildTestVariant(mixedBank, {
+        subject: 'history_kz',
+        count: 20,
+      });
+      expect(questionIds).toHaveLength(20);
+      expect(questionIds.every((id) => id.startsWith('hkz-'))).toBe(true);
+    });
+  });
 });

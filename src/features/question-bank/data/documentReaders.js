@@ -41,6 +41,257 @@ async function getArrayBuffer(file) {
   });
 }
 
+function decodeHtmlEntities(str) {
+  return str
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(Number(dec)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) =>
+      String.fromCharCode(parseInt(hex, 16))
+    )
+    .replace(/&amp;/gi, '&');
+}
+
+function stripHtmlTags(html) {
+  return decodeHtmlEntities(html.replace(/<[^>]+>/g, '')).trim();
+}
+
+function isMatchingHtmlPrompt(text) {
+  const lower = (text || '').toLowerCase();
+  return (
+    lower.includes('соотнесите') ||
+    lower.includes('установите соответствие') ||
+    lower.includes('установить соответствие') ||
+    lower.includes('соответствие между') ||
+    lower.includes('сәйкестендіріңіз') ||
+    lower.includes('сәйкестік')
+  );
+}
+
+/**
+ * Converts Mammoth HTML output to structured plain text, preserving
+ * `<ol>` numbering across interrupted option lists and `<table>` cell rows.
+ *
+ * @param {string} html
+ * @returns {string}
+ */
+export function docxHtmlToStructuredText(html) {
+  if (!html || typeof html !== 'string') return '';
+
+  const tokens = html.split(/(<[^>]+>)/g);
+  const out = [];
+  const listStack = [];
+  let topOlCounter = 0;
+  let inPart2Matching = false;
+  let inMatchingQuestion = false;
+  let sawMatchingCategories = false;
+  let inMatchingChoicesUl = false;
+  let matchingChoiceCounter = 0;
+  let justClosedOl = false;
+  let currentRowCells = [];
+  let inCell = false;
+  let cellBuffer = [];
+  let blockTextBuffer = [];
+
+  const pushText = (t) => {
+    if (inCell) {
+      cellBuffer.push(t);
+    } else {
+      out.push(t);
+    }
+  };
+
+  for (let i = 0; i < tokens.length; i++) {
+    const tok = tokens[i];
+    if (!tok) continue;
+
+    if (tok.startsWith('<')) {
+      const tagMatch = tok.match(/^<\s*(\/?)\s*([a-z0-9]+)/i);
+      if (!tagMatch) continue;
+      const isClose = tagMatch[1] === '/';
+      const tag = tagMatch[2].toLowerCase();
+
+      if (tag === 'br') {
+        justClosedOl = false;
+        pushText('\n');
+      } else if (
+        tag === 'p' ||
+        /^h[1-6]$/.test(tag) ||
+        tag === 'pre' ||
+        tag === 'blockquote'
+      ) {
+        if (!isClose) {
+          blockTextBuffer = [];
+          // Check if <p> immediately follows </ol> and starts with lowercase continuation (split word in Google Docs)
+          let nextNonTag = '';
+          for (let k = i + 1; k < tokens.length; k++) {
+            if (!tokens[k].startsWith('<')) {
+              nextNonTag = decodeHtmlEntities(tokens[k]);
+              break;
+            }
+          }
+          const isSplitContinuation =
+            justClosedOl &&
+            tag === 'p' &&
+            /^[а-яёa-z]/u.test(nextNonTag) &&
+            out.length > 0;
+          justClosedOl = false;
+          if (isSplitContinuation) {
+            // Trim trailing newlines emitted by </li></ol> so split word rejoins ("Предоставлени" + "е")
+            while (out.length > 0 && out[out.length - 1] === '\n') {
+              out.pop();
+            }
+          } else if (!inCell) {
+            pushText('\n');
+          }
+        } else {
+          justClosedOl = false;
+          const blockPlain = decodeHtmlEntities(
+            blockTextBuffer.join('')
+          ).trim();
+          if (/^(?:#+\s*)?часть\s+2\b/i.test(blockPlain)) {
+            inPart2Matching = true;
+          } else if (
+            /^(?:#+\s*)?(?:часть\s+3|ключ|ответы|таблица\s+ответов)/i.test(
+              blockPlain
+            )
+          ) {
+            inPart2Matching = false;
+            inMatchingQuestion = false;
+            sawMatchingCategories = false;
+            inMatchingChoicesUl = false;
+            matchingChoiceCounter = 0;
+          }
+          pushText('\n');
+          blockTextBuffer = [];
+        }
+      } else if (tag === 'table') {
+        justClosedOl = false;
+        pushText('\n');
+      } else if (tag === 'tr') {
+        justClosedOl = false;
+        if (!isClose) {
+          currentRowCells = [];
+        } else {
+          if (currentRowCells.length > 0) {
+            out.push('\n' + currentRowCells.join(' | ') + '\n');
+          }
+          currentRowCells = [];
+        }
+      } else if (tag === 'td' || tag === 'th') {
+        justClosedOl = false;
+        if (!isClose) {
+          inCell = true;
+          cellBuffer = [];
+        } else {
+          inCell = false;
+          const cellText = decodeHtmlEntities(cellBuffer.join(''))
+            .trim()
+            .replace(/\s*\n+\s*/g, ' ; ')
+            .replace(/\s+/g, ' ')
+            .trim();
+          currentRowCells.push(cellText);
+          cellBuffer = [];
+        }
+      } else if (tag === 'ol' || tag === 'ul') {
+        if (!isClose) {
+          justClosedOl = false;
+          listStack.push({ type: tag, count: 0 });
+        } else {
+          const popped = listStack.pop();
+          justClosedOl = tag === 'ol' && popped?.type === 'ol';
+          if (tag === 'ul' && listStack.length <= 1) {
+            inMatchingChoicesUl = false;
+          }
+        }
+      } else if (tag === 'li') {
+        justClosedOl = false;
+        if (!isClose) {
+          const top = listStack[listStack.length - 1];
+          if (top) {
+            top.count += 1;
+            let innerHtml = '';
+            for (let k = i + 1; k < tokens.length; k++) {
+              const t2 = tokens[k];
+              if (/^<\s*\/?\s*(?:ul|ol|li)\b/i.test(t2)) break;
+              innerHtml += t2;
+            }
+            const innerText = stripHtmlTags(innerHtml);
+            if (/^A\s*\)/i.test(innerText) && inMatchingQuestion) {
+              sawMatchingCategories = true;
+            }
+            if (/^вариант[ы]?:/i.test(innerText) && inMatchingQuestion) {
+              inMatchingChoicesUl = true;
+            }
+
+            if (top.type === 'ol') {
+              const startsWithNum = /^(?:\*\*)?\d+[.):]/.test(innerText);
+              if (startsWithNum) {
+                pushText('\n');
+                const m = innerText.match(/^(?:\*\*)?(\d+)/);
+                if (m) {
+                  topOlCounter = Math.max(topOlCounter, parseInt(m[1], 10));
+                }
+                inMatchingQuestion = isMatchingHtmlPrompt(innerText);
+                sawMatchingCategories = false;
+                inMatchingChoicesUl = false;
+                matchingChoiceCounter = 0;
+              } else if (listStack.length === 1) {
+                if (
+                  inPart2Matching &&
+                  inMatchingQuestion &&
+                  sawMatchingCategories &&
+                  !isMatchingHtmlPrompt(innerText) &&
+                  matchingChoiceCounter < 5
+                ) {
+                  matchingChoiceCounter += 1;
+                  pushText(`\n${matchingChoiceCounter}) `);
+                } else {
+                  topOlCounter += 1;
+                  inMatchingQuestion = isMatchingHtmlPrompt(innerText);
+                  sawMatchingCategories = false;
+                  inMatchingChoicesUl = false;
+                  matchingChoiceCounter = 0;
+                  pushText(`\n${topOlCounter}. `);
+                }
+              } else {
+                pushText(`\n${top.count}) `);
+              }
+            } else if (
+              inMatchingQuestion &&
+              inMatchingChoicesUl &&
+              listStack.length >= 2 &&
+              !/^вариант/i.test(innerText)
+            ) {
+              pushText(`\n${top.count}) `);
+            } else {
+              pushText('\n• ');
+            }
+          }
+        } else {
+          pushText('\n');
+        }
+      }
+    } else {
+      const decoded = decodeHtmlEntities(tok);
+      blockTextBuffer.push(decoded);
+      pushText(decoded);
+    }
+  }
+
+  return out
+    .join('')
+    .replace(
+      /\n•\s+(?=(?:[A-Za-zА-Яа-я]\s*[.):]|\(\s*[A-Za-zА-Яа-я]\s*\)))/g,
+      '\n'
+    )
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 /**
  * Reads text content from a DOCX file.
  * @param {File|Blob} file
@@ -60,9 +311,21 @@ export async function readDocxText(file, deps = {}) {
   const arrayBuffer = await getArrayBuffer(file);
   const mammoth = deps.mammoth || (await getMammoth());
 
+  const mammothInput =
+    typeof window === 'undefined' && typeof globalThis.Buffer !== 'undefined'
+      ? { buffer: globalThis.Buffer.from(arrayBuffer) }
+      : { arrayBuffer };
+
   try {
-    const result = await mammoth.extractRawText({ arrayBuffer });
-    const text = result?.value || '';
+    let text = '';
+    if (typeof mammoth.convertToHtml === 'function') {
+      const htmlResult = await mammoth.convertToHtml(mammothInput);
+      text = docxHtmlToStructuredText(htmlResult?.value || '');
+    }
+    if (!text.trim() && typeof mammoth.extractRawText === 'function') {
+      const result = await mammoth.extractRawText(mammothInput);
+      text = result?.value || '';
+    }
     if (!text.trim()) {
       throw new Error('Файл пуст или не содержит читаемого текста.');
     }

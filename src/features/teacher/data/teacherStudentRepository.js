@@ -152,7 +152,8 @@ export function createTeacherStudentRepository(
     getStudentProfile,
     getStudentSessions,
     async getTeacherStudentsList(teacherId) {
-      const { students, groups } = await repo.getTeacherStudentsAndGroups(teacherId);
+      const { students, groups } =
+        await repo.getTeacherStudentsAndGroups(teacherId);
 
       const enrichedList = await Promise.all(
         students.map(async (student) => {
@@ -171,7 +172,8 @@ export function createTeacherStudentRepository(
       };
     },
     async getTeacherOverviewData(teacherId) {
-      const { students, groups } = await repo.getTeacherStudentsAndGroups(teacherId);
+      const { students, groups } =
+        await repo.getTeacherStudentsAndGroups(teacherId);
 
       const sessionsArrays = await Promise.all(
         students.map(async (student) => {

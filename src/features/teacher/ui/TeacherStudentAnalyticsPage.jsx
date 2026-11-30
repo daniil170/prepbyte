@@ -67,7 +67,10 @@ export function TeacherStudentAnalyticsPage() {
   if (error) {
     return (
       <div className={styles.page}>
-        <Link to={`/teacher/exams/${examId}/results`} className={styles.backLink}>
+        <Link
+          to={`/teacher/exams/${examId}/results`}
+          className={styles.backLink}
+        >
           &larr; Назад к результатам экзамена
         </Link>
         <div className={styles.errorBox}>{error}</div>
@@ -90,7 +93,10 @@ export function TeacherStudentAnalyticsPage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <Link to={`/teacher/exams/${examId}/results`} className={styles.backLink}>
+        <Link
+          to={`/teacher/exams/${examId}/results`}
+          className={styles.backLink}
+        >
           &larr; Назад к результатам экзамена
         </Link>
         <div className={styles.headerTitleRow}>
@@ -111,7 +117,8 @@ export function TeacherStudentAnalyticsPage() {
             <span className={styles.attemptsLabel}>Попытка:</span>
             <div className={styles.attemptsTabsWrapper}>
               {attemptsList.map((att) => {
-                const isSelected = (selectedAttempt || currentAttemptNum) === att.attemptNumber;
+                const isSelected =
+                  (selectedAttempt || currentAttemptNum) === att.attemptNumber;
                 return (
                   <button
                     key={att.attemptNumber}
@@ -119,7 +126,10 @@ export function TeacherStudentAnalyticsPage() {
                     className={`${styles.attemptTab} ${isSelected ? styles.attemptTabActive : ''}`}
                     onClick={() => setSelectedAttempt(att.attemptNumber)}
                   >
-                    Попытка {att.attemptNumber} {att.status === 'disqualified' ? '(Аннулирован)' : `(${att.percentage}%)`}
+                    Попытка {att.attemptNumber}{' '}
+                    {att.status === 'disqualified'
+                      ? '(Аннулирован)'
+                      : `(${att.percentage}%)`}
                   </button>
                 );
               })}
@@ -149,12 +159,16 @@ export function TeacherStudentAnalyticsPage() {
             </div>
             <div className={styles.kpiAnswerDivider} />
             <div className={styles.kpiAnswerStat}>
-              <span className={styles.kpiAnswerValIncorrect}>{incorrectCount}</span>
+              <span className={styles.kpiAnswerValIncorrect}>
+                {incorrectCount}
+              </span>
               <span className={styles.kpiAnswerLabel}>Ошибка</span>
             </div>
             <div className={styles.kpiAnswerDivider} />
             <div className={styles.kpiAnswerStat}>
-              <span className={styles.kpiAnswerValUnanswered}>{unansweredCount}</span>
+              <span className={styles.kpiAnswerValUnanswered}>
+                {unansweredCount}
+              </span>
               <span className={styles.kpiAnswerLabel}>Пропуск</span>
             </div>
           </div>
@@ -169,7 +183,10 @@ export function TeacherStudentAnalyticsPage() {
             {formatDuration(student?.durationSeconds)}
           </div>
           <div className={styles.kpiSub}>
-            <span>{formatDate(student?.startedAt)} → {formatDate(student?.submittedAt)}</span>
+            <span>
+              {formatDate(student?.startedAt)} →{' '}
+              {formatDate(student?.submittedAt)}
+            </span>
           </div>
         </div>
       </div>
@@ -179,7 +196,9 @@ export function TeacherStudentAnalyticsPage() {
         <div className={styles.cardHeader}>
           <div className={styles.securityHeaderLeft}>
             <h2 className={styles.cardTitle}>Безопасность сессии</h2>
-            <span className={styles.cardHint}>Контроль честности и прокторинг</span>
+            <span className={styles.cardHint}>
+              Контроль честности и прокторинг
+            </span>
           </div>
           <div className={styles.securityBadges}>
             <span className={styles.securityBadge}>
@@ -192,11 +211,13 @@ export function TeacherStudentAnalyticsPage() {
                   : styles.securityBadgeGood
               }
             >
-              Нарушений: {student?.violationCount || 0} / {student?.maxViolations || 3}
+              Нарушений: {student?.violationCount || 0} /{' '}
+              {student?.maxViolations || 3}
             </span>
             {student?.status === 'disqualified' && (
               <span className={styles.securityBadgeDanger}>
-                Аннулирован ({student?.disqualificationReason || 'Превышен лимит'})
+                Аннулирован (
+                {student?.disqualificationReason || 'Превышен лимит'})
               </span>
             )}
           </div>
@@ -204,7 +225,9 @@ export function TeacherStudentAnalyticsPage() {
 
         <div className={styles.timelineSection}>
           <div className={styles.timelineHeader}>
-            <span className={styles.timelineTitle}>Хронология событий (Timeline)</span>
+            <span className={styles.timelineTitle}>
+              Хронология событий (Timeline)
+            </span>
           </div>
           {violations.length === 0 ? (
             <div className={styles.emptyTimelineBox}>
@@ -214,7 +237,9 @@ export function TeacherStudentAnalyticsPage() {
             <div className={styles.timelineContainer}>
               {violations.map((viol) => (
                 <div key={viol.id} className={styles.timelineItem}>
-                  <span className={styles.timelineTime}>{formatTimeOnly(viol.timestamp)}</span>
+                  <span className={styles.timelineTime}>
+                    {formatTimeOnly(viol.timestamp)}
+                  </span>
                   <span className={styles.timelineLabel}>
                     {VIOLATION_DESCRIPTIONS[viol.type] || viol.type}
                   </span>
@@ -262,15 +287,21 @@ export function TeacherStudentAnalyticsPage() {
           <div className={styles.chartLegend}>
             <div className={styles.legendItem}>
               <span className={`${styles.legendDot} ${styles.dotCorrect}`} />
-              <span>Правильно: <strong>{correctCount}</strong> ({correctPct}%)</span>
+              <span>
+                Правильно: <strong>{correctCount}</strong> ({correctPct}%)
+              </span>
             </div>
             <div className={styles.legendItem}>
               <span className={`${styles.legendDot} ${styles.dotIncorrect}`} />
-              <span>Ошибка: <strong>{incorrectCount}</strong> ({incorrectPct}%)</span>
+              <span>
+                Ошибка: <strong>{incorrectCount}</strong> ({incorrectPct}%)
+              </span>
             </div>
             <div className={styles.legendItem}>
               <span className={`${styles.legendDot} ${styles.dotUnanswered}`} />
-              <span>Пропущено: <strong>{unansweredCount}</strong> ({unansweredPct}%)</span>
+              <span>
+                Пропущено: <strong>{unansweredCount}</strong> ({unansweredPct}%)
+              </span>
             </div>
           </div>
         </div>
@@ -289,7 +320,8 @@ export function TeacherStudentAnalyticsPage() {
               {Object.entries(topicBreakdown).map(([tKey, tData]) => {
                 const tScore = tData.score || 0;
                 const tMax = tData.maxScore || 1;
-                const tPct = tData.percentage ?? Math.round((tScore / tMax) * 100);
+                const tPct =
+                  tData.percentage ?? Math.round((tScore / tMax) * 100);
                 return (
                   <div key={tKey} className={styles.progressItem}>
                     <div className={styles.progressHeader}>
@@ -317,7 +349,9 @@ export function TeacherStudentAnalyticsPage() {
         <div className={styles.cardHeader}>
           <div>
             <h2 className={styles.cardTitle}>Детальный разбор вопросов</h2>
-            <span className={styles.cardHint}>Анализ ответов ученика с пояснениями</span>
+            <span className={styles.cardHint}>
+              Анализ ответов ученика с пояснениями
+            </span>
           </div>
           <span className={styles.questionCounterBadge}>
             Вопросов: {questions.length}
@@ -346,9 +380,13 @@ export function TeacherStudentAnalyticsPage() {
                   <div className={styles.qHeader}>
                     <div className={styles.qHeaderLeft}>
                       <span className={styles.qIndexBadge}>№ {q.index}</span>
-                      {q.topic && <span className={styles.qTopicBadge}>{q.topic}</span>}
+                      {q.topic && (
+                        <span className={styles.qTopicBadge}>{q.topic}</span>
+                      )}
                       {q.difficulty && (
-                        <span className={`${styles.diffTag} ${styles[`diff_${q.difficulty}`]}`}>
+                        <span
+                          className={`${styles.diffTag} ${styles[`diff_${q.difficulty}`]}`}
+                        >
                           {q.difficulty}
                         </span>
                       )}
@@ -378,9 +416,11 @@ export function TeacherStudentAnalyticsPage() {
                     {Array.isArray(q.options) &&
                       q.options.map((optText, oIdx) => {
                         const isStudentChoice =
-                          Array.isArray(q.studentAnswer) && q.studentAnswer.includes(oIdx);
+                          Array.isArray(q.studentAnswer) &&
+                          q.studentAnswer.includes(oIdx);
                         const isCorrectChoice =
-                          Array.isArray(q.correctAnswers) && q.correctAnswers.includes(oIdx);
+                          Array.isArray(q.correctAnswers) &&
+                          q.correctAnswers.includes(oIdx);
 
                         let optClass = styles.optItem;
                         if (isStudentChoice && isCorrectChoice) {
@@ -399,10 +439,14 @@ export function TeacherStudentAnalyticsPage() {
                             <span className={styles.optText}>{optText}</span>
                             <div className={styles.optBadges}>
                               {isStudentChoice && (
-                                <span className={styles.choiceBadge}>Выбор ученика</span>
+                                <span className={styles.choiceBadge}>
+                                  Выбор ученика
+                                </span>
                               )}
                               {isCorrectChoice && (
-                                <span className={styles.correctBadge}>Правильный ответ</span>
+                                <span className={styles.correctBadge}>
+                                  Правильный ответ
+                                </span>
                               )}
                             </div>
                           </div>
@@ -414,9 +458,13 @@ export function TeacherStudentAnalyticsPage() {
                     <div className={styles.explanationBox}>
                       <div className={styles.explanationHeader}>
                         <span className={styles.explanationIcon}>💡</span>
-                        <strong className={styles.explanationTitle}>Пояснение к вопросу:</strong>
+                        <strong className={styles.explanationTitle}>
+                          Пояснение к вопросу:
+                        </strong>
                       </div>
-                      <div className={styles.explanationText}>{q.explanation}</div>
+                      <div className={styles.explanationText}>
+                        {q.explanation}
+                      </div>
                     </div>
                   )}
                 </div>

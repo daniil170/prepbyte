@@ -17,8 +17,12 @@ describe('useTeacherExams hook', () => {
 
     const mockExamRepo = {
       getTeacherExams: vi.fn().mockResolvedValue(mockExams),
-      createNewExam: vi.fn().mockResolvedValue({ id: 'e3', title: 'Экзамен 3', status: 'draft' }),
-      updateExamStatus: vi.fn().mockResolvedValue({ id: 'e1', status: 'waiting' }),
+      createNewExam: vi
+        .fn()
+        .mockResolvedValue({ id: 'e3', title: 'Экзамен 3', status: 'draft' }),
+      updateExamStatus: vi
+        .fn()
+        .mockResolvedValue({ id: 'e1', status: 'waiting' }),
       deleteExam: vi.fn().mockResolvedValue(undefined),
     };
 

@@ -28,7 +28,10 @@ describe('useTeacherOverview', () => {
       recentStudents: [{ uid: 's1', email: 'student1@test.kz' }],
     };
 
-    vi.spyOn(teacherStudentRepository, 'getTeacherOverviewData').mockResolvedValue(mockOverview);
+    vi.spyOn(
+      teacherStudentRepository,
+      'getTeacherOverviewData'
+    ).mockResolvedValue(mockOverview);
 
     const { result } = renderHook(() => useTeacherOverview());
 
@@ -47,9 +50,10 @@ describe('useTeacherOverview', () => {
       user: { id: 'teacher-1', email: 'teacher@test.kz' },
     });
 
-    vi.spyOn(teacherStudentRepository, 'getTeacherOverviewData').mockRejectedValue(
-      new Error('Firestore error')
-    );
+    vi.spyOn(
+      teacherStudentRepository,
+      'getTeacherOverviewData'
+    ).mockRejectedValue(new Error('Firestore error'));
 
     const { result } = renderHook(() => useTeacherOverview());
 

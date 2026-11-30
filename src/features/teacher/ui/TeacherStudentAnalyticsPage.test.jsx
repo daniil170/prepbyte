@@ -45,17 +45,25 @@ describe('TeacherStudentAnalyticsPage component', () => {
   };
 
   it('renders student analytics, topic breakdown, and question table', () => {
-    vi.spyOn(useTeacherStudentAnalyticsModule, 'useTeacherStudentAnalytics').mockReturnValue(mockState);
+    vi.spyOn(
+      useTeacherStudentAnalyticsModule,
+      'useTeacherStudentAnalytics'
+    ).mockReturnValue(mockState);
 
     render(
       <MemoryRouter initialEntries={['/teacher/exams/exam1/results/s1']}>
         <Routes>
-          <Route path="/teacher/exams/:examId/results/:studentId" element={<TeacherStudentAnalyticsPage />} />
+          <Route
+            path="/teacher/exams/:examId/results/:studentId"
+            element={<TeacherStudentAnalyticsPage />}
+          />
         </Routes>
       </MemoryRouter>
     );
 
-    expect(screen.getByText('Аналитика ученика: Иван Иванов')).toBeInTheDocument();
+    expect(
+      screen.getByText('Аналитика ученика: Иван Иванов')
+    ).toBeInTheDocument();
     expect(screen.getByText('Решите уравнение x + 2 = 5')).toBeInTheDocument();
     expect(screen.getByText(/✓ Верно/)).toBeInTheDocument();
     expect(screen.getByText('10 / 10')).toBeInTheDocument();

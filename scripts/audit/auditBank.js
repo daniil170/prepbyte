@@ -1,4 +1,5 @@
 import { auditBank } from '../../src/features/question-bank/domain/questionSimilarity.js';
+import { auditQuestionQuality } from '../../src/features/question-bank/domain/questionValidation.js';
 import { getTopicLabel } from '../../src/features/question-bank/domain/topics.js';
 import { SEED_QUESTIONS } from '../seed/questions/index.js';
 
@@ -161,6 +162,30 @@ async function main() {
       console.log(
         `      2: "${pair.text2.replace(/\s+/g, ' ').slice(0, 70)}..."`
       );
+    }
+  }
+
+  console.log('\nАудит качества и структуры заданий (auditQuestionQuality):');
+  const flaggedQuestions = [];
+  for (const q of questions) {
+    const audit = auditQuestionQuality(q);
+    if (audit.needsModeration) {
+      flaggedQuestions.push({
+        id: q.id,
+        errors: audit.structuralErrors,
+        warnings: audit.qualityWarnings,
+      });
+    }
+  }
+  if (flaggedQuestions.length === 0) {
+    console.log('  ✓ Все задания прошли проверку структуры и качества.');
+  } else {
+    console.log(
+      `  [!] Помечено для ручной модерации / доработки: ${flaggedQuestions.length} заданий:`
+    );
+    for (const item of flaggedQuestions.slice(0, 30)) {
+      const reasons = [...item.errors, ...item.warnings].join('; ');
+      console.log(`    - [${item.id}]: ${reasons}`);
     }
   }
 

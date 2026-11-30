@@ -17,7 +17,9 @@ describe('credentialsValidation domain', () => {
 
     it('allows valid @pifagorschool.kz emails', () => {
       expect(isSchoolEmailAllowed('student@pifagorschool.kz')).toBe(true);
-      expect(isSchoolEmailAllowed('alihan.serikov@pifagorschool.kz')).toBe(true);
+      expect(isSchoolEmailAllowed('alihan.serikov@pifagorschool.kz')).toBe(
+        true
+      );
       expect(isSchoolEmailAllowed('STUDENT@PIFAGORSCHOOL.KZ')).toBe(true);
     });
 
@@ -25,7 +27,9 @@ describe('credentialsValidation domain', () => {
       expect(isSchoolEmailAllowed('student@gmail.com')).toBe(false);
       expect(isSchoolEmailAllowed('student@mail.ru')).toBe(false);
       expect(isSchoolEmailAllowed('student@fakepifagorschool.kz')).toBe(false);
-      expect(isSchoolEmailAllowed('student@pifagorschool.kz.fake.com')).toBe(false);
+      expect(isSchoolEmailAllowed('student@pifagorschool.kz.fake.com')).toBe(
+        false
+      );
       expect(isSchoolEmailAllowed('pifagorschool.kz')).toBe(false);
       expect(isSchoolEmailAllowed('@pifagorschool.kz')).toBe(false);
     });

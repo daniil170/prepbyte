@@ -138,7 +138,9 @@ describe('AuthForm', () => {
     );
 
     expect(
-      screen.getByText('Необходимо согласие с Политикой конфиденциальности и файлами cookie.')
+      screen.getByText(
+        'Необходимо согласие с Политикой конфиденциальности и файлами cookie.'
+      )
     ).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
   });
@@ -171,7 +173,9 @@ describe('AuthForm', () => {
     );
 
     expect(
-      screen.getByText('Регистрация разрешена только с почтой @pifagorschool.kz')
+      screen.getByText(
+        'Регистрация разрешена только с почтой @pifagorschool.kz'
+      )
     ).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
   });

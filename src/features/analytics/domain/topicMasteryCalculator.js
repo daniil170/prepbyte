@@ -44,7 +44,13 @@ export function calculateTopicMastery(sessions) {
           session.score.byTopicBreakdown
         )) {
           if (!topicMap.has(topicId)) {
-            continue;
+            topicMap.set(topicId, {
+              id: topicId,
+              label: data.label || topicId,
+              score: 0,
+              maxScore: 0,
+              questionsAttempted: 0,
+            });
           }
           const acc = topicMap.get(topicId);
           acc.score += data.score || 0;

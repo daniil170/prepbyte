@@ -29,7 +29,9 @@ export function createGroup({
   }
 
   const cleanStudentIds = Array.isArray(studentIds)
-    ? Object.freeze([...new Set(studentIds.filter((s) => typeof s === 'string' && s.trim()))])
+    ? Object.freeze([
+        ...new Set(studentIds.filter((s) => typeof s === 'string' && s.trim())),
+      ])
     : Object.freeze([]);
 
   return Object.freeze({

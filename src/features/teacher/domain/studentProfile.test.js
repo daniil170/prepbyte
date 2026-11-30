@@ -7,9 +7,9 @@ describe('studentProfile domain', () => {
   it('formats activity dates correctly', () => {
     expect(formatActivityDate(null)).toBe('Нет данных');
     expect(formatActivityDate(baseTime, baseTime)).toBe('Сегодня');
-    expect(
-      formatActivityDate(baseTime - 24 * 60 * 60 * 1000, baseTime)
-    ).toBe('Вчера');
+    expect(formatActivityDate(baseTime - 24 * 60 * 60 * 1000, baseTime)).toBe(
+      'Вчера'
+    );
   });
 
   it('enriches student summary with correct test metrics and group names', () => {

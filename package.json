@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "imports": {
+    "#scoring-core": "./functions/scoringCore.js"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -46,6 +49,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.6",
     "firebase-admin": "^14.5.0",
+    "firebase-functions": "^7.4.0",
     "globals": "^17.12.0",
     "jsdom": "^30.1.1",
     "prettier": "^3.9.9",

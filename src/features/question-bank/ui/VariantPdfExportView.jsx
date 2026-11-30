@@ -22,14 +22,15 @@ export function VariantPdfExportView({
 }) {
   const [mode, setMode] = useState(initialMode); // 'student' | 'teacher'
 
+  const createdAt = variant?.createdAt;
   const formattedDate = useMemo(() => {
-    const rawDate = variant?.createdAt ? new Date(variant.createdAt) : new Date();
+    const rawDate = createdAt ? new Date(createdAt) : new Date();
     return rawDate.toLocaleDateString('ru-RU', {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
     });
-  }, [variant?.createdAt]);
+  }, [createdAt]);
 
   const part1Questions = useMemo(() => {
     return questions.filter((_, idx) => idx < 30);
@@ -44,7 +45,12 @@ export function VariantPdfExportView({
   };
 
   return (
-    <div className={styles.overlay} role="dialog" aria-modal="true" aria-label="Экспорт варианта в PDF">
+    <div
+      className={styles.overlay}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Экспорт варианта в PDF"
+    >
       {/* Interactive sticky toolbar (hidden when printing) */}
       <div className={styles.toolbar}>
         <div className={styles.toolbarTitle}>
@@ -54,7 +60,9 @@ export function VariantPdfExportView({
               mode === 'student' ? styles.studentBadge : styles.teacherBadge
             }`}
           >
-            {mode === 'student' ? 'Версия для учащегося' : 'Версия с ответами (Учитель)'}
+            {mode === 'student'
+              ? 'Версия для учащегося'
+              : 'Версия с ответами (Учитель)'}
           </span>
         </div>
 
@@ -91,12 +99,22 @@ export function VariantPdfExportView({
           <div className={styles.headerTop}>
             <div>
               <div className={styles.brandTitle}>PrepByte</div>
-              <div className={styles.brandSubtitle}>Платформа подготовки к ЕНТ по Информатике</div>
+              <div className={styles.brandSubtitle}>
+                Платформа подготовки к ЕНТ по Информатике
+              </div>
             </div>
             <div className={styles.metaBox}>
-              <div>Дата: <strong>{formattedDate}</strong></div>
-              <div>ID варианта: <code>{variant?.variantId || 'unt-variant'}</code></div>
-              {mode === 'teacher' && <div style={{ color: '#d97706', fontWeight: 700 }}>[ОТВЕТЫ И КЛЮЧИ]</div>}
+              <div>
+                Дата: <strong>{formattedDate}</strong>
+              </div>
+              <div>
+                ID варианта: <code>{variant?.variantId || 'unt-variant'}</code>
+              </div>
+              {mode === 'teacher' && (
+                <div style={{ color: '#d97706', fontWeight: 700 }}>
+                  [ОТВЕТЫ И КЛЮЧИ]
+                </div>
+              )}
             </div>
           </div>
 
@@ -105,9 +123,15 @@ export function VariantPdfExportView({
           </h1>
 
           <div className={styles.variantSpecs}>
-            <span>Всего заданий: <strong>40</strong></span>
-            <span>Максимальный балл: <strong>50</strong></span>
-            <span>Время на выполнение: <strong>120 минут</strong></span>
+            <span>
+              Всего заданий: <strong>40</strong>
+            </span>
+            <span>
+              Максимальный балл: <strong>50</strong>
+            </span>
+            <span>
+              Время на выполнение: <strong>120 минут</strong>
+            </span>
           </div>
         </header>
 
@@ -119,7 +143,9 @@ export function VariantPdfExportView({
 
           {part1Questions.map((q, idx) => {
             const qNum = idx + 1;
-            const correctIndices = Array.isArray(q.correctAnswers) ? q.correctAnswers : [];
+            const correctIndices = Array.isArray(q.correctAnswers)
+              ? q.correctAnswers
+              : [];
 
             return (
               <div key={q.id || `q-${qNum}`} className={styles.questionItem}>
@@ -138,7 +164,8 @@ export function VariantPdfExportView({
                 <div className={styles.optionsList}>
                   {(q.options || []).map((opt, optIdx) => {
                     const letter = CYRILLIC_LETTERS[optIdx] || optIdx + 1;
-                    const isCorrect = mode === 'teacher' && correctIndices.includes(optIdx);
+                    const isCorrect =
+                      mode === 'teacher' && correctIndices.includes(optIdx);
 
                     return (
                       <div
@@ -148,7 +175,9 @@ export function VariantPdfExportView({
                         <span className={styles.optionLetter}>{letter})</span>
                         <span className={styles.optionText}>{opt}</span>
                         {isCorrect && (
-                          <span className={styles.correctTag}>✓ Правильный ответ</span>
+                          <span className={styles.correctTag}>
+                            ✓ Правильный ответ
+                          </span>
                         )}
                       </div>
                     );
@@ -159,7 +188,9 @@ export function VariantPdfExportView({
                   <div className={styles.teacherBox}>
                     <div className={styles.teacherAnswerKey}>
                       Правильный ответ:{' '}
-                      {correctIndices.map((ci) => CYRILLIC_LETTERS[ci] || ci + 1).join(', ')}
+                      {correctIndices
+                        .map((ci) => CYRILLIC_LETTERS[ci] || ci + 1)
+                        .join(', ')}
                     </div>
                     <div className={styles.explanationText}>
                       <strong>Пояснение:</strong> {q.explanation}
@@ -174,12 +205,15 @@ export function VariantPdfExportView({
         {/* Part 2 */}
         <section aria-labelledby="part2-heading">
           <h2 id="part2-heading" className={styles.partHeading}>
-            Часть 2. Задания с несколькими правильными ответами (№ 31–40, по 2 балла)
+            Часть 2. Задания с несколькими правильными ответами (№ 31–40, по 2
+            балла)
           </h2>
 
           {part2Questions.map((q, idx) => {
             const qNum = 31 + idx;
-            const correctIndices = Array.isArray(q.correctAnswers) ? q.correctAnswers : [];
+            const correctIndices = Array.isArray(q.correctAnswers)
+              ? q.correctAnswers
+              : [];
 
             return (
               <div key={q.id || `q-${qNum}`} className={styles.questionItem}>
@@ -198,7 +232,8 @@ export function VariantPdfExportView({
                 <div className={styles.optionsList}>
                   {(q.options || []).map((opt, optIdx) => {
                     const letter = CYRILLIC_LETTERS[optIdx] || optIdx + 1;
-                    const isCorrect = mode === 'teacher' && correctIndices.includes(optIdx);
+                    const isCorrect =
+                      mode === 'teacher' && correctIndices.includes(optIdx);
 
                     return (
                       <div
@@ -208,7 +243,9 @@ export function VariantPdfExportView({
                         <span className={styles.optionLetter}>{letter})</span>
                         <span className={styles.optionText}>{opt}</span>
                         {isCorrect && (
-                          <span className={styles.correctTag}>✓ Правильный ответ</span>
+                          <span className={styles.correctTag}>
+                            ✓ Правильный ответ
+                          </span>
                         )}
                       </div>
                     );
@@ -219,7 +256,9 @@ export function VariantPdfExportView({
                   <div className={styles.teacherBox}>
                     <div className={styles.teacherAnswerKey}>
                       Правильные ответы:{' '}
-                      {correctIndices.map((ci) => CYRILLIC_LETTERS[ci] || ci + 1).join(', ')}
+                      {correctIndices
+                        .map((ci) => CYRILLIC_LETTERS[ci] || ci + 1)
+                        .join(', ')}
                     </div>
                     <div className={styles.explanationText}>
                       <strong>Пояснение:</strong> {q.explanation}
