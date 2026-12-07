@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   canShowInstallBanner,
+  canShowUpdateBanner,
   getInstallPlatformHint,
   isIosDevice,
   isIosSafari,
@@ -96,5 +97,20 @@ describe('pwaPlatform', () => {
         pathname: '/',
       })
     ).toBe(true);
+  });
+
+  it('defers SW update banner during active test and exam routes', () => {
+    expect(
+      canShowUpdateBanner({ needRefresh: true, pathname: '/test/session-1' })
+    ).toBe(false);
+    expect(
+      canShowUpdateBanner({ needRefresh: true, pathname: '/exam/exam-9' })
+    ).toBe(false);
+    expect(
+      canShowUpdateBanner({ needRefresh: true, pathname: '/analytics' })
+    ).toBe(true);
+    expect(
+      canShowUpdateBanner({ needRefresh: false, pathname: '/analytics' })
+    ).toBe(false);
   });
 });

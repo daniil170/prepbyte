@@ -1,3 +1,5 @@
+import { lazyNamedExport } from '@shared/lib/lazyComponent';
+
 export {
   MASTERY_THRESHOLD_PERCENT,
   MAX_EXAM_SCORE,
@@ -24,5 +26,8 @@ export {
 
 export { useStudentAnalytics } from './hooks/useStudentAnalytics';
 
-export { AnalyticsDashboard } from './ui/AnalyticsDashboard';
+export const AnalyticsDashboard = lazyNamedExport(
+  () => import('./ui/AnalyticsDashboard'),
+  'AnalyticsDashboard'
+);
 export { StreakFlame } from './ui/StreakFlame';

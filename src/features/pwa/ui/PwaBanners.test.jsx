@@ -43,6 +43,14 @@ describe('PwaBanners', () => {
     expect(applyUpdate).toHaveBeenCalledTimes(1);
   });
 
+  it('defers SW update banner during active test and exam routes', () => {
+    renderWithPwa({ ...basePwa, needRefresh: true }, '/test/sess-1');
+    expect(screen.queryByTestId('pwa-update-banner')).not.toBeInTheDocument();
+
+    renderWithPwa({ ...basePwa, needRefresh: true }, '/exam/exam-1/play');
+    expect(screen.queryByTestId('pwa-update-banner')).not.toBeInTheDocument();
+  });
+
   it('shows install prompt when native prompt is available on non-exam route', () => {
     const promptInstall = vi.fn();
     renderWithPwa({ ...basePwa, canInstall: true, promptInstall }, '/');

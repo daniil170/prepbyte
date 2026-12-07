@@ -54,7 +54,11 @@ export function useTestSession(sessionId) {
   const debounceTimerRef = useRef(null);
   const retryTimerRef = useRef(null);
   const hasAutoFinishedRef = useRef(false);
+  const isFinishingRef = useRef(false);
   const doSaveRef = useRef(null);
+  const syncConflictRef = useRef(null);
+  const knownServerRevisionRef = useRef(0);
+  const needsReconnectCheckRef = useRef(false);
   const clientIdRef = useRef(getClientSessionId());
   const activeDurationRef = useRef(0);
   const questionTimingsRef = useRef({});
@@ -65,6 +69,10 @@ export function useTestSession(sessionId) {
   useEffect(() => {
     sessionRef.current = session;
   }, [session]);
+
+  useEffect(() => {
+    syncConflictRef.current = syncConflict;
+  }, [syncConflict]);
 
   const persistDraftLocally = useCallback(
     (targetSession, pendingSync) => {
@@ -92,25 +100,71 @@ export function useTestSession(sessionId) {
       }
 
       if (!isBrowserOnline()) {
+        needsReconnectCheckRef.current = true;
         persistDraftLocally(currentSession, true);
         setSaveState('offline');
         return;
       }
 
+      if (syncConflictRef.current) {
+        setSaveState('pending');
+        return;
+      }
+
       setSaveState('saving');
       try {
+        const readRemoteSession =
+          typeof sessionRepository.getServerSessionById === 'function'
+            ? sessionRepository.getServerSessionById
+            : sessionRepository.getSessionById;
+        if (
+          needsReconnectCheckRef.current &&
+          typeof readRemoteSession === 'function'
+        ) {
+          needsReconnectCheckRef.current = false;
+          const latestRemote = await readRemoteSession(currentSession.id);
+          if (latestRemote) {
+            if (latestRemote.status !== 'in_progress') {
+              sessionRef.current = latestRemote;
+              setSession(latestRemote);
+              syncConflictRef.current = null;
+              setSyncConflict(null);
+              if (currentUserId) {
+                clearLocalAttemptDraft(currentUserId, latestRemote.id);
+              }
+              return;
+            }
+            const remoteRev = Number(latestRemote.revision) || 0;
+            const otherClient =
+              latestRemote.lastUpdatedByClientId &&
+              latestRemote.lastUpdatedByClientId !== clientIdRef.current;
+            if (otherClient && remoteRev > knownServerRevisionRef.current) {
+              const conflict = { remoteSession: latestRemote };
+              syncConflictRef.current = conflict;
+              setSyncConflict(conflict);
+              setSaveState('pending');
+              return;
+            }
+          }
+        }
+
+        const nextRevision = Math.max(
+          Number(currentSession.revision) || 0,
+          versionToSave
+        );
         const sessionToPersist = {
           ...currentSession,
-          revision: Math.max(
-            Number(currentSession.revision) || 0,
-            versionToSave
-          ),
+          revision: nextRevision,
           lastUpdatedByClientId: clientIdRef.current,
           questionTimings: { ...questionTimingsRef.current },
           activeDurationSec: activeDurationRef.current,
         };
 
         await sessionRepository.saveProgress(sessionToPersist);
+        knownServerRevisionRef.current = Math.max(
+          knownServerRevisionRef.current,
+          nextRevision
+        );
 
         // Guard against stale response overwriting a newer version
         if (versionToSave >= lastSavedVersionRef.current) {
@@ -123,6 +177,7 @@ export function useTestSession(sessionId) {
           }
         }
       } catch {
+        needsReconnectCheckRef.current = true;
         persistDraftLocally(currentSession, true);
         setSaveState(isBrowserOnline() ? 'error' : 'offline');
         // Retry after 5 seconds when online
@@ -166,10 +221,17 @@ export function useTestSession(sessionId) {
       }
 
       if (!isBrowserOnline()) {
+        needsReconnectCheckRef.current = true;
         setSaveState('offline');
         return;
       }
 
+      if (syncConflictRef.current) {
+        setSaveState('pending');
+        return;
+      }
+
+      setSaveState('pending');
       debounceTimerRef.current = setTimeout(() => {
         doSave(nextRevision);
       }, 800);
@@ -194,9 +256,14 @@ export function useTestSession(sessionId) {
   // Finish session handler: authoritative server evaluation via submitExamSession Cloud Function
   const finish = useCallback(async () => {
     const current = sessionRef.current;
-    if (!current || current.status !== 'in_progress') {
+    if (
+      !current ||
+      current.status !== 'in_progress' ||
+      isFinishingRef.current
+    ) {
       return;
     }
+    isFinishingRef.current = true;
 
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current);
@@ -269,6 +336,8 @@ export function useTestSession(sessionId) {
           ? err.message
           : 'Не удалось отправить результаты тестирования.'
       );
+    } finally {
+      isFinishingRef.current = false;
     }
   }, [submitSessionFn, sessionRepository, now, currentUserId, persistDraftLocally]);
 
@@ -321,6 +390,7 @@ export function useTestSession(sessionId) {
               : {};
 
           const serverRev = Number(loadedSession.revision) || 0;
+          knownServerRevisionRef.current = serverRev;
           versionRef.current = serverRev;
           lastSavedVersionRef.current = serverRev;
 
@@ -552,9 +622,19 @@ export function useTestSession(sessionId) {
           remoteSession.lastUpdatedByClientId !== clientIdRef.current;
         const remoteRev = Number(remoteSession.revision) || 0;
         const localRev = Number(local.revision) || 0;
+        const hasPendingLocalChanges =
+          versionRef.current > lastSavedVersionRef.current;
 
-        if (isFromOtherClient && remoteRev > localRev) {
-          if (versionRef.current === lastSavedVersionRef.current) {
+        if (
+          isFromOtherClient &&
+          (remoteRev > localRev ||
+            (remoteRev === localRev && hasPendingLocalChanges))
+        ) {
+          if (!hasPendingLocalChanges && remoteRev > localRev) {
+            knownServerRevisionRef.current = Math.max(
+              knownServerRevisionRef.current,
+              remoteRev
+            );
             sessionRef.current = remoteSession;
             versionRef.current = remoteRev;
             lastSavedVersionRef.current = remoteRev;
@@ -562,7 +642,12 @@ export function useTestSession(sessionId) {
             setSyncConflict(null);
             setSaveState('saved');
           } else {
-            setSyncConflict({ remoteSession });
+            if (debounceTimerRef.current) {
+              clearTimeout(debounceTimerRef.current);
+            }
+            const conflict = { remoteSession };
+            syncConflictRef.current = conflict;
+            setSyncConflict(conflict);
           }
         }
       }
@@ -581,22 +666,48 @@ export function useTestSession(sessionId) {
       if (choice === 'remote') {
         const remote = syncConflict.remoteSession;
         const remoteRev = Number(remote.revision) || 0;
+        knownServerRevisionRef.current = remoteRev;
+        needsReconnectCheckRef.current = false;
         sessionRef.current = remote;
         versionRef.current = remoteRev;
         lastSavedVersionRef.current = remoteRev;
         setSession(remote);
+        syncConflictRef.current = null;
         setSyncConflict(null);
         if (currentUserId) {
           clearLocalAttemptDraft(currentUserId, remote.id);
         }
         setSaveState('saved');
       } else if (choice === 'local') {
+        const local = sessionRef.current;
+        const nextRev =
+          Math.max(
+            Number(local?.revision) || 0,
+            Number(syncConflict.remoteSession.revision) || 0,
+            versionRef.current
+          ) + 1;
+        const bumped = local
+          ? {
+              ...local,
+              revision: nextRev,
+              lastUpdatedByClientId: clientIdRef.current,
+            }
+          : local;
+        if (bumped) {
+          sessionRef.current = bumped;
+          setSession(bumped);
+          persistDraftLocally(bumped, true);
+        }
+        versionRef.current = nextRev;
+        knownServerRevisionRef.current = Number(syncConflict.remoteSession.revision) || 0;
+        needsReconnectCheckRef.current = false;
+        syncConflictRef.current = null;
         setSyncConflict(null);
         setSaveState('pending');
-        doSaveRef.current?.(versionRef.current);
+        doSaveRef.current?.(nextRev);
       }
     },
-    [syncConflict, currentUserId]
+    [syncConflict, currentUserId, persistDraftLocally]
   );
 
   // Flush pending save on visibilitychange, pagehide, and network reconnect
@@ -608,8 +719,14 @@ export function useTestSession(sessionId) {
         sessionRef.current.status === 'in_progress'
       ) {
         persistDraftLocally(sessionRef.current, true);
-        if (isBrowserOnline()) {
-          sessionRepository.saveProgress(sessionRef.current).catch(() => {});
+        if (isBrowserOnline() && !syncConflictRef.current) {
+          sessionRepository
+            .saveProgress({
+              ...sessionRef.current,
+              questionTimings: { ...questionTimingsRef.current },
+              activeDurationSec: activeDurationRef.current,
+            })
+            .catch(() => {});
         }
       }
     };
@@ -635,6 +752,7 @@ export function useTestSession(sessionId) {
 
     const handleOffline = () => {
       if (sessionRef.current && sessionRef.current.status === 'in_progress') {
+        needsReconnectCheckRef.current = true;
         persistDraftLocally(
           sessionRef.current,
           versionRef.current > lastSavedVersionRef.current
@@ -656,9 +774,11 @@ export function useTestSession(sessionId) {
     };
   }, [sessionRepository, persistDraftLocally]);
 
+  const activeSessionStatus = session?.status || null;
+
   // Active per-question timing tracker (pauses during background or >60s inactivity)
   useEffect(() => {
-    if (status !== 'ready' || !session || session.status !== 'in_progress') {
+    if (status !== 'ready' || activeSessionStatus !== 'in_progress') {
       return undefined;
     }
 
@@ -701,7 +821,7 @@ export function useTestSession(sessionId) {
       window.removeEventListener('keydown', markActivity);
       clearInterval(timer);
     };
-  }, [status, session, now]);
+  }, [status, activeSessionStatus, now]);
 
   // Real-time expiry check to trigger automatic finish
   useEffect(() => {

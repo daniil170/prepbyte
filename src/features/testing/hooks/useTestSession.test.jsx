@@ -431,4 +431,191 @@ describe('useTestSession', () => {
     expect(result.current.syncConflict).toBeNull();
     expect(result.current.session.answers).toEqual({ 'q-1': [1] });
   });
+
+  it('detects simultaneous edit conflict even when remote revision equals local revision and resolves with local overwrite', async () => {
+    localStorage.clear();
+    const session = {
+      ...createSession({
+        id: 'sess-eq-rev',
+        userId: 'u1',
+        questionIds: ['q-1', 'q-2'],
+        durationLimitSec: 3600,
+        now: currentTime,
+      }),
+      revision: 3,
+    };
+
+    let subscriberCb = null;
+    const sessionRepo = {
+      getSessionById: vi.fn().mockResolvedValue(session),
+      saveProgress: vi.fn().mockResolvedValue(undefined),
+      subscribeToSession: vi.fn().mockImplementation((_id, cb) => {
+        subscriberCb = cb;
+        return () => {};
+      }),
+      finishSession: vi.fn().mockResolvedValue(undefined),
+    };
+
+    const wrapper = createWrapper({ sessionRepo });
+    const { result } = renderHook(() => useTestSession('sess-eq-rev'), {
+      wrapper,
+    });
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    // Unsynced local edit while debounce is pending
+    act(() => {
+      result.current.actions.select(0);
+    });
+
+    // Another device saves with the same revision (simultaneous write before bump)
+    act(() => {
+      subscriberCb({
+        ...session,
+        answers: { 'q-1': [1] },
+        revision: 3,
+        lastUpdatedByClientId: 'other-device-id',
+      });
+    });
+
+    expect(result.current.syncConflict).not.toBeNull();
+
+    // Debounce timer should not overwrite server automatically while conflict is open
+    await act(async () => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(sessionRepo.saveProgress).not.toHaveBeenCalled();
+
+    // Keep local answers -> bumps revision above remote and persists
+    await act(async () => {
+      result.current.actions.resolveConflict('local');
+      await Promise.resolve();
+    });
+
+    expect(result.current.syncConflict).toBeNull();
+    expect(result.current.session.answers).toEqual({ 'q-1': [0] });
+    expect(sessionRepo.saveProgress).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'sess-eq-rev',
+        answers: { 'q-1': [0] },
+        revision: 5,
+      })
+    );
+  });
+
+  it('prevents duplicate finish() submissions when invoked twice concurrently', async () => {
+    const session = createSession({
+      id: 'sess-double-finish',
+      userId: 'u1',
+      questionIds: ['q-1'],
+      durationLimitSec: 3600,
+      now: currentTime,
+    });
+
+    let resolveSubmit;
+    const submitExamSession = vi.fn().mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveSubmit = resolve;
+        })
+    );
+
+    const sessionRepo = {
+      getSessionById: vi.fn().mockResolvedValue(session),
+      saveProgress: vi.fn().mockResolvedValue(undefined),
+      finishSession: vi.fn().mockResolvedValue(undefined),
+    };
+
+    const wrapper = createWrapper({ sessionRepo, submitExamSession });
+    const { result } = renderHook(() => useTestSession('sess-double-finish'), {
+      wrapper,
+    });
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    act(() => {
+      result.current.actions.finish();
+      result.current.actions.finish();
+    });
+
+    expect(submitExamSession).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      resolveSubmit({
+        sessionId: 'sess-double-finish',
+        totalScore: 1,
+        maxPossibleScore: 1,
+        percentage: 100,
+        serverPersisted: true,
+        questionResults: [],
+      });
+      await Promise.resolve();
+    });
+
+    expect(result.current.session.status).toBe('completed');
+  });
+
+  it('checks getServerSessionById on reconnect and surfaces conflict without overwriting newer server edits', async () => {
+    localStorage.clear();
+    const session = {
+      ...createSession({
+        id: 'sess-reconnect-conflict',
+        userId: 'u1',
+        questionIds: ['q-1', 'q-2'],
+        durationLimitSec: 3600,
+        now: currentTime,
+      }),
+      revision: 2,
+    };
+
+    const onLineSpy = vi.spyOn(navigator, 'onLine', 'get');
+    onLineSpy.mockReturnValue(false);
+
+    const sessionRepo = {
+      getSessionById: vi.fn().mockResolvedValue(session),
+      getServerSessionById: vi.fn().mockResolvedValue({
+        ...session,
+        answers: { 'q-1': [1] },
+        revision: 4,
+        lastUpdatedByClientId: 'other-device',
+      }),
+      saveProgress: vi.fn().mockResolvedValue(undefined),
+      finishSession: vi.fn().mockResolvedValue(undefined),
+    };
+
+    const wrapper = createWrapper({ sessionRepo });
+    const { result } = renderHook(
+      () => useTestSession('sess-reconnect-conflict'),
+      { wrapper }
+    );
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    // Offline edit
+    act(() => {
+      result.current.actions.select(0);
+    });
+    expect(result.current.saveState).toBe('offline');
+
+    // Device reconnects while server holds newer revision 4 from another device
+    onLineSpy.mockReturnValue(true);
+    await act(async () => {
+      window.dispatchEvent(new Event('online'));
+      await Promise.resolve();
+    });
+
+    expect(sessionRepo.getServerSessionById).toHaveBeenCalledWith(
+      'sess-reconnect-conflict'
+    );
+    expect(sessionRepo.saveProgress).not.toHaveBeenCalled();
+    expect(result.current.syncConflict).not.toBeNull();
+    expect(result.current.syncConflict.remoteSession.revision).toBe(4);
+    onLineSpy.mockRestore();
+  });
 });

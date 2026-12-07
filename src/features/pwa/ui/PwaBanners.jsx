@@ -1,4 +1,7 @@
-import { canShowInstallBanner } from '../domain/pwaPlatform';
+import {
+  canShowInstallBanner,
+  canShowUpdateBanner,
+} from '../domain/pwaPlatform';
 import { usePwaStatus } from '../hooks/usePwaStatus';
 import styles from './PwaBanners.module.css';
 
@@ -103,6 +106,11 @@ export function PwaBanners({ pathname = '/' }) {
     pathname,
   });
 
+  const showUpdate = canShowUpdateBanner({
+    needRefresh,
+    pathname,
+  });
+
   return (
     <>
       {!isOnline ? (
@@ -119,7 +127,7 @@ export function PwaBanners({ pathname = '/' }) {
         </div>
       ) : null}
 
-      {needRefresh ? (
+      {showUpdate ? (
         <div
           className={styles.floatingBanner}
           role="status"

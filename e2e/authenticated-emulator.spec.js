@@ -1,6 +1,144 @@
 import { test, expect } from '@playwright/test';
+import { initializeApp, getApps } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
 
 const RUN_EMULATOR_E2E = process.env.E2E_AUTH_EMULATOR === 'true';
+
+async function seedCompletedSessionsForStudent1() {
+  process.env.FIRESTORE_EMULATOR_HOST =
+    process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080';
+  const app =
+    getApps().length === 0
+      ? initializeApp({ projectId: 'prepbyte-ba7f8' })
+      : getApps()[0];
+  const db = getFirestore(app);
+  const now = Date.now();
+  const dayMs = 86400 * 1000;
+
+  await db
+    .collection('test_sessions')
+    .doc('emu_completed_1')
+    .set({
+      id: 'emu_completed_1',
+      userId: 'student1_user_id',
+      status: 'completed',
+      variantTitle: 'Базовый пробник #1',
+      startedAt: now - 3 * dayMs,
+      finishedAt: now - 3 * dayMs + 300 * 1000,
+      activeDurationSec: 300,
+      durationLimitSec: 3600,
+      questionIds: ['emu-py-1'],
+      answers: { 'emu-py-1': [1] },
+      score: { totalScore: 1, maxPossibleScore: 1, percentage: 100 },
+      questionSnapshots: [
+        {
+          id: 'emu-py-1',
+          topic: 'python_loops',
+          questionText: 'Сколько раз выполнится тело цикла for i in range(4)?',
+          options: ['3', '4', '5', '0'],
+          correctAnswers: [1],
+          pointsAwarded: 1,
+          maxPoints: 1,
+          isCorrect: true,
+          timeSpentSec: 45,
+        },
+      ],
+    });
+
+  await db
+    .collection('test_sessions')
+    .doc('emu_completed_2')
+    .set({
+      id: 'emu_completed_2',
+      userId: 'student1_user_id',
+      status: 'completed',
+      variantTitle: 'Тренировочный вариант #2',
+      startedAt: now - dayMs,
+      finishedAt: now - dayMs + 240 * 1000,
+      activeDurationSec: 240,
+      durationLimitSec: 3600,
+      questionIds: ['emu-py-1', 'emu-sql-1', 'emu-num-1'],
+      answers: {
+        'emu-py-1': [0],
+        'emu-sql-1': [0],
+        'emu-num-1': [0],
+      },
+      questionTimings: {
+        'emu-py-1': 60,
+        'emu-sql-1': 80,
+        'emu-num-1': 100,
+      },
+      score: {
+        totalScore: 2,
+        maxPossibleScore: 4,
+        percentage: 50,
+        byTopicBreakdown: {
+          python_loops: {
+            score: 0,
+            maxScore: 1,
+            totalQuestions: 1,
+            correctCount: 0,
+            incorrectCount: 1,
+          },
+          sql_queries: {
+            score: 1,
+            maxScore: 1,
+            totalQuestions: 1,
+            correctCount: 1,
+          },
+          number_systems: {
+            score: 1,
+            maxScore: 2,
+            totalQuestions: 1,
+            partialCount: 1,
+          },
+        },
+      },
+      questionSnapshots: [
+        {
+          id: 'emu-py-1',
+          topic: 'python_loops',
+          questionText: 'Сколько раз выполнится тело цикла for i in range(4)?',
+          options: ['3', '4', '5', '0'],
+          correctAnswers: [1],
+          userAnswer: [0],
+          explanation: 'range(4) генерирует 4 значения: 0, 1, 2, 3.',
+          pointsAwarded: 0,
+          maxPoints: 1,
+          isCorrect: false,
+          timeSpentSec: 60,
+        },
+        {
+          id: 'emu-sql-1',
+          topic: 'sql_queries',
+          questionText: 'Какой оператор SQL сортирует результат?',
+          options: ['ORDER BY', 'GROUP BY', 'WHERE', 'SORT'],
+          correctAnswers: [0],
+          userAnswer: [0],
+          explanation: 'ORDER BY отвечает за сортировку строк.',
+          pointsAwarded: 1,
+          maxPoints: 1,
+          isCorrect: true,
+          timeSpentSec: 80,
+        },
+        {
+          id: 'emu-num-1',
+          topic: 'number_systems',
+          isMultipleChoice: true,
+          questionText: 'Выберите два верных представления числа 10:',
+          options: ['1010 (2)', 'A (16)', '11 (8)', 'F (16)'],
+          correctAnswers: [0, 1],
+          userAnswer: [0],
+          explanation: '10 в двоичной — 1010, в шестнадцатеричной — A.',
+          pointsAwarded: 1,
+          maxPoints: 2,
+          isCorrect: false,
+          isPartiallyCorrect: true,
+          timeSpentSec: 100,
+        },
+      ],
+    });
+}
 
 async function signInAsSeededStudent(page) {
   await page.goto('/login', { waitUntil: 'networkidle' });
@@ -21,6 +159,12 @@ test.describe('PrepByte Authenticated E2E (Firebase Emulator)', () => {
     !RUN_EMULATOR_E2E,
     'Requires E2E_AUTH_EMULATOR=true with Firebase Auth/Firestore/Functions Emulators'
   );
+
+  test.beforeAll(async () => {
+    if (RUN_EMULATOR_E2E) {
+      await seedCompletedSessionsForStudent1();
+    }
+  });
 
   test('student mobile navigation, offline autosave during active exam, reload recovery, submit, analytics & mistake review', async ({
     page,
@@ -131,7 +275,7 @@ test.describe('PrepByte Authenticated E2E (Firebase Emulator)', () => {
         document.documentElement.clientWidth
     );
     expect(calcOverflow).toBeLessThanOrEqual(0);
-    await page.getByRole('button', { name: '✕' }).click();
+    await page.getByRole('button', { name: /Закрыть калькулятор|✕/i }).click();
 
     // Select an answer while online via full touch label target, then go offline and select next answer
     await page.getByRole('group').locator('label').first().click();

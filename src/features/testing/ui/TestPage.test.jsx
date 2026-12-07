@@ -217,7 +217,9 @@ describe('TestPage Integration', () => {
     expect(screen.getByText('🧮 Калькулятор')).toBeInTheDocument();
 
     // Close calculator modal
-    const closeBtn = screen.getByRole('button', { name: '✕' });
+    const closeBtn = screen.getByRole('button', {
+      name: /Закрыть калькулятор|✕/i,
+    });
     fireEvent.click(closeBtn);
     expect(screen.queryByText('🧮 Калькулятор')).not.toBeInTheDocument();
   });

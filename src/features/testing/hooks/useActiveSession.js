@@ -46,15 +46,22 @@ export function useActiveSession() {
         }
 
         if (session.status === 'in_progress' && isExpired(session, now)) {
+          let serverPersisted = false;
           if (typeof submitExamSession === 'function') {
-            Promise.resolve(
-              submitExamSession({
+            try {
+              const res = await submitExamSession({
                 sessionId: session.id,
                 answers: session.answers || {},
-              })
-            ).catch(() => {});
+              });
+              serverPersisted = Boolean(res?.serverPersisted);
+            } catch {
+              // Fall back cleanly if Cloud Function is unreachable or mocked
+            }
           }
-          if (typeof sessionRepository?.finishSession === 'function') {
+          if (
+            !serverPersisted &&
+            typeof sessionRepository?.finishSession === 'function'
+          ) {
             const completed = finishSession(session, now);
             await sessionRepository.finishSession(completed).catch(() => {});
           }

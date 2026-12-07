@@ -2,6 +2,7 @@ import {
   collection,
   doc,
   getDoc,
+  getDocFromServer,
   getDocs,
   onSnapshot,
   query,
@@ -60,6 +61,21 @@ export function createTestSessionRepository(firestore = defaultDb) {
 
     const docRef = doc(firestore, collectionName, id.trim());
     const snapshot = await getDoc(docRef);
+
+    if (!snapshot.exists()) {
+      return null;
+    }
+
+    return documentToSession(snapshot.id, snapshot.data());
+  }
+
+  async function getServerSessionById(id) {
+    if (!id || typeof id !== 'string' || !id.trim()) {
+      return null;
+    }
+
+    const docRef = doc(firestore, collectionName, id.trim());
+    const snapshot = await getDocFromServer(docRef);
 
     if (!snapshot.exists()) {
       return null;
@@ -231,6 +247,7 @@ export function createTestSessionRepository(firestore = defaultDb) {
   return {
     startSession,
     getSessionById,
+    getServerSessionById,
     getActiveSession,
     saveProgress,
     subscribeToSession,

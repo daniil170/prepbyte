@@ -178,6 +178,14 @@
   padding: 8px 12px;
   border-bottom: 1px solid var(--color-border);
   border-right: 1px solid var(--color-border);
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.table th {
+  background-color: var(--color-surface);
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .table th:last-child,
@@ -187,11 +195,6 @@
 
 .table tr:last-child td {
   border-bottom: none;
-}
-
-.table th {
-  background-color: var(--color-surface);
-  font-weight: 700;
 }
 
 .imageWrapper {

@@ -77,6 +77,13 @@ export function getInstallPlatformHint(nav = typeof navigator !== 'undefined' ? 
   return 'chromium';
 }
 
+export function isExamOrTestRoute(pathname = '/') {
+  return (
+    typeof pathname === 'string' &&
+    (pathname.startsWith('/test/') || pathname.startsWith('/exam/'))
+  );
+}
+
 /**
  * Determines whether the install banner should be displayed on the current route.
  * Never interrupts an active test/exam session.
@@ -97,11 +104,21 @@ export function canShowInstallBanner({
   pathname = '/',
 }) {
   if (isInstalled || isDismissed) return false;
-  if (
-    typeof pathname === 'string' &&
-    (pathname.startsWith('/test/') || pathname.startsWith('/exam/'))
-  ) {
+  if (isExamOrTestRoute(pathname)) {
     return false;
   }
   return Boolean(hasNativePrompt || isIosSafariBrowser);
+}
+
+/**
+ * Defers Service Worker update prompts while a student is on an active test or exam route.
+ *
+ * @param {object} params
+ * @param {boolean} params.needRefresh
+ * @param {string} [params.pathname='/']
+ * @returns {boolean}
+ */
+export function canShowUpdateBanner({ needRefresh, pathname = '/' }) {
+  if (!needRefresh) return false;
+  return !isExamOrTestRoute(pathname);
 }
