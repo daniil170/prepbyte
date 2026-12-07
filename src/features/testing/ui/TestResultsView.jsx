@@ -630,6 +630,9 @@ export function TestResultsView({
                     <li key={i}>{rec}</li>
                   ))}
                 </ul>
+                <Link to="/practice" className={styles.reportButton}>
+                  Открыть работу над ошибками →
+                </Link>
               </div>
             </section>
           ) : null}
