@@ -32,6 +32,13 @@ export function ThemeProvider({ children }) {
     try {
       document.documentElement.setAttribute('data-theme', theme);
       document.documentElement.style.colorScheme = theme;
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) {
+        themeMeta.setAttribute(
+          'content',
+          theme === 'light' ? '#f8fafc' : '#000000'
+        );
+      }
       localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
       // Ignore localStorage errors
