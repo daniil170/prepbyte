@@ -3,9 +3,18 @@ export {
   MAX_EXAM_SCORE,
   UNT_TOPICS,
 } from './domain/analyticsConstants';
-export { calculateKPIs, calculateStudyStreak } from './domain/kpiCalculator';
-export { calculateTopicMastery } from './domain/topicMasteryCalculator';
+export {
+  calculateKPIs,
+  calculateExtendedKPIs,
+  calculateStudyStreak,
+} from './domain/kpiCalculator';
+export {
+  calculateTopicMastery,
+  MIN_QUESTIONS_FOR_TOPIC_CONCLUSION,
+} from './domain/topicMasteryCalculator';
 export { computeScoreTimeline } from './domain/scoreTimelineCalculator';
+export { calculateTaskTypeAnalytics } from './domain/taskTypeAnalyticsCalculator';
+export { calculateTimeAnalytics } from './domain/timeAnalyticsCalculator';
 export { buildStudentAnalytics } from './domain/studentAnalytics';
 
 export {

@@ -22,6 +22,21 @@ export function parseSessionDoc(id, data) {
     return null;
   }
 
+  const activeDurationSec =
+    typeof data.activeDurationSec === 'number' && data.activeDurationSec >= 0
+      ? data.activeDurationSec
+      : undefined;
+  const questionTimings =
+    data.questionTimings &&
+    typeof data.questionTimings === 'object' &&
+    !Array.isArray(data.questionTimings)
+      ? data.questionTimings
+      : undefined;
+  const variantTitle =
+    typeof data.variantTitle === 'string' && data.variantTitle.trim()
+      ? data.variantTitle.trim()
+      : undefined;
+
   return {
     id,
     userId: data.userId || '',
@@ -38,7 +53,12 @@ export function parseSessionDoc(id, data) {
     score: data.score && typeof data.score === 'object' ? data.score : null,
     questionSnapshots: Array.isArray(data.questionSnapshots)
       ? data.questionSnapshots
-      : null,
+      : Array.isArray(data.questionResults)
+        ? data.questionResults
+        : null,
+    ...(activeDurationSec !== undefined ? { activeDurationSec } : {}),
+    ...(questionTimings !== undefined ? { questionTimings } : {}),
+    ...(variantTitle !== undefined ? { variantTitle } : {}),
   };
 }
 

@@ -16,7 +16,11 @@ import { buildStudentAnalytics } from '../domain/studentAnalytics';
  *   refetch: () => Promise<void>
  * }}
  */
-export function useStudentAnalytics({ repository = defaultRepo } = {}) {
+export function useStudentAnalytics({
+  repository = defaultRepo,
+  timelineRange = 'all',
+  timelineLimit = 30,
+} = {}) {
   const { user } = useAuth();
   const [sessions, setSessions] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -92,7 +96,10 @@ export function useStudentAnalytics({ repository = defaultRepo } = {}) {
     };
   }, [user, repository]);
 
-  const analytics = buildStudentAnalytics(sessions);
+  const analytics = buildStudentAnalytics(sessions, {
+    timelineRange,
+    timelineLimit,
+  });
 
   return {
     analytics,
