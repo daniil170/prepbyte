@@ -220,6 +220,9 @@ export function AnalyticsDashboard({ hook = useStudentAnalytics }) {
 
         <div className={styles.headerRight}>
           <ThemeToggle />
+          <Link to="/practice" className={styles.navLink}>
+            Работа над ошибками
+          </Link>
           <Link to="/" className={styles.navLink}>
             ← К тестированию
           </Link>

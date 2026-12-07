@@ -1,9 +1,13 @@
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { MistakeReviewView } from '@features/mistake-review';
 import { ThemeToggle } from '@shared/theme';
 import { Logo } from '@shared/ui/Logo/Logo';
 import styles from './StudentSubPage.module.css';
 
 export default function PracticePage() {
+  const [searchParams] = useSearchParams();
+  const initialTopic = searchParams.get('topic') || 'all';
+
   return (
     <div className={styles.page}>
       <header className={styles.header}>
@@ -40,22 +44,7 @@ export default function PracticePage() {
           </p>
         </div>
 
-        <section className={styles.card}>
-          <span className={styles.cardLabel}>Тренировочный режим</span>
-          <h2 className={styles.cardTitle}>Ошибки из завершённых пробников</h2>
-          <p className={styles.cardDesc}>
-            Откройте разбор завершённой попытки или перейдите в статистику, чтобы
-            выбрать темы для повторного решения.
-          </p>
-          <div className={styles.actionsRow}>
-            <Link to="/analytics" className={styles.primaryBtn}>
-              Перейти к статистике →
-            </Link>
-            <Link to="/tests" className={styles.secondaryBtn}>
-              К пробникам
-            </Link>
-          </div>
-        </section>
+        <MistakeReviewView initialTopic={initialTopic} />
       </main>
     </div>
   );
