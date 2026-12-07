@@ -184,4 +184,131 @@ describe('AnalyticsDashboard', () => {
     // Recent attempts
     expect(screen.getByText('Завершён')).toBeInTheDocument();
   });
+
+  it('uses real max score (not hardcoded 50), supports timeline point selection, and guards insufficient topic data', () => {
+    const mockHook = () => ({
+      isLoading: false,
+      error: null,
+      analytics: {
+        hasAttempts: true,
+        kpis: {
+          totalTests: 1,
+          completedTests: 1,
+          averageScore: 28,
+          topScore: 28,
+          completionRate: 100,
+          studyStreak: 1,
+        },
+        extendedKpis: {
+          averageMaxScore: 30,
+          topScoreMax: 30,
+          latestScore: 28,
+          latestMaxScore: 30,
+          latestDelta: 4,
+          averagePercentage: 93.3,
+          averageDurationSec: 600,
+          totalDurationSec: 600,
+        },
+        topicMastery: {
+          allTopics: [
+            {
+              id: 'html_css',
+              label: 'Основы HTML и CSS верстки',
+              score: 1,
+              maxScore: 1,
+              percentage: 100,
+              questionsAttempted: 1,
+              correctCount: 1,
+              partialCount: 0,
+              incorrectCount: 0,
+              unansweredCount: 0,
+              hasEnoughData: false,
+              isStrong: true,
+            },
+          ],
+          strongTopics: [],
+          growthTopics: [],
+          insufficientDataTopics: [
+            {
+              id: 'html_css',
+              label: 'Основы HTML и CSS верстки',
+              score: 1,
+              maxScore: 1,
+              percentage: 100,
+              questionsAttempted: 1,
+              hasEnoughData: false,
+              isStrong: true,
+            },
+          ],
+        },
+        scoreTimeline: [
+          {
+            id: 's-30',
+            timestamp: Date.now() - 1000,
+            formattedDate: '07.12',
+            fullDateLabel: '07 дек. 2026',
+            score: 28,
+            maxScore: 30,
+            percentage: 93,
+            durationSec: 600,
+          },
+        ],
+        taskTypeAnalytics: {
+          hasData: true,
+          highestLossType: null,
+          byType: [
+            {
+              id: 'single',
+              label: 'Один правильный ответ (1 балл)',
+              totalQuestions: 30,
+              earnedPoints: 28,
+              maxPoints: 30,
+              lostPoints: 2,
+              percentage: 93,
+            },
+          ],
+        },
+        timeAnalytics: {
+          hasQuestionTimings: false,
+          hasDurationData: true,
+          avgTimePerQuestionSec: null,
+          mostTimeConsumingTopics: [],
+          attemptTimeComparison: [
+            {
+              id: 's-30',
+              formattedDate: '07.12',
+              wallDurationSec: 600,
+              activeDurationSec: 540,
+            },
+          ],
+        },
+        recentAttempts: [
+          {
+            id: 's-30',
+            status: 'completed',
+            variantTitle: 'Вариант №1 (30 б.)',
+            startedAt: Date.now() - 600000,
+            finishedAt: Date.now(),
+            score: { totalScore: 28, maxPossibleScore: 30, percentage: 93 },
+          },
+        ],
+      },
+      refetch: () => {},
+    });
+
+    render(
+      <MemoryRouter>
+        <AnalyticsDashboard hook={mockHook} />
+      </MemoryRouter>
+    );
+
+    expect(screen.getAllByText('/ 30').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('Изменение: +4 б.')).toBeInTheDocument();
+    expect(screen.getByText(/Недостаточно данных \(1\)/)).toBeInTheDocument();
+    expect(screen.getByText('Аналитика по типам заданий')).toBeInTheDocument();
+    expect(screen.getByText('Вариант №1 (30 б.)')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '07.12: 28 из 30' }));
+    expect(screen.getByText(/28 \/ 30 \(93%\)/)).toBeInTheDocument();
+  });
 });

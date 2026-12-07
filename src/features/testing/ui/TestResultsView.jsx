@@ -10,6 +10,7 @@ import { TEST_DURATION_SEC } from '../domain/testConfig';
 import { createSession } from '../domain/testSession';
 import { calculateExamScore, evaluateQuestion } from '../domain/scoringEngine';
 import { TestingContext } from '../hooks/testingContext';
+import { useQuestionReport } from '../hooks/useQuestionReport';
 import { QuestionContent } from './QuestionContent';
 import { TestWorkExportView } from './TestWorkExportView';
 import styles from './TestResultsView.module.css';
@@ -90,10 +91,20 @@ function normalizeSessionResultItem(r, questionFromBank) {
   };
 }
 
+function formatSecLabel(sec) {
+  if (typeof sec !== 'number' || Number.isNaN(sec) || sec < 0) return null;
+  const mins = Math.floor(sec / 60);
+  const rem = Math.round(sec % 60);
+  if (mins === 0) return `${rem} сек`;
+  return `${mins} мин ${rem} сек`;
+}
+
 export function TestResultsView({
   session,
   questions = [],
+  previousSession = null,
   onRetakeMistakes,
+  onReportQuestion,
 }) {
   const [filter, setFilter] = useState('all'); // 'all' | 'mistakes' | 'partial' | 'unanswered' | 'correct'
   const [expandedIds, setExpandedIds] = useState(() => new Set());
@@ -101,11 +112,19 @@ export function TestResultsView({
   const [isExportOpen, setIsExportOpen] = useState(false);
   const [isStartingRetake, setIsStartingRetake] = useState(false);
   const [retakeError, setRetakeError] = useState(null);
+  const [activeReportQid, setActiveReportQid] = useState(null);
+  const [reportReason, setReportReason] = useState('');
 
   const navigate = useNavigate();
   const authContext = useContext(AuthContext);
   const testingContext = useContext(TestingContext);
   const tutorChat = useTutorChat();
+  const {
+    submitReport,
+    submittingId,
+    reportedIds,
+    reportError,
+  } = useQuestionReport();
 
   const handleAskTutor = (result) => {
     setIsTutorOpen(true);
@@ -282,6 +301,123 @@ export function TestResultsView({
     );
   }, [byTopicBreakdown]);
 
+  const lostPointsByTopic = useMemo(() => {
+    return Object.values(byTopicBreakdown)
+      .map((t) => ({
+        ...t,
+        lostPoints: Math.max(0, (t.maxScore || 0) - (t.score || 0)),
+      }))
+      .filter((t) => t.lostPoints > 0)
+      .sort((a, b) => b.lostPoints - a.lostPoints);
+  }, [byTopicBreakdown]);
+
+  const previousDelta = useMemo(() => {
+    if (!previousSession?.score || typeof previousSession.score.totalScore !== 'number') {
+      return null;
+    }
+    return totalScore - previousSession.score.totalScore;
+  }, [previousSession, totalScore]);
+
+  const timeSummary = useMemo(() => {
+    const wallSec =
+      typeof session?.startedAt === 'number' &&
+      typeof session?.finishedAt === 'number' &&
+      session.finishedAt >= session.startedAt
+        ? Math.round((session.finishedAt - session.startedAt) / 1000)
+        : null;
+    const activeSec =
+      typeof session?.activeDurationSec === 'number' &&
+      session.activeDurationSec >= 0
+        ? session.activeDurationSec
+        : null;
+
+    const timedItems = detailedResults
+      .map((r, idx) => ({
+        id: r.id,
+        number: idx + 1,
+        topic: r.topic,
+        timeSpentSec:
+          typeof r.timeSpentSec === 'number'
+            ? r.timeSpentSec
+            : typeof session?.questionTimings?.[r.id] === 'number'
+              ? session.questionTimings[r.id]
+              : null,
+      }))
+      .filter((item) => typeof item.timeSpentSec === 'number');
+
+    const avgPerQuestionSec =
+      timedItems.length > 0
+        ? Math.round(
+            timedItems.reduce((acc, item) => acc + item.timeSpentSec, 0) /
+              timedItems.length
+          )
+        : activeSec !== null && totalQuestions > 0
+          ? Math.round(activeSec / totalQuestions)
+          : wallSec !== null && totalQuestions > 0
+            ? Math.round(wallSec / totalQuestions)
+            : null;
+
+    const slowest = [...timedItems]
+      .sort((a, b) => b.timeSpentSec - a.timeSpentSec)
+      .slice(0, 3);
+
+    return {
+      hasData: wallSec !== null || activeSec !== null || timedItems.length > 0,
+      wallSec,
+      activeSec,
+      avgPerQuestionSec,
+      slowest,
+    };
+  }, [session, detailedResults, totalQuestions]);
+
+  const recommendations = useMemo(() => {
+    const recs = [];
+    if (lostPointsByTopic.length > 0) {
+      const topLoss = lostPointsByTopic.slice(0, 3).map(
+        (t) => `${getTopicLabel(t.topic) || t.topic} (−${t.lostPoints} б.)`
+      );
+      recs.push(`Повторите темы с наибольшими потерями: ${topLoss.join(', ')}.`);
+    }
+    if (unansweredCount > 0) {
+      recs.push(
+        `Осталось без ответа ${unansweredCount} заданий — следите за временем и оставляйте 5 минут на проверку отмеченных вопросов.`
+      );
+    }
+    if (partialCount > 0) {
+      recs.push(
+        `В ${partialCount} заданиях наберён частичный балл — проверьте задания с множественным выбором и соответствием.`
+      );
+    }
+    if (recs.length === 0 && totalQuestions > 0) {
+      recs.push('Отличный результат! Переходите к тренировке новых вариантов для закрепления темпа.');
+    }
+    return recs;
+  }, [lostPointsByTopic, unansweredCount, partialCount, totalQuestions]);
+
+  const handleReportSubmit = async (questionId) => {
+    const cleanReason = reportReason.trim();
+    if (!cleanReason) return;
+    if (typeof onReportQuestion === 'function') {
+      await onReportQuestion({
+        sessionId: session?.id || null,
+        questionId,
+        reason: cleanReason,
+      });
+      setActiveReportQid(null);
+      setReportReason('');
+      return;
+    }
+    const ok = await submitReport({
+      sessionId: session?.id || null,
+      questionId,
+      reason: cleanReason,
+    });
+    if (ok) {
+      setActiveReportQid(null);
+      setReportReason('');
+    }
+  };
+
   return (
     <>
       <div
@@ -336,6 +472,15 @@ export function TestResultsView({
                   <span className={styles.scorePercentage}>
                     ({percentage}%)
                   </span>
+                  {previousDelta !== null ? (
+                    <span className={styles.deltaBadge}>
+                      {previousDelta > 0
+                        ? `+${previousDelta} б. к прошлой`
+                        : previousDelta < 0
+                          ? `${previousDelta} б. к прошлой`
+                          : 'Без изменений'}
+                    </span>
+                  ) : null}
                 </div>
               </div>
 
@@ -421,6 +566,73 @@ export function TestResultsView({
               </button>
             </div>
           </section>
+
+          {/* Time Analysis, Lost Points & Recommendations */}
+          {(timeSummary.hasData || lostPointsByTopic.length > 0 || recommendations.length > 0) ? (
+            <section
+              className={styles.insightsGrid}
+              aria-label="Анализ времени и рекомендации"
+            >
+              {timeSummary.hasData ? (
+                <div className={styles.topicCard}>
+                  <h2 className={styles.insightTitle}>Анализ времени</h2>
+                  <div className={styles.insightRows}>
+                    {timeSummary.wallSec !== null ? (
+                      <div className={styles.insightRow}>
+                        <span>Общее время экзамена</span>
+                        <strong>{formatSecLabel(timeSummary.wallSec)}</strong>
+                      </div>
+                    ) : null}
+                    {timeSummary.activeSec !== null ? (
+                      <div className={styles.insightRow}>
+                        <span>Активное время</span>
+                        <strong>{formatSecLabel(timeSummary.activeSec)}</strong>
+                      </div>
+                    ) : null}
+                    {timeSummary.avgPerQuestionSec !== null ? (
+                      <div className={styles.insightRow}>
+                        <span>Среднее на вопрос</span>
+                        <strong>{formatSecLabel(timeSummary.avgPerQuestionSec)}</strong>
+                      </div>
+                    ) : null}
+                    {timeSummary.slowest.length > 0 ? (
+                      <div className={styles.insightRow}>
+                        <span>Дольше всего</span>
+                        <strong>
+                          {timeSummary.slowest
+                            .map((s) => `#${s.number} (${formatSecLabel(s.timeSpentSec)})`)
+                            .join(', ')}
+                        </strong>
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+              ) : null}
+
+              {lostPointsByTopic.length > 0 ? (
+                <div className={styles.topicCard}>
+                  <h2 className={styles.insightTitle}>Потерянные баллы по темам</h2>
+                  <div className={styles.insightRows}>
+                    {lostPointsByTopic.slice(0, 4).map((item) => (
+                      <div key={item.topic} className={styles.insightRow}>
+                        <span>{getTopicLabel(item.topic) || item.topic}</span>
+                        <strong>−{item.lostPoints} б.</strong>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              <div className={styles.topicCard}>
+                <h2 className={styles.insightTitle}>Рекомендации</h2>
+                <ul className={styles.recList}>
+                  {recommendations.map((rec, i) => (
+                    <li key={i}>{rec}</li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+          ) : null}
 
           {/* Topic Breakdown Section */}
           {topicEntries.length > 0 ? (
@@ -594,6 +806,16 @@ export function TestResultsView({
                       </div>
 
                       <div className={styles.reviewHeaderRight}>
+                        {typeof result.timeSpentSec === 'number' ||
+                        typeof session?.questionTimings?.[result.id] === 'number' ? (
+                          <span className={styles.questionTimeBadge}>
+                            ⏱{' '}
+                            {formatSecLabel(
+                              result.timeSpentSec ??
+                                session?.questionTimings?.[result.id]
+                            )}
+                          </span>
+                        ) : null}
                         <span
                           className={`${styles.pointsBadge} ${pointsClass}`}
                         >
@@ -766,7 +988,68 @@ export function TestResultsView({
                             <span aria-hidden="true">🤖</span>
                             <span>Разобрать ошибку с ИИ-тьютором</span>
                           </button>
+                          <button
+                            type="button"
+                            className={styles.reportButton}
+                            disabled={reportedIds.has(result.id)}
+                            onClick={() => {
+                              setActiveReportQid((prev) =>
+                                prev === result.id ? null : result.id
+                              );
+                              setReportReason('');
+                            }}
+                          >
+                            {reportedIds.has(result.id)
+                              ? '✓ Сообщение отправлено'
+                              : 'Сообщить об ошибке в задании'}
+                          </button>
                         </div>
+
+                        {activeReportQid === result.id ? (
+                          <div className={styles.reportBox}>
+                            <label
+                              htmlFor={`report-${result.id}`}
+                              className={styles.reportLabel}
+                            >
+                              Опишите неточность в условии или ключе ответа:
+                            </label>
+                            <textarea
+                              id={`report-${result.id}`}
+                              rows={2}
+                              className={styles.reportTextarea}
+                              value={reportReason}
+                              onChange={(e) => setReportReason(e.target.value)}
+                              placeholder="Например: опечатка в условии или неверный вариант..."
+                            />
+                            {reportError ? (
+                              <span className={styles.retakeError}>
+                                {reportError}
+                              </span>
+                            ) : null}
+                            <div className={styles.reportActions}>
+                              <button
+                                type="button"
+                                className={styles.filterButton}
+                                onClick={() => setActiveReportQid(null)}
+                              >
+                                Отмена
+                              </button>
+                              <button
+                                type="button"
+                                className={styles.retakeBtn}
+                                disabled={
+                                  !reportReason.trim() ||
+                                  submittingId === result.id
+                                }
+                                onClick={() => handleReportSubmit(result.id)}
+                              >
+                                {submittingId === result.id
+                                  ? 'Отправка...'
+                                  : 'Отправить'}
+                              </button>
+                            </div>
+                          </div>
+                        ) : null}
                       </div>
                     ) : null}
                   </article>

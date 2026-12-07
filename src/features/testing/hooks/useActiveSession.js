@@ -46,24 +46,17 @@ export function useActiveSession() {
         }
 
         if (session.status === 'in_progress' && isExpired(session, now)) {
-          let wasServerPersisted = false;
           if (typeof submitExamSession === 'function') {
-            try {
-              const res = await submitExamSession({
+            Promise.resolve(
+              submitExamSession({
                 sessionId: session.id,
                 answers: session.answers || {},
-              });
-              wasServerPersisted = Boolean(res?.serverPersisted);
-            } catch {
-              // Fallback handled below when offline/mocked
-            }
+              })
+            ).catch(() => {});
           }
-          if (
-            !wasServerPersisted &&
-            typeof sessionRepository?.finishSession === 'function'
-          ) {
+          if (typeof sessionRepository?.finishSession === 'function') {
             const completed = finishSession(session, now);
-            await sessionRepository.finishSession(completed);
+            await sessionRepository.finishSession(completed).catch(() => {});
           }
           if (!isCancelled) {
             setActiveSession(null);
