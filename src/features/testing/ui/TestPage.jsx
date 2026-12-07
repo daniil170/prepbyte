@@ -34,6 +34,7 @@ export function TestPage() {
 
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isCalcOpen, setIsCalcOpen] = useState(false);
+  const [isNavigatorOpen, setIsNavigatorOpen] = useState(false);
 
   const remainingSeconds = useRemainingSeconds(session, {
     onExpire: actions.finish,
@@ -97,6 +98,13 @@ export function TestPage() {
     currentQuestion && session?.flagged?.includes(currentQuestion.id);
   const answeredCount = countAnswered(session);
   const unansweredCount = questions.length - answeredCount;
+  const flaggedCount = Array.isArray(session?.flagged)
+    ? session.flagged.length
+    : 0;
+  const progressPercent =
+    questions.length > 0
+      ? Math.round((answeredCount / questions.length) * 100)
+      : 0;
 
   return (
     <div className={styles.container}>
@@ -122,7 +130,7 @@ export function TestPage() {
             title="Открыть калькулятор"
           >
             <span aria-hidden="true">🧮</span>
-            <span>Калькулятор</span>
+            <span className={styles.calcLabel}>Калькулятор</span>
           </button>
           <button
             type="button"
@@ -133,6 +141,20 @@ export function TestPage() {
           </button>
         </div>
       </header>
+
+      <div
+        className={styles.progressBarTrack}
+        role="progressbar"
+        aria-label="Общий прогресс экзамена"
+        aria-valuemin={0}
+        aria-valuemax={questions.length}
+        aria-valuenow={answeredCount}
+      >
+        <div
+          className={styles.progressBarFill}
+          style={{ width: `${progressPercent}%` }}
+        />
+      </div>
 
       <main className={styles.mainContent}>
         <section className={styles.questionArea}>
@@ -150,9 +172,12 @@ export function TestPage() {
                     isCurrentFlagged ? styles.flagActive : ''
                   }`}
                   aria-pressed={Boolean(isCurrentFlagged)}
+                  title="Отметить вопрос, чтобы вернуться позже"
                 >
                   <span aria-hidden="true">⚑</span>
-                  <span>{isCurrentFlagged ? 'Отмечено' : 'Отметить'}</span>
+                  <span>
+                    {isCurrentFlagged ? 'Отмечено • позже' : 'Отметить'}
+                  </span>
                 </button>
               </div>
 
@@ -185,6 +210,14 @@ export function TestPage() {
             </button>
             <button
               type="button"
+              onClick={() => setIsNavigatorOpen(true)}
+              className={styles.mobileSheetTrigger}
+              aria-label={`Открыть список вопросов (${answeredCount} из ${questions.length})`}
+            >
+              Вопросы ({answeredCount}/{questions.length})
+            </button>
+            <button
+              type="button"
               onClick={() => actions.goTo(currentIndex + 1)}
               disabled={currentIndex === questions.length - 1}
               className={styles.navButton}
@@ -203,13 +236,54 @@ export function TestPage() {
         </aside>
       </main>
 
+      {isNavigatorOpen ? (
+        <div
+          className={styles.sheetBackdrop}
+          onClick={() => setIsNavigatorOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Навигатор по вопросам"
+        >
+          <div
+            className={styles.sheetPanel}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className={styles.sheetHeader}>
+              <span className={styles.sheetTitle}>
+                Навигация по заданиям
+              </span>
+              <button
+                type="button"
+                className={styles.sheetCloseBtn}
+                onClick={() => setIsNavigatorOpen(false)}
+                aria-label="Закрыть навигатор"
+              >
+                ✕
+              </button>
+            </div>
+            <div className={styles.sheetBody}>
+              <QuestionNavigator
+                questionCount={questions.length}
+                session={session}
+                onNavigate={(idx) => {
+                  actions.goTo(idx);
+                  setIsNavigatorOpen(false);
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       <ConfirmDialog
         open={isConfirmOpen}
         title="Завершить тестирование?"
         description={
           unansweredCount > 0
-            ? `У вас осталось ${unansweredCount} неотвеченных вопросов из ${questions.length}. Завершить вариант?`
-            : 'Все вопросы отвечены. Завершить вариант?'
+            ? `У вас осталось ${unansweredCount} неотвеченных вопросов из ${questions.length}${flaggedCount > 0 ? ` и отмечено для проверки: ${flaggedCount}` : ''}. Завершить вариант?`
+            : flaggedCount > 0
+              ? `Все вопросы отвечены, но отмечено для проверки: ${flaggedCount}. Завершить вариант?`
+              : 'Все вопросы отвечены. Завершить вариант?'
         }
         confirmLabel="Да, завершить"
         cancelLabel="Продолжить тест"
