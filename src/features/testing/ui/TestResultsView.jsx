@@ -1,4 +1,4 @@
-import { useContext, useMemo, useState } from 'react';
+import { Suspense, lazy, useContext, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '@features/auth';
 import { getTopicLabel } from '@features/question-bank';
@@ -12,8 +12,13 @@ import { calculateExamScore, evaluateQuestion } from '../domain/scoringEngine';
 import { TestingContext } from '../hooks/testingContext';
 import { useQuestionReport } from '../hooks/useQuestionReport';
 import { QuestionContent } from './QuestionContent';
-import { TestWorkExportView } from './TestWorkExportView';
 import styles from './TestResultsView.module.css';
+
+const TestWorkExportView = lazy(() =>
+  import('./TestWorkExportView').then((m) => ({
+    default: m.TestWorkExportView,
+  }))
+);
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 
@@ -160,6 +165,44 @@ export function TestResultsView({
           ? session.score
           : { totalScore: session.score };
 
+      let resolvedTopicBreakdown =
+        scoreObj.byTopicBreakdown ??
+        session.byTopicBreakdown ??
+        scoreObj.byTopic ??
+        null;
+
+      if (
+        (!resolvedTopicBreakdown ||
+          Object.keys(resolvedTopicBreakdown).length === 0) &&
+        detailedResults.length > 0
+      ) {
+        const derived = {};
+        for (const r of detailedResults) {
+          const tId = r.topic || 'unknown';
+          if (!derived[tId]) {
+            derived[tId] = {
+              topic: tId,
+              score: 0,
+              maxScore: 0,
+              totalCount: 0,
+              correctCount: 0,
+              percentage: 0,
+            };
+          }
+          derived[tId].score += r.pointsAwarded || 0;
+          derived[tId].maxScore += r.maxPoints || 1;
+          derived[tId].totalCount += 1;
+          if (r.isCorrect) derived[tId].correctCount += 1;
+        }
+        for (const entry of Object.values(derived)) {
+          entry.percentage =
+            entry.maxScore > 0
+              ? Math.round((entry.score / entry.maxScore) * 100)
+              : 0;
+        }
+        resolvedTopicBreakdown = derived;
+      }
+
       return {
         ...scoreObj,
         totalScore: scoreObj.totalScore ?? session.totalScore ?? 0,
@@ -169,8 +212,7 @@ export function TestResultsView({
           scoreObj.maxPossibleScore ?? session.maxPossibleScore ?? 50,
         percentage: scoreObj.percentage ?? session.percentage ?? 0,
         passed: Boolean(scoreObj.passed ?? session.passed),
-        byTopicBreakdown:
-          scoreObj.byTopicBreakdown ?? session.byTopicBreakdown ?? {},
+        byTopicBreakdown: resolvedTopicBreakdown || {},
         detailedResults,
       };
     }
@@ -1070,12 +1112,14 @@ export function TestResultsView({
       />
 
       {isExportOpen ? (
-        <TestWorkExportView
-          session={session}
-          questions={questions}
-          scoreData={scoreData}
-          onClose={() => setIsExportOpen(false)}
-        />
+        <Suspense fallback={null}>
+          <TestWorkExportView
+            session={session}
+            questions={questions}
+            scoreData={scoreData}
+            onClose={() => setIsExportOpen(false)}
+          />
+        </Suspense>
       ) : null}
     </>
   );

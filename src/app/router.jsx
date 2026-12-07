@@ -27,13 +27,15 @@ import {
 } from '@features/teacher';
 import { StudentExamJoinPage, StudentExamPage } from '@features/exams';
 import { AppShell } from './AppShell';
-import LandingPage from './pages/LandingPage';
-import HomePage from './pages/HomePage';
-import PracticePage from './pages/PracticePage';
-import TestsHubPage from './pages/TestsHubPage';
-import ProfilePage from './pages/ProfilePage';
-import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
-import CookiePolicyPage from './pages/CookiePolicyPage';
+import {
+  CookiePolicyPage,
+  HomePage,
+  LandingPage,
+  PracticePage,
+  PrivacyPolicyPage,
+  ProfilePage,
+  TestsHubPage,
+} from './lazyPages';
 
 export const routes = [
   {
