@@ -15,7 +15,8 @@ import { useTestingDependencies } from './useTestingDependencies';
  */
 export function useActiveSession() {
   const { user } = useAuth();
-  const { sessionRepository, now } = useTestingDependencies();
+  const { sessionRepository, submitExamSession, now } =
+    useTestingDependencies();
 
   const [activeSession, setActiveSession] = useState(null);
   const [isLoading, setIsLoading] = useState(Boolean(user));
@@ -45,8 +46,25 @@ export function useActiveSession() {
         }
 
         if (session.status === 'in_progress' && isExpired(session, now)) {
-          const completed = finishSession(session, now);
-          await sessionRepository.finishSession(completed);
+          let wasServerPersisted = false;
+          if (typeof submitExamSession === 'function') {
+            try {
+              const res = await submitExamSession({
+                sessionId: session.id,
+                answers: session.answers || {},
+              });
+              wasServerPersisted = Boolean(res?.serverPersisted);
+            } catch {
+              // Fallback handled below when offline/mocked
+            }
+          }
+          if (
+            !wasServerPersisted &&
+            typeof sessionRepository?.finishSession === 'function'
+          ) {
+            const completed = finishSession(session, now);
+            await sessionRepository.finishSession(completed);
+          }
           if (!isCancelled) {
             setActiveSession(null);
           }
@@ -72,7 +90,7 @@ export function useActiveSession() {
     return () => {
       isCancelled = true;
     };
-  }, [user, sessionRepository, now, refreshTrigger]);
+  }, [user, sessionRepository, submitExamSession, now, refreshTrigger]);
 
   return { activeSession, isLoading, refresh };
 }

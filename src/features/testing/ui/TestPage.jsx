@@ -29,6 +29,7 @@ export function TestPage() {
     currentQuestion,
     actions,
     saveState,
+    syncConflict,
     errorMessage,
   } = useTestSession(sessionId);
 
@@ -120,7 +121,7 @@ export function TestPage() {
 
         <div className={styles.headerRight}>
           <TestTimer remainingSeconds={remainingSeconds} />
-          <SaveIndicator saveState={saveState} />
+          <SaveIndicator saveState={saveState} onRetry={actions.retrySync} />
           <ThemeToggle showLabel={false} />
           <button
             type="button"
@@ -155,6 +156,34 @@ export function TestPage() {
           style={{ width: `${progressPercent}%` }}
         />
       </div>
+
+      {syncConflict ? (
+        <div
+          className={styles.conflictBanner}
+          role="alert"
+          data-testid="sync-conflict-banner"
+        >
+          <span className={styles.conflictText}>
+            Обнаружены изменения этой попытки с другого устройства.
+          </span>
+          <div className={styles.conflictActions}>
+            <button
+              type="button"
+              onClick={() => actions.resolveConflict('remote')}
+              className={styles.conflictBtn}
+            >
+              Принять с сервера
+            </button>
+            <button
+              type="button"
+              onClick={() => actions.resolveConflict('local')}
+              className={styles.conflictBtnPrimary}
+            >
+              Оставить текущие
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       <main className={styles.mainContent}>
         <section className={styles.questionArea}>
