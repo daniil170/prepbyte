@@ -3,6 +3,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  onSnapshot,
   query,
   serverTimestamp,
   Timestamp,
@@ -99,12 +100,50 @@ export function createTestSessionRepository(firestore = defaultDb) {
     }
 
     const docRef = doc(firestore, collectionName, session.id);
-    await updateDoc(docRef, {
+    const payload = {
       answers: session.answers || {},
       flagged: session.flagged || [],
       currentIndex: session.currentIndex ?? 0,
       updatedAt: serverTimestamp(),
-    });
+      ...(typeof session.revision === 'number'
+        ? { revision: session.revision }
+        : {}),
+      ...(session.lastUpdatedByClientId
+        ? { lastUpdatedByClientId: session.lastUpdatedByClientId }
+        : {}),
+      ...(session.questionTimings &&
+      typeof session.questionTimings === 'object'
+        ? { questionTimings: session.questionTimings }
+        : {}),
+      ...(typeof session.activeDurationSec === 'number'
+        ? { activeDurationSec: session.activeDurationSec }
+        : {}),
+    };
+    await updateDoc(docRef, payload);
+  }
+
+  function subscribeToSession(id, onUpdate, onError) {
+    if (!id || typeof id !== 'string' || !id.trim()) {
+      return () => {};
+    }
+    const docRef = doc(firestore, collectionName, id.trim());
+    return onSnapshot(
+      docRef,
+      (snapshot) => {
+        if (!snapshot.exists()) {
+          onUpdate(null);
+          return;
+        }
+        try {
+          onUpdate(documentToSession(snapshot.id, snapshot.data()));
+        } catch (err) {
+          onError?.(err);
+        }
+      },
+      (err) => {
+        onError?.(err);
+      }
+    );
   }
 
   async function finishSession(session, options = {}) {
@@ -194,6 +233,7 @@ export function createTestSessionRepository(firestore = defaultDb) {
     getSessionById,
     getActiveSession,
     saveProgress,
+    subscribeToSession,
     finishSession,
     abandonSession,
     getAllSessionsForExposure,

@@ -320,4 +320,115 @@ describe('useTestSession', () => {
     expect(result.current.saveState).toBe('saved');
     expect(result.current.session.currentIndex).toBe(1);
   });
+
+  it('stores local draft when offline and syncs when network recovers', async () => {
+    localStorage.clear();
+    const onLineSpy = vi.spyOn(navigator, 'onLine', 'get');
+    onLineSpy.mockReturnValue(false);
+
+    const session = createSession({
+      id: 'sess-offline',
+      userId: 'u1',
+      questionIds: ['q-1', 'q-2'],
+      durationLimitSec: 3600,
+      now: currentTime,
+    });
+
+    const sessionRepo = {
+      getSessionById: vi.fn().mockResolvedValue(session),
+      saveProgress: vi.fn().mockResolvedValue(undefined),
+      finishSession: vi.fn().mockResolvedValue(undefined),
+    };
+
+    const wrapper = createWrapper({ sessionRepo });
+    const { result } = renderHook(() => useTestSession('sess-offline'), {
+      wrapper,
+    });
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(result.current.saveState).toBe('offline');
+
+    act(() => {
+      result.current.actions.select(1);
+    });
+
+    expect(result.current.saveState).toBe('offline');
+    expect(sessionRepo.saveProgress).not.toHaveBeenCalled();
+
+    // Network comes back online
+    onLineSpy.mockReturnValue(true);
+    await act(async () => {
+      window.dispatchEvent(new Event('online'));
+      await Promise.resolve();
+    });
+
+    expect(sessionRepo.saveProgress).toHaveBeenCalledTimes(1);
+    expect(result.current.saveState).toBe('saved');
+    onLineSpy.mockRestore();
+  });
+
+  it('restores unsynced local draft on reopen and detects multi-device conflict', async () => {
+    localStorage.clear();
+    const session = {
+      ...createSession({
+        id: 'sess-conflict',
+        userId: 'u1',
+        questionIds: ['q-1', 'q-2'],
+        durationLimitSec: 3600,
+        now: currentTime,
+      }),
+      revision: 1,
+    };
+
+    let subscriberCb = null;
+    const sessionRepo = {
+      getSessionById: vi.fn().mockResolvedValue(session),
+      saveProgress: vi.fn().mockResolvedValue(undefined),
+      subscribeToSession: vi.fn().mockImplementation((_id, cb) => {
+        subscriberCb = cb;
+        return () => {};
+      }),
+      finishSession: vi.fn().mockResolvedValue(undefined),
+    };
+
+    const wrapper = createWrapper({ sessionRepo });
+    const { result } = renderHook(() => useTestSession('sess-conflict'), {
+      wrapper,
+    });
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    // Make unsynced local edit (debounced)
+    act(() => {
+      result.current.actions.select(0);
+    });
+
+    // Another device updates the session on server while local edit is still pending
+    act(() => {
+      subscriberCb({
+        ...session,
+        answers: { 'q-1': [1] },
+        revision: 5,
+        lastUpdatedByClientId: 'other-device-id',
+      });
+    });
+
+    expect(result.current.syncConflict).not.toBeNull();
+    expect(result.current.syncConflict.remoteSession.answers).toEqual({
+      'q-1': [1],
+    });
+
+    // Resolve by accepting server version
+    act(() => {
+      result.current.actions.resolveConflict('remote');
+    });
+
+    expect(result.current.syncConflict).toBeNull();
+    expect(result.current.session.answers).toEqual({ 'q-1': [1] });
+  });
 });

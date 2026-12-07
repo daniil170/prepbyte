@@ -95,6 +95,34 @@ export function documentToSession(id, data) {
       ? data.questionResults
       : null;
 
+  const revision =
+    typeof data.revision === 'number' && data.revision >= 0
+      ? Math.floor(data.revision)
+      : undefined;
+
+  const lastUpdatedByClientId =
+    typeof data.lastUpdatedByClientId === 'string'
+      ? data.lastUpdatedByClientId
+      : undefined;
+
+  const questionTimings =
+    data.questionTimings &&
+    typeof data.questionTimings === 'object' &&
+    !Array.isArray(data.questionTimings)
+      ? data.questionTimings
+      : undefined;
+
+  const activeDurationSec =
+    typeof data.activeDurationSec === 'number' && data.activeDurationSec >= 0
+      ? Math.floor(data.activeDurationSec)
+      : undefined;
+
+  const updatedAt = parseTimestamp(data.updatedAt);
+  const variantTitle =
+    typeof data.variantTitle === 'string' && data.variantTitle.trim()
+      ? data.variantTitle.trim()
+      : null;
+
   return {
     id,
     userId,
@@ -108,6 +136,12 @@ export function documentToSession(id, data) {
     finishedAt,
     score,
     questionSnapshots,
+    ...(updatedAt !== null ? { updatedAt } : {}),
+    ...(revision !== undefined ? { revision } : {}),
+    ...(lastUpdatedByClientId !== undefined ? { lastUpdatedByClientId } : {}),
+    ...(questionTimings !== undefined ? { questionTimings } : {}),
+    ...(activeDurationSec !== undefined ? { activeDurationSec } : {}),
+    ...(variantTitle ? { variantTitle } : {}),
   };
 }
 
@@ -145,6 +179,21 @@ export function sessionToDocument(
       : session.questionResults
         ? { questionSnapshots: session.questionResults }
         : {}),
+    ...(typeof session.revision === 'number'
+      ? { revision: session.revision }
+      : {}),
+    ...(session.lastUpdatedByClientId
+      ? { lastUpdatedByClientId: session.lastUpdatedByClientId }
+      : {}),
+    ...(session.questionTimings &&
+    typeof session.questionTimings === 'object' &&
+    Object.keys(session.questionTimings).length > 0
+      ? { questionTimings: session.questionTimings }
+      : {}),
+    ...(typeof session.activeDurationSec === 'number'
+      ? { activeDurationSec: session.activeDurationSec }
+      : {}),
+    ...(session.variantTitle ? { variantTitle: session.variantTitle } : {}),
     ...(updatedAtTimestamp !== undefined
       ? { updatedAt: updatedAtTimestamp }
       : {}),
