@@ -26,161 +26,202 @@ import {
   TeacherQuestionFormPage,
 } from '@features/teacher';
 import { StudentExamJoinPage, StudentExamPage } from '@features/exams';
+import { AppShell } from './AppShell';
 import LandingPage from './pages/LandingPage';
 import HomePage from './pages/HomePage';
+import PracticePage from './pages/PracticePage';
+import TestsHubPage from './pages/TestsHubPage';
+import ProfilePage from './pages/ProfilePage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import CookiePolicyPage from './pages/CookiePolicyPage';
 
 export const routes = [
   {
-    path: '/',
-    element: (
-      <ProtectedRoute>
-        <HomePage />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: '/landing',
-    element: <LandingPage />,
-  },
-  {
-    path: '/admin/variants',
-    element: (
-      <AdminRoute>
-        <AdminVariantsPage />
-      </AdminRoute>
-    ),
-  },
-  {
-    path: '/teacher',
-    element: (
-      <TeacherRoute>
-        <TeacherLayout />
-      </TeacherRoute>
-    ),
+    element: <AppShell />,
     children: [
       {
-        index: true,
-        element: <TeacherOverviewPage />,
+        path: '/',
+        element: (
+          <ProtectedRoute>
+            <HomePage />
+          </ProtectedRoute>
+        ),
       },
       {
-        path: 'students',
-        element: <TeacherStudentsPage />,
+        path: '/practice',
+        element: (
+          <ProtectedRoute>
+            <PracticePage />
+          </ProtectedRoute>
+        ),
       },
       {
-        path: 'students/:studentId',
-        element: <TeacherStudentDetailPage />,
+        path: '/mistakes',
+        element: (
+          <ProtectedRoute>
+            <PracticePage />
+          </ProtectedRoute>
+        ),
       },
       {
-        path: 'groups',
-        element: <TeacherGroupsPage />,
+        path: '/tests',
+        element: (
+          <ProtectedRoute>
+            <TestsHubPage />
+          </ProtectedRoute>
+        ),
       },
       {
-        path: 'groups/:groupId',
-        element: <TeacherGroupDetailPage />,
+        path: '/profile',
+        element: (
+          <ProtectedRoute>
+            <ProfilePage />
+          </ProtectedRoute>
+        ),
       },
       {
-        path: 'exams',
-        element: <TeacherExamsPage />,
+        path: '/landing',
+        element: <LandingPage />,
       },
       {
-        path: 'exams/new',
-        element: <TeacherExamFormPage />,
+        path: '/admin/variants',
+        element: (
+          <AdminRoute>
+            <AdminVariantsPage />
+          </AdminRoute>
+        ),
       },
       {
-        path: 'exams/:examId/edit',
-        element: <TeacherExamFormPage />,
+        path: '/teacher',
+        element: (
+          <TeacherRoute>
+            <TeacherLayout />
+          </TeacherRoute>
+        ),
+        children: [
+          {
+            index: true,
+            element: <TeacherOverviewPage />,
+          },
+          {
+            path: 'students',
+            element: <TeacherStudentsPage />,
+          },
+          {
+            path: 'students/:studentId',
+            element: <TeacherStudentDetailPage />,
+          },
+          {
+            path: 'groups',
+            element: <TeacherGroupsPage />,
+          },
+          {
+            path: 'groups/:groupId',
+            element: <TeacherGroupDetailPage />,
+          },
+          {
+            path: 'exams',
+            element: <TeacherExamsPage />,
+          },
+          {
+            path: 'exams/new',
+            element: <TeacherExamFormPage />,
+          },
+          {
+            path: 'exams/:examId/edit',
+            element: <TeacherExamFormPage />,
+          },
+          {
+            path: 'exams/:examId',
+            element: <TeacherExamLivePage />,
+          },
+          {
+            path: 'exams/:examId/results',
+            element: <TeacherExamResultsPage />,
+          },
+          {
+            path: 'exams/:examId/results/:studentId',
+            element: <TeacherStudentAnalyticsPage />,
+          },
+          {
+            path: 'questions',
+            element: <TeacherQuestionsPage />,
+          },
+          {
+            path: 'questions/new',
+            element: <TeacherQuestionFormPage />,
+          },
+          {
+            path: 'questions/:questionId/edit',
+            element: <TeacherQuestionFormPage />,
+          },
+        ],
       },
       {
-        path: 'exams/:examId',
-        element: <TeacherExamLivePage />,
+        path: '/exam/join',
+        element: (
+          <ProtectedRoute>
+            <StudentExamJoinPage />
+          </ProtectedRoute>
+        ),
       },
       {
-        path: 'exams/:examId/results',
-        element: <TeacherExamResultsPage />,
+        path: '/exam/:examId',
+        element: (
+          <ProtectedRoute>
+            <StudentExamPage />
+          </ProtectedRoute>
+        ),
       },
       {
-        path: 'exams/:examId/results/:studentId',
-        element: <TeacherStudentAnalyticsPage />,
+        path: '/exam/:examId/result',
+        element: (
+          <ProtectedRoute>
+            <StudentExamPage />
+          </ProtectedRoute>
+        ),
       },
       {
-        path: 'questions',
-        element: <TeacherQuestionsPage />,
+        path: '/analytics',
+        element: (
+          <ProtectedRoute>
+            <AnalyticsDashboard />
+          </ProtectedRoute>
+        ),
       },
       {
-        path: 'questions/new',
-        element: <TeacherQuestionFormPage />,
+        path: '/test/:sessionId',
+        element: (
+          <ProtectedRoute>
+            <TestPage />
+          </ProtectedRoute>
+        ),
       },
       {
-        path: 'questions/:questionId/edit',
-        element: <TeacherQuestionFormPage />,
+        path: '/login',
+        element: (
+          <PublicOnlyRoute>
+            <LoginPage />
+          </PublicOnlyRoute>
+        ),
+      },
+      {
+        path: '/register',
+        element: (
+          <PublicOnlyRoute>
+            <RegisterPage />
+          </PublicOnlyRoute>
+        ),
+      },
+      {
+        path: '/privacy-policy',
+        element: <PrivacyPolicyPage />,
+      },
+      {
+        path: '/cookie-policy',
+        element: <CookiePolicyPage />,
       },
     ],
-  },
-  {
-    path: '/exam/join',
-    element: (
-      <ProtectedRoute>
-        <StudentExamJoinPage />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: '/exam/:examId',
-    element: (
-      <ProtectedRoute>
-        <StudentExamPage />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: '/exam/:examId/result',
-    element: (
-      <ProtectedRoute>
-        <StudentExamPage />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: '/analytics',
-    element: (
-      <ProtectedRoute>
-        <AnalyticsDashboard />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: '/test/:sessionId',
-    element: (
-      <ProtectedRoute>
-        <TestPage />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: '/login',
-    element: (
-      <PublicOnlyRoute>
-        <LoginPage />
-      </PublicOnlyRoute>
-    ),
-  },
-  {
-    path: '/register',
-    element: (
-      <PublicOnlyRoute>
-        <RegisterPage />
-      </PublicOnlyRoute>
-    ),
-  },
-  {
-    path: '/privacy-policy',
-    element: <PrivacyPolicyPage />,
-  },
-  {
-    path: '/cookie-policy',
-    element: <CookiePolicyPage />,
   },
 ];
 

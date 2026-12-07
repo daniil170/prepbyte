@@ -38,12 +38,14 @@
   display: inline-block;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .label {
     display: none;
   }
 
   .themeToggle {
-    padding: 6px 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px;
   }
 }

@@ -281,9 +281,21 @@
   color: var(--color-text-muted);
 }
 
+@media (max-width: 768px) {
+  .input {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+
+  .checkboxLabel {
+    min-height: 44px;
+    align-items: center;
+  }
+}
+
 @media (max-width: 480px) {
   .wrapper {
-    padding: 16px 0;
+    padding: 16px 0 max(16px, env(safe-area-inset-bottom));
   }
 
   .card {
