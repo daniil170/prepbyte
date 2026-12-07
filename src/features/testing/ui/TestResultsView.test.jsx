@@ -213,7 +213,7 @@ describe('TestResultsView', () => {
     ).toBeInTheDocument();
   });
 
-  it('renders export buttons and opens TestWorkExportView on click', () => {
+  it('renders export buttons and opens TestWorkExportView on click', async () => {
     render(
       <MemoryRouter>
         <TestResultsView session={mockSession} questions={mockQuestions} />
@@ -228,7 +228,7 @@ describe('TestResultsView', () => {
     fireEvent.click(exportBtn);
 
     expect(
-      screen.getByRole('dialog', { name: 'Бланк работы ЕНТ' })
+      await screen.findByRole('dialog', { name: 'Бланк работы ЕНТ' })
     ).toBeInTheDocument();
     expect(
       screen.getByText('ПРОТОКОЛ РЕЗУЛЬТАТОВ ПРОБНОГО ТЕСТИРОВАНИЯ')
