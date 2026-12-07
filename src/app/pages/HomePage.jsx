@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useStudentAnalytics } from '@features/analytics';
 import { isUserAdmin, isUserTeacher, useAuth } from '@features/auth';
 import { StartTestPanel } from '@features/testing';
 import { Logo } from '@shared/ui/Logo/Logo';
@@ -69,11 +70,32 @@ const CORE_FEATURES = [
 
 export default function HomePage() {
   const { user, signOut } = useAuth();
+  const { analytics } = useStudentAnalytics();
   const isAdmin =
     (import.meta.env?.DEV && import.meta.env?.VITE_ADMIN_ALL === 'true') ||
     isUserAdmin(user, import.meta.env?.VITE_ADMIN_EMAILS || '');
   const isTeacher =
     isAdmin || isUserTeacher(user, import.meta.env?.VITE_TEACHER_EMAILS || '');
+
+  const completedAttempts = (analytics?.recentAttempts || []).filter(
+    (attempt) => attempt.status === 'completed'
+  );
+  const latestAttempt = completedAttempts[0] || null;
+  const latestScore = latestAttempt?.score?.totalScore ?? null;
+  const latestMaxScore = latestAttempt?.score?.maxPossibleScore ?? 50;
+  const topScore = analytics?.kpis?.topScore ?? 0;
+  const topScoreMax =
+    completedAttempts.reduce(
+      (best, att) =>
+        (att.score?.totalScore ?? 0) >= (best?.score?.totalScore ?? 0)
+          ? att
+          : best,
+      null
+    )?.score?.maxPossibleScore ?? 50;
+  const miniTimeline = (analytics?.scoreTimeline || []).slice(-6);
+  const weakTopics = (analytics?.topicMastery?.growthTopics || [])
+    .filter((topic) => topic.questionsAttempted >= 3)
+    .slice(0, 3);
 
   return (
     <div className={styles.page}>
@@ -85,6 +107,9 @@ export default function HomePage() {
           <nav className={styles.navLinks} aria-label="Основная навигация">
             <Link to="/landing" className={styles.navLink}>
               О платформе
+            </Link>
+            <Link to="/practice" className={styles.navLink}>
+              Практика
             </Link>
             <Link to="/analytics" className={styles.navLink}>
               Дашборд
@@ -155,19 +180,7 @@ export default function HomePage() {
                 </Link>
                 <Link
                   to="/exam/join"
-                  style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '0.875rem',
-                    padding: '10px 18px',
-                    borderRadius: 'var(--radius)',
-                    border: '1px solid var(--color-border)',
-                    backgroundColor: 'var(--color-surface)',
-                    color: 'var(--color-text)',
-                    textDecoration: 'none',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                  }}
+                  className={styles.pinCta}
                 >
                   <span>Вход на экзамен по PIN</span>
                 </Link>
@@ -179,6 +192,111 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* Student Quick Progress Summary */}
+        {analytics?.hasCompletedAttempts ? (
+          <section
+            className={styles.studentSummarySection}
+            aria-label="Ваш прогресс по пробникам"
+          >
+            <div className={styles.sectionHeading}>
+              <h2 className={styles.sectionTitle}>Мой прогресс</h2>
+              <p className={styles.sectionSubtitle}>
+                Быстрый обзор последних результатов, слабых тем и работы над
+                ошибками.
+              </p>
+            </div>
+
+            <div className={styles.studentSummaryGrid}>
+              <div className={styles.metricCard}>
+                <span className={styles.metricLabel}>Последний результат</span>
+                <div className={styles.summaryScoreRow}>
+                  <span className={styles.metricValue}>
+                    {latestScore !== null ? latestScore : '—'}
+                  </span>
+                  {latestScore !== null ? (
+                    <span className={styles.summaryScoreMax}>
+                      / {latestMaxScore}
+                    </span>
+                  ) : null}
+                </div>
+                <p className={styles.metricDescription}>
+                  {latestAttempt
+                    ? `Процент выполнения: ${latestAttempt.score?.percentage ?? 0}%`
+                    : 'Пройдите первый пробник'}
+                </p>
+              </div>
+
+              <div className={styles.metricCard}>
+                <span className={styles.metricLabel}>Лучший результат</span>
+                <div className={styles.summaryScoreRow}>
+                  <span className={styles.metricValue}>{topScore}</span>
+                  <span className={styles.summaryScoreMax}>/ {topScoreMax}</span>
+                </div>
+                <p className={styles.metricDescription}>
+                  Завершено пробников: {analytics.kpis.completedTests}
+                </p>
+              </div>
+
+              <div className={styles.metricCard}>
+                <span className={styles.metricLabel}>Динамика</span>
+                {miniTimeline.length > 0 ? (
+                  <div className={styles.miniChart} aria-hidden="true">
+                    {miniTimeline.map((point) => (
+                      <div key={point.id} className={styles.miniBarCol}>
+                        <div className={styles.miniBarTrack}>
+                          <div
+                            className={styles.miniBarFill}
+                            style={{
+                              height: `${Math.max(10, Math.min(100, point.percentage))}%`,
+                            }}
+                          />
+                        </div>
+                        <span className={styles.miniBarLabel}>
+                          {point.score}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className={styles.metricDescription}>
+                    Недостаточно завершённых попыток
+                  </p>
+                )}
+              </div>
+
+              <div className={styles.metricCard}>
+                <span className={styles.metricLabel}>Слабые темы</span>
+                {weakTopics.length > 0 ? (
+                  <ul className={styles.weakTopicsList}>
+                    {weakTopics.map((topic) => (
+                      <li key={topic.id} className={styles.weakTopicRow}>
+                        <span className={styles.weakTopicName}>
+                          {topic.label}
+                        </span>
+                        <span className={styles.weakTopicPct}>
+                          {topic.percentage}%
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className={styles.metricDescription}>
+                    Решите от 3 заданий по теме, чтобы выявить зоны роста.
+                  </p>
+                )}
+                <div className={styles.summaryActions}>
+                  <Link to="/practice" className={styles.summaryActionLink}>
+                    Работа над ошибками →
+                  </Link>
+                  <Link to="/analytics" className={styles.summaryActionLink}>
+                    Статистика →
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </section>
+        ) : null}
 
         {/* Platform Metrics */}
         <section aria-label="Метрики платформы">
