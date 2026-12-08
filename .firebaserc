@@ -1,6 +1,6 @@
 {
   "projects": {
-    "i dont kwon": "prepbyte-ba7f8"
+    "default": "prepbyte-ba7f8"
   },
   "targets": {},
   "etags": {}

@@ -60,8 +60,33 @@ export function useRemainingSeconds(session, { onExpire } = {}) {
 
     const intervalId = setInterval(checkAndTick, 1000);
 
+    const handleVisibilityOrFocus = () => {
+      if (
+        typeof document === 'undefined' ||
+        document.visibilityState === 'visible'
+      ) {
+        checkAndTick();
+      }
+    };
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+    }
+    if (typeof window !== 'undefined') {
+      window.addEventListener('focus', handleVisibilityOrFocus);
+    }
+
     return () => {
       clearInterval(intervalId);
+      if (typeof document !== 'undefined') {
+        document.removeEventListener(
+          'visibilitychange',
+          handleVisibilityOrFocus
+        );
+      }
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('focus', handleVisibilityOrFocus);
+      }
     };
   }, [session, now]);
 

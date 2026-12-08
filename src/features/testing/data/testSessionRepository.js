@@ -2,8 +2,11 @@ import {
   collection,
   doc,
   getDoc,
+  getDocFromServer,
   getDocs,
+  onSnapshot,
   query,
+  runTransaction,
   serverTimestamp,
   Timestamp,
   updateDoc,
@@ -67,6 +70,21 @@ export function createTestSessionRepository(firestore = defaultDb) {
     return documentToSession(snapshot.id, snapshot.data());
   }
 
+  async function getServerSessionById(id) {
+    if (!id || typeof id !== 'string' || !id.trim()) {
+      return null;
+    }
+
+    const docRef = doc(firestore, collectionName, id.trim());
+    const snapshot = await getDocFromServer(docRef);
+
+    if (!snapshot.exists()) {
+      return null;
+    }
+
+    return documentToSession(snapshot.id, snapshot.data());
+  }
+
   async function getActiveSession(userId) {
     if (!userId || typeof userId !== 'string' || !userId.trim()) {
       return null;
@@ -93,18 +111,118 @@ export function createTestSessionRepository(firestore = defaultDb) {
     return sessions[0] || null;
   }
 
-  async function saveProgress(session) {
+  async function saveProgress(session, options = {}) {
     if (!session || !session.id) {
       throw new Error('Не указан идентификатор сессии для сохранения.');
     }
 
     const docRef = doc(firestore, collectionName, session.id);
-    await updateDoc(docRef, {
+    const buildPayload = (nextRevision) => ({
       answers: session.answers || {},
       flagged: session.flagged || [],
       currentIndex: session.currentIndex ?? 0,
       updatedAt: serverTimestamp(),
+      ...(typeof nextRevision === 'number' ? { revision: nextRevision } : {}),
+      ...(session.lastUpdatedByClientId
+        ? { lastUpdatedByClientId: session.lastUpdatedByClientId }
+        : {}),
+      ...(session.questionTimings &&
+      typeof session.questionTimings === 'object'
+        ? { questionTimings: session.questionTimings }
+        : {}),
+      ...(typeof session.activeDurationSec === 'number'
+        ? { activeDurationSec: session.activeDurationSec }
+        : {}),
     });
+
+    const forceOverwrite = Boolean(options?.forceOverwrite);
+    const expectedBaseRevision =
+      typeof options?.expectedBaseRevision === 'number'
+        ? options.expectedBaseRevision
+        : null;
+
+    if (typeof firestore?.type === 'string' && !options?.skipTransaction) {
+      let persistedRevision = Number(session.revision) || 0;
+      await runTransaction(firestore, async (tx) => {
+        const remoteSnap = await tx.get(docRef);
+        if (!remoteSnap.exists()) {
+          const notFoundErr = new Error('Сессия тестирования не найдена.');
+          notFoundErr.code = 'session-not-found';
+          throw notFoundErr;
+        }
+
+        const remoteData = remoteSnap.data();
+        if (remoteData.status && remoteData.status !== 'in_progress') {
+          const inactiveErr = new Error('Сессия тестирования уже завершена.');
+          inactiveErr.code = 'session-not-active';
+          inactiveErr.remoteSession = documentToSession(
+            remoteSnap.id,
+            remoteData
+          );
+          throw inactiveErr;
+        }
+
+        const remoteRev =
+          typeof remoteData.revision === 'number' ? remoteData.revision : 0;
+        const remoteClientId = remoteData.lastUpdatedByClientId;
+        const isDifferentClient = Boolean(
+          remoteClientId &&
+            session.lastUpdatedByClientId &&
+            remoteClientId !== session.lastUpdatedByClientId
+        );
+
+        const incomingRev =
+          typeof session.revision === 'number' ? session.revision : 0;
+
+        if (
+          !forceOverwrite &&
+          isDifferentClient &&
+          ((expectedBaseRevision !== null && remoteRev > expectedBaseRevision) ||
+            remoteRev >= incomingRev)
+        ) {
+          const conflictErr = new Error(
+            'Конфликт ревизий при сохранении с другого устройства.'
+          );
+          conflictErr.code = 'revision-conflict';
+          conflictErr.remoteSession = documentToSession(
+            remoteSnap.id,
+            remoteData
+          );
+          throw conflictErr;
+        }
+
+        persistedRevision = Math.max(remoteRev + 1, incomingRev);
+        tx.update(docRef, buildPayload(persistedRevision));
+      });
+      return persistedRevision;
+    }
+
+    await updateDoc(docRef, buildPayload(session.revision));
+    return session.revision;
+  }
+
+  function subscribeToSession(id, onUpdate, onError) {
+    if (!id || typeof id !== 'string' || !id.trim()) {
+      return () => {};
+    }
+    const docRef = doc(firestore, collectionName, id.trim());
+    return onSnapshot(
+      docRef,
+      (snapshot) => {
+        if (!snapshot.exists()) {
+          onUpdate(null);
+          return;
+        }
+        try {
+          onUpdate(documentToSession(snapshot.id, snapshot.data()));
+        } catch (err) {
+          onError?.(err);
+        }
+      },
+      (err) => {
+        onError?.(err);
+      }
+    );
   }
 
   async function finishSession(session, options = {}) {
@@ -190,10 +308,13 @@ export function createTestSessionRepository(firestore = defaultDb) {
   }
 
   return {
+    supportsAtomicSave: true,
     startSession,
     getSessionById,
+    getServerSessionById,
     getActiveSession,
     saveProgress,
+    subscribeToSession,
     finishSession,
     abandonSession,
     getAllSessionsForExposure,

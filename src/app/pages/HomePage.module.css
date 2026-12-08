@@ -279,6 +279,178 @@
   border-color: var(--color-text);
 }
 
+.pinCta {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: border-color 0.15s ease;
+}
+
+.pinCta:hover {
+  border-color: var(--color-border-strong);
+}
+
+/* Student Summary Section */
+.studentSummarySection {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.studentSummaryGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 16px;
+}
+
+.studentSummaryGrid .metricCard {
+  min-height: 162px;
+}
+
+.summarySkeletonCard {
+  min-height: 162px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.summarySkeletonBar {
+  height: 14px;
+  width: 55%;
+  border-radius: 3px;
+  background: var(--color-border);
+  opacity: 0.55;
+}
+
+.summarySkeletonValue {
+  height: 36px;
+  width: 45%;
+  border-radius: 4px;
+  background: var(--color-border);
+  opacity: 0.4;
+}
+
+.summaryScoreRow {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.summaryScoreMax {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  color: var(--color-text-muted);
+}
+
+.miniChart {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 76px;
+  padding-top: 6px;
+}
+
+.miniBarCol {
+  flex: 1;
+  min-width: 18px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.miniBarTrack {
+  width: 100%;
+  max-width: 18px;
+  flex: 1;
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--color-border);
+  border-radius: 2px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.miniBarFill {
+  width: 100%;
+  background-color: var(--color-text);
+}
+
+.miniBarLabel {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  color: var(--color-text-muted);
+}
+
+.weakTopicsList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+}
+
+.weakTopicRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8125rem;
+}
+
+.weakTopicName {
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.weakTopicPct {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: #f59e0b;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.summaryActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.summaryActionLink {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-text);
+  text-decoration: none;
+  border-bottom: 1px solid var(--color-border-strong);
+  padding: 2px 0;
+}
+
+.summaryActionLink:hover {
+  border-bottom-color: var(--color-text);
+}
+
 /* Metrics Section */
 .metricsGrid {
   display: grid;
@@ -529,20 +701,56 @@
 
 @media (max-width: 768px) {
   .header {
-    flex-wrap: wrap;
-    gap: 12px;
+    top: max(8px, env(safe-area-inset-top));
+    width: calc(100% - 24px);
+    padding: 8px 12px;
+    border-radius: 24px;
+    gap: 8px;
+  }
+
+  .navLinks {
+    display: none;
+  }
+
+  .userBadge {
+    display: none;
+  }
+
+  .signOutButton,
+  .signInButton {
+    min-height: 44px;
+    padding: 8px 14px;
   }
 
   .main {
-    padding: 32px 16px 64px;
-    gap: 48px;
+    padding: 24px 14px calc(var(--mobile-nav-height) + var(--safe-bottom) + 24px);
+    gap: 36px;
   }
 
   .heroTitle {
-    font-size: 2.25rem;
+    font-size: clamp(2rem, 7vw, 2.5rem);
+  }
+
+  .heroSubtitle {
+    font-size: 1rem;
+  }
+
+  .dashboardCta,
+  .pinCta {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .metricsGrid,
+  .featuresGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   }
 
   .authorSection {
     padding: 20px;
+  }
+
+  .footer {
+    padding: 20px 14px calc(var(--mobile-nav-height) + var(--safe-bottom) + 20px);
   }
 }

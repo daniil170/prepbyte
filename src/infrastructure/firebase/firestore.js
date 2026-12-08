@@ -1,15 +1,36 @@
-import { getFirestore, connectFirestoreEmulator } from 'firebase/firestore';
+import {
+  connectFirestoreEmulator,
+  getFirestore,
+  initializeFirestore,
+} from 'firebase/firestore';
 import { firebaseApp } from './firebaseApp';
+import {
+  getEmulatorHost,
+  isHttpsOrigin,
+  shouldUseFirebaseEmulator,
+} from './emulatorEnv';
 
-export const db = getFirestore(firebaseApp);
+const useEmulator = shouldUseFirebaseEmulator();
 
-if (
-  typeof window !== 'undefined' &&
-  import.meta.env?.DEV &&
-  import.meta.env?.VITE_USE_FIREBASE_EMULATOR === 'true'
-) {
+function initDb() {
+  if (useEmulator && isHttpsOrigin()) {
+    try {
+      return initializeFirestore(firebaseApp, {
+        host: window.location.host,
+        ssl: true,
+      });
+    } catch {
+      return getFirestore(firebaseApp);
+    }
+  }
+  return getFirestore(firebaseApp);
+}
+
+export const db = initDb();
+
+if (useEmulator && !isHttpsOrigin()) {
   try {
-    connectFirestoreEmulator(db, '127.0.0.1', 8080);
+    connectFirestoreEmulator(db, getEmulatorHost(), 8080);
   } catch {
     // safe fallback if already connected
   }

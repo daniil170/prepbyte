@@ -16,14 +16,18 @@ import { buildStudentAnalytics } from '../domain/studentAnalytics';
  *   refetch: () => Promise<void>
  * }}
  */
-export function useStudentAnalytics({ repository = defaultRepo } = {}) {
+export function useStudentAnalytics({
+  repository = defaultRepo,
+  timelineRange = 'all',
+  timelineLimit = 30,
+} = {}) {
   const { user } = useAuth();
+  const userId = user ? user.id || user.uid : null;
   const [sessions, setSessions] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const fetchAnalytics = useCallback(async () => {
-    const userId = user ? user.id || user.uid : null;
     if (!userId) {
       setSessions([]);
       setIsLoading(false);
@@ -45,13 +49,12 @@ export function useStudentAnalytics({ repository = defaultRepo } = {}) {
     } finally {
       setIsLoading(false);
     }
-  }, [user, repository]);
+  }, [userId, repository]);
 
   useEffect(() => {
     let isCancelled = false;
 
     async function load() {
-      const userId = user ? user.id || user.uid : null;
       if (!userId) {
         if (!isCancelled) {
           setSessions([]);
@@ -90,9 +93,12 @@ export function useStudentAnalytics({ repository = defaultRepo } = {}) {
     return () => {
       isCancelled = true;
     };
-  }, [user, repository]);
+  }, [userId, repository]);
 
-  const analytics = buildStudentAnalytics(sessions);
+  const analytics = buildStudentAnalytics(sessions, {
+    timelineRange,
+    timelineLimit,
+  });
 
   return {
     analytics,

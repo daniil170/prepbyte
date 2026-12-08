@@ -225,7 +225,7 @@ export default [
     },
   },
   {
-    files: ['scripts/**/*.{js,jsx}'],
+    files: ['scripts/**/*.{js,jsx}', 'playwright.config.js', 'e2e/**/*.{js,jsx}'],
     languageOptions: {
       globals: {
         ...globals.node,

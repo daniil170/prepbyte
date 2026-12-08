@@ -1,3 +1,5 @@
+import { lazyNamedExport } from '@shared/lib/lazyComponent';
+
 // Domain
 export {
   createGroup,
@@ -68,18 +70,57 @@ export { useExamBuilder } from './hooks/useExamBuilder';
 export { useTeacherExamResults } from './hooks/useTeacherExamResults';
 export { useTeacherStudentAnalytics } from './hooks/useTeacherStudentAnalytics';
 
-// UI
-export { TeacherLayout } from './ui/TeacherLayout';
-export { TeacherOverviewPage } from './ui/TeacherOverviewPage';
-export { TeacherStudentsPage } from './ui/TeacherStudentsPage';
-export { TeacherStudentDetailPage } from './ui/TeacherStudentDetailPage';
-export { TeacherGroupsPage } from './ui/TeacherGroupsPage';
-export { TeacherGroupDetailPage } from './ui/TeacherGroupDetailPage';
-export { TeacherExamsPage } from './ui/TeacherExamsPage';
-export { TeacherExamLivePage } from './ui/TeacherExamLivePage';
-export { TeacherExamFormPage } from './ui/TeacherExamFormPage';
-export { TeacherExamResultsPage } from './ui/TeacherExamResultsPage';
-export { TeacherStudentAnalyticsPage } from './ui/TeacherStudentAnalyticsPage';
-export { TeacherQuestionsPage } from './ui/TeacherQuestionsPage';
-export { TeacherQuestionFormPage } from './ui/TeacherQuestionFormPage';
+// UI (route-level code splitting)
+export const TeacherLayout = lazyNamedExport(
+  () => import('./ui/TeacherLayout'),
+  'TeacherLayout'
+);
+export const TeacherOverviewPage = lazyNamedExport(
+  () => import('./ui/TeacherOverviewPage'),
+  'TeacherOverviewPage'
+);
+export const TeacherStudentsPage = lazyNamedExport(
+  () => import('./ui/TeacherStudentsPage'),
+  'TeacherStudentsPage'
+);
+export const TeacherStudentDetailPage = lazyNamedExport(
+  () => import('./ui/TeacherStudentDetailPage'),
+  'TeacherStudentDetailPage'
+);
+export const TeacherGroupsPage = lazyNamedExport(
+  () => import('./ui/TeacherGroupsPage'),
+  'TeacherGroupsPage'
+);
+export const TeacherGroupDetailPage = lazyNamedExport(
+  () => import('./ui/TeacherGroupDetailPage'),
+  'TeacherGroupDetailPage'
+);
+export const TeacherExamsPage = lazyNamedExport(
+  () => import('./ui/TeacherExamsPage'),
+  'TeacherExamsPage'
+);
+export const TeacherExamLivePage = lazyNamedExport(
+  () => import('./ui/TeacherExamLivePage'),
+  'TeacherExamLivePage'
+);
+export const TeacherExamFormPage = lazyNamedExport(
+  () => import('./ui/TeacherExamFormPage'),
+  'TeacherExamFormPage'
+);
+export const TeacherExamResultsPage = lazyNamedExport(
+  () => import('./ui/TeacherExamResultsPage'),
+  'TeacherExamResultsPage'
+);
+export const TeacherStudentAnalyticsPage = lazyNamedExport(
+  () => import('./ui/TeacherStudentAnalyticsPage'),
+  'TeacherStudentAnalyticsPage'
+);
+export const TeacherQuestionsPage = lazyNamedExport(
+  () => import('./ui/TeacherQuestionsPage'),
+  'TeacherQuestionsPage'
+);
+export const TeacherQuestionFormPage = lazyNamedExport(
+  () => import('./ui/TeacherQuestionFormPage'),
+  'TeacherQuestionFormPage'
+);
 export { CreateExamModal } from './ui/CreateExamModal';

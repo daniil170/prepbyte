@@ -19,6 +19,8 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-user-drag: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* IE/Edge */
   transition:

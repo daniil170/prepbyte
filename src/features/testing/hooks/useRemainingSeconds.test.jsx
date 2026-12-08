@@ -87,4 +87,38 @@ describe('useRemainingSeconds', () => {
     expect(result.current).toBe(0);
     expect(onExpire).toHaveBeenCalledTimes(1);
   });
+
+  it('recalculates remaining time immediately on visibilitychange to visible', () => {
+    let currentTime = 1700000000000;
+    const now = () => currentTime;
+    const onExpire = vi.fn();
+
+    const session = createSession({
+      id: 'sess-bg',
+      userId: 'u1',
+      questionIds: ['q1'],
+      durationLimitSec: 120,
+      now,
+    });
+
+    const wrapper = ({ children }) => (
+      <TestingProvider now={now}>{children}</TestingProvider>
+    );
+
+    const { result } = renderHook(
+      () => useRemainingSeconds(session, { onExpire }),
+      { wrapper }
+    );
+
+    expect(result.current).toBe(120);
+
+    // Simulate PWA closed/backgrounded for 90 seconds without timer ticks firing
+    currentTime += 90000;
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+
+    expect(result.current).toBe(30);
+    expect(onExpire).not.toHaveBeenCalled();
+  });
 });

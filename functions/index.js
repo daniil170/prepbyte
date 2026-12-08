@@ -289,7 +289,12 @@ export const submitExamSession = onCall(async (request) => {
     );
   }
 
-  const { sessionId, answers = {} } = request.data || {};
+  const {
+    sessionId,
+    answers = {},
+    questionTimings = null,
+    activeDurationSec = null,
+  } = request.data || {};
   if (!sessionId || typeof sessionId !== 'string' || !sessionId.trim()) {
     throw new HttpsError(
       'invalid-argument',
@@ -578,6 +583,43 @@ export const submitExamSession = onCall(async (request) => {
       includeCorrect: true,
     });
 
+    // Sanitize optional client-reported active timing telemetry (never affects score)
+    const sourceTimings =
+      questionTimings &&
+      typeof questionTimings === 'object' &&
+      !Array.isArray(questionTimings)
+        ? questionTimings
+        : sessionData.questionTimings &&
+            typeof sessionData.questionTimings === 'object'
+          ? sessionData.questionTimings
+          : {};
+
+    const sanitizedTimings = {};
+    for (const qid of uniqueIds) {
+      const rawSec = Number(sourceTimings[qid]);
+      if (Number.isFinite(rawSec) && rawSec >= 0) {
+        sanitizedTimings[qid] = Math.min(14400, Math.round(rawSec));
+      }
+    }
+
+    const rawActiveSec =
+      typeof activeDurationSec === 'number'
+        ? activeDurationSec
+        : typeof sessionData.activeDurationSec === 'number'
+          ? sessionData.activeDurationSec
+          : null;
+    const sanitizedActiveDurationSec =
+      rawActiveSec !== null && Number.isFinite(rawActiveSec) && rawActiveSec >= 0
+        ? Math.min(14400, Math.round(rawActiveSec))
+        : null;
+
+    const enrichedQuestionResults = evaluation.questionResults.map((r) => ({
+      ...r,
+      ...(typeof sanitizedTimings[r.id] === 'number'
+        ? { timeSpentSec: sanitizedTimings[r.id] }
+        : {}),
+    }));
+
     // 10. Write immutable result inside transaction
     const updatePayload = {
       status: isTestSession ? 'completed' : 'submitted',
@@ -585,6 +627,12 @@ export const submitExamSession = onCall(async (request) => {
         ? { finishedAt: FieldValue.serverTimestamp() }
         : { submittedAt: FieldValue.serverTimestamp() }),
       answers: sanitizedAnswers,
+      ...(Object.keys(sanitizedTimings).length > 0
+        ? { questionTimings: sanitizedTimings }
+        : {}),
+      ...(sanitizedActiveDurationSec !== null
+        ? { activeDurationSec: sanitizedActiveDurationSec }
+        : {}),
       score: {
         totalScore: evaluation.totalScore,
         part1Score: evaluation.part1Score,
@@ -609,8 +657,8 @@ export const submitExamSession = onCall(async (request) => {
       unansweredCount: evaluation.unansweredCount,
       passed: evaluation.passed,
       byTopicBreakdown: evaluation.byTopicBreakdown,
-      questionResults: evaluation.questionResults,
-      questionSnapshots: evaluation.questionResults,
+      questionResults: enrichedQuestionResults,
+      questionSnapshots: enrichedQuestionResults,
       updatedAt: FieldValue.serverTimestamp(),
     };
 
@@ -634,7 +682,10 @@ export const submitExamSession = onCall(async (request) => {
       unansweredCount: evaluation.unansweredCount,
       passed: evaluation.passed,
       byTopicBreakdown: evaluation.byTopicBreakdown,
-      questionResults: evaluation.questionResults,
+      questionResults: enrichedQuestionResults,
+      ...(sanitizedActiveDurationSec !== null
+        ? { activeDurationSec: sanitizedActiveDurationSec }
+        : {}),
       alreadySubmitted: false,
       serverPersisted: true,
     };

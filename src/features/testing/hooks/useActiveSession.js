@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@features/auth';
+import { setActiveExamGuard } from '../data/localAttemptStorage';
 import { finishSession, isExpired } from '../domain/testSession';
 import { useTestingDependencies } from './useTestingDependencies';
 
@@ -15,7 +16,8 @@ import { useTestingDependencies } from './useTestingDependencies';
  */
 export function useActiveSession() {
   const { user } = useAuth();
-  const { sessionRepository, now } = useTestingDependencies();
+  const { sessionRepository, submitExamSession, now } =
+    useTestingDependencies();
 
   const [activeSession, setActiveSession] = useState(null);
   const [isLoading, setIsLoading] = useState(Boolean(user));
@@ -40,13 +42,32 @@ export function useActiveSession() {
         if (isCancelled) return;
 
         if (!session) {
+          setActiveExamGuard(null);
           setActiveSession(null);
           return;
         }
 
         if (session.status === 'in_progress' && isExpired(session, now)) {
-          const completed = finishSession(session, now);
-          await sessionRepository.finishSession(completed);
+          setActiveExamGuard(null);
+          let serverPersisted = false;
+          if (typeof submitExamSession === 'function') {
+            try {
+              const res = await submitExamSession({
+                sessionId: session.id,
+                answers: session.answers || {},
+              });
+              serverPersisted = Boolean(res?.serverPersisted);
+            } catch {
+              // Fall back cleanly if Cloud Function is unreachable or mocked
+            }
+          }
+          if (
+            !serverPersisted &&
+            typeof sessionRepository?.finishSession === 'function'
+          ) {
+            const completed = finishSession(session, now);
+            await sessionRepository.finishSession(completed).catch(() => {});
+          }
           if (!isCancelled) {
             setActiveSession(null);
           }
@@ -54,6 +75,7 @@ export function useActiveSession() {
         }
 
         if (!isCancelled) {
+          setActiveExamGuard(session.id);
           setActiveSession(session);
         }
       } catch {
@@ -72,7 +94,7 @@ export function useActiveSession() {
     return () => {
       isCancelled = true;
     };
-  }, [user, sessionRepository, now, refreshTrigger]);
+  }, [user, sessionRepository, submitExamSession, now, refreshTrigger]);
 
   return { activeSession, isLoading, refresh };
 }

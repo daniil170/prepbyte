@@ -710,28 +710,77 @@
 
 @media (max-width: 768px) {
   .header {
+    top: max(8px, env(safe-area-inset-top));
+    width: calc(100% - 24px);
+    padding: 8px 12px;
+    border-radius: 24px;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 10px;
   }
 
   .navLinks {
     display: none;
   }
 
+  .secondaryButton,
+  .primaryButton {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   .main {
-    padding: 32px 16px 64px;
-    gap: 56px;
+    padding: 28px 16px max(56px, env(safe-area-inset-bottom));
+    gap: 48px;
   }
 
   .heroTitle {
-    font-size: 2.25rem;
+    font-size: clamp(1.75rem, 6.5vw, 2.25rem);
+  }
+
+  .heroSubtitle {
+    font-size: 1rem;
+  }
+
+  .heroCtaPrimary,
+  .heroCtaSecondary,
+  .heroCtaPin {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .statsGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
   }
 
   .bottomCtaCard {
-    padding: 32px 20px;
+    padding: 28px 18px;
   }
 
   .bottomCtaTitle {
-    font-size: 1.625rem;
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .header {
+    justify-content: center;
+    padding: 8px 10px;
+  }
+
+  .headerRight {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .authButtons {
+    gap: 6px;
+  }
+
+  .secondaryButton,
+  .primaryButton {
+    padding: 8px 12px;
+    font-size: 0.75rem;
   }
 }

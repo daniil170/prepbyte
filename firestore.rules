@@ -20,6 +20,28 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
+    function isValidTestSessionProgressUpdate(data) {
+      return data.status in ['in_progress', 'abandoned']
+        && (!data.keys().hasAny(['revision']) || (data.revision is int && data.revision >= 0))
+        && (!data.keys().hasAny(['lastUpdatedByClientId']) || data.lastUpdatedByClientId == null || (data.lastUpdatedByClientId is string && data.lastUpdatedByClientId.size() <= 128))
+        && (!data.keys().hasAny(['questionTimings']) || (data.questionTimings is map && data.questionTimings.size() <= 200))
+        && (!data.keys().hasAny(['activeDurationSec']) || (data.activeDurationSec is int && data.activeDurationSec >= 0 && data.activeDurationSec <= 14400));
+    }
+
+    function isValidQuestionReport(data) {
+      return (!data.keys().hasAny(['userId']) || (data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128))
+        && (!data.keys().hasAny(['questionId']) || (data.questionId is string && data.questionId.size() > 0 && data.questionId.size() <= 128))
+        && (!data.keys().hasAny(['reason']) || (data.reason is string && data.reason.size() > 0 && data.reason.size() <= 1000))
+        && (!data.keys().hasAny(['status']) || (data.status is string && data.status.size() > 0 && data.status.size() <= 32))
+        && (!data.keys().hasAny(['details']) || data.details == null || (data.details is string && data.details.size() <= 2000))
+        && (!data.keys().hasAny(['resolutionNote']) || data.resolutionNote == null || (data.resolutionNote is string && data.resolutionNote.size() <= 2000));
+    }
+
+    function isValidMistakeReview(data, userId) {
+      return data.userId == userId
+        && data.items is map;
+    }
+
     // Questions collection: public question data readable by authenticated users (for taking exams), teacher-owned writes
     match /questions/{questionId} {
       allow read: if isAuthenticated();
@@ -163,8 +185,18 @@ service cloud.firestore {
         && request.resource.data.questionIds == resource.data.questionIds
         && request.resource.data.startedAt == resource.data.startedAt
         && request.resource.data.durationLimitSec == resource.data.durationLimitSec
-        && request.resource.data.status in ['in_progress', 'abandoned']
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answers', 'flagged', 'currentIndex', 'status', 'updatedAt']);
+        && isValidTestSessionProgressUpdate(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'answers',
+          'flagged',
+          'currentIndex',
+          'status',
+          'updatedAt',
+          'revision',
+          'lastUpdatedByClientId',
+          'questionTimings',
+          'activeDurationSec'
+        ]);
 
       // Client deletions are strictly denied
       allow delete: if false;
@@ -195,6 +227,54 @@ service cloud.firestore {
         && request.auth.uid == userId
         && request.resource.data.userId == userId
         && request.resource.data.questions is map;
+
+      // Client deletions are strictly denied
+      allow delete: if false;
+    }
+
+    // Question reports collection: user-submitted reports of question issues, triaged by teachers and admins
+    match /question_reports/{reportId} {
+      // Allow read to authenticated report owner, admin, or teacher
+      allow read: if isAuthenticated() && (
+        isAdmin()
+        || isTeacher()
+        || (resource != null && resource.data.userId == request.auth.uid)
+      );
+
+      // Allow authenticated users to submit reports with status 'open' for themselves
+      allow create: if isAuthenticated()
+        && isValidQuestionReport(request.resource.data)
+        && request.resource.data.keys().hasAll(['userId', 'questionId', 'reason', 'status'])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'open';
+
+      // Allow teachers and admins to triage/update reports while preserving reporter and question identity
+      allow update: if (isTeacher() || isAdmin())
+        && isValidQuestionReport(request.resource.data)
+        && (!resource.data.keys().hasAny(['userId']) || request.resource.data.userId == resource.data.userId)
+        && (!resource.data.keys().hasAny(['questionId']) || request.resource.data.questionId == resource.data.questionId);
+
+      // Only admins can delete reports
+      allow delete: if isAdmin();
+    }
+
+    // Mistake reviews collection: per-user spaced-repetition / mistake review tracking
+    match /mistake_reviews/{userId} {
+      // Allow read to review owner, non-existent doc lookup, admin, or assigned teacher
+      allow read: if isAuthenticated() && (
+        isOwner(userId)
+        || resource == null
+        || isAdmin()
+        || (
+          isTeacher()
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.teacherId == request.auth.uid
+        )
+      );
+
+      // Allow creation and updates only by the authenticated owner with matching userId and items map
+      allow create, update: if isOwner(userId)
+        && isValidMistakeReview(request.resource.data, userId);
 
       // Client deletions are strictly denied
       allow delete: if false;

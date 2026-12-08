@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { clearAllAttemptDrafts } from '@shared/lib/attemptDraftStorage';
 import { authRepository as defaultRepository } from '../data/authRepository';
 import { userProfileRepository as defaultProfileRepository } from '../data/userProfileRepository';
 import { AuthContext } from './authContext';
@@ -10,6 +11,7 @@ export function AuthProvider({
 }) {
   const [user, setUser] = useState(null);
   const [status, setStatus] = useState('loading');
+  const hadUserRef = useRef(false);
 
   useEffect(() => {
     const unsubscribe = repository.subscribeToAuthState((authUser) => {
@@ -17,8 +19,12 @@ export function AuthProvider({
       setStatus(authUser ? 'authenticated' : 'unauthenticated');
 
       if (authUser) {
+        hadUserRef.current = true;
         // Automatically ensure user profile exists in Firestore
         profileRepository.ensureUserProfile(authUser).catch(() => {});
+      } else if (hadUserRef.current) {
+        hadUserRef.current = false;
+        clearAllAttemptDrafts();
       }
     });
 
@@ -82,6 +88,7 @@ export function AuthProvider({
 
   const signOut = useCallback(async () => {
     await repository.signOut();
+    clearAllAttemptDrafts();
     setUser(null);
     setStatus('unauthenticated');
   }, [repository]);

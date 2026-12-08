@@ -24,6 +24,7 @@ export function createSession({
   questionIds,
   durationLimitSec = TEST_DURATION_SEC,
   now = Date.now,
+  variantTitle = null,
 }) {
   if (!id || typeof id !== 'string') {
     throw new Error('Параметр id обязателен для создания сессии.');
@@ -52,6 +53,7 @@ export function createSession({
     finishedAt: null,
     score: null,
     questionSnapshots: null,
+    ...(variantTitle ? { variantTitle } : {}),
   });
 }
 

@@ -1,3 +1,5 @@
+import { lazyNamedExport } from '@shared/lib/lazyComponent';
+
 export { TEST_DURATION_SEC, TEST_QUESTION_COUNT } from './domain/testConfig';
 export { buildTestVariant } from './domain/testVariantBuilder';
 export {
@@ -56,6 +58,12 @@ export { AnswerOptions } from './ui/AnswerOptions';
 export { QuestionNavigator } from './ui/QuestionNavigator';
 export { TestTimer } from './ui/TestTimer';
 export { SaveIndicator } from './ui/SaveIndicator';
-export { TestResultsView } from './ui/TestResultsView';
-export { TestPage } from './ui/TestPage';
+export const TestResultsView = lazyNamedExport(
+  () => import('./ui/TestResultsView'),
+  'TestResultsView'
+);
+export const TestPage = lazyNamedExport(
+  () => import('./ui/TestPage'),
+  'TestPage'
+);
 export { StartTestPanel } from './ui/StartTestPanel';

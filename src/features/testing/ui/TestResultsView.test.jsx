@@ -213,7 +213,7 @@ describe('TestResultsView', () => {
     ).toBeInTheDocument();
   });
 
-  it('renders export buttons and opens TestWorkExportView on click', () => {
+  it('renders export buttons and opens TestWorkExportView on click', async () => {
     render(
       <MemoryRouter>
         <TestResultsView session={mockSession} questions={mockQuestions} />
@@ -228,7 +228,7 @@ describe('TestResultsView', () => {
     fireEvent.click(exportBtn);
 
     expect(
-      screen.getByRole('dialog', { name: 'Бланк работы ЕНТ' })
+      await screen.findByRole('dialog', { name: 'Бланк работы ЕНТ' })
     ).toBeInTheDocument();
     expect(
       screen.getByText('ПРОТОКОЛ РЕЗУЛЬТАТОВ ПРОБНОГО ТЕСТИРОВАНИЯ')
@@ -378,5 +378,56 @@ describe('TestResultsView', () => {
     expect(
       screen.getAllByText(/★ Правильный ответ/i).length
     ).toBeGreaterThanOrEqual(1);
+  });
+
+  it('shows previous score delta, lost points, recommendations, and error reporting', async () => {
+    const onReportQuestion = vi.fn().mockResolvedValue(true);
+    const previousSession = {
+      id: 'prev-1',
+      status: 'completed',
+      score: { totalScore: 1, maxPossibleScore: 3 },
+    };
+
+    render(
+      <MemoryRouter>
+        <TestResultsView
+          session={{
+            ...mockSession,
+            startedAt: 1700000000000,
+            finishedAt: 1700000600000,
+            activeDurationSec: 420,
+          }}
+          questions={mockQuestions}
+          previousSession={previousSession}
+          onReportQuestion={onReportQuestion}
+        />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('+1 б. к прошлой')).toBeInTheDocument();
+    expect(screen.getByText('Анализ времени')).toBeInTheDocument();
+    expect(screen.getByText('Потерянные баллы по темам')).toBeInTheDocument();
+    expect(screen.getByText('Рекомендации')).toBeInTheDocument();
+
+    // Expand card and submit report
+    fireEvent.click(
+      screen.getByRole('button', { name: /Сетевые протоколы/i })
+    );
+    const reportToggle = screen.getByRole('button', {
+      name: /Сообщить об ошибке в задании/i,
+    });
+    fireEvent.click(reportToggle);
+
+    const textarea = screen.getByPlaceholderText(/Например: опечатка/i);
+    fireEvent.change(textarea, { target: { value: 'Опечатка в условии' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Отправить' }));
+
+    expect(onReportQuestion).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sessionId: 'test-sess-1',
+        questionId: 'q-2',
+        reason: 'Опечатка в условии',
+      })
+    );
   });
 });

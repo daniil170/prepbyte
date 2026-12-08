@@ -14,6 +14,10 @@ node_modules
 dist
 dist-ssr
 
+# Playwright artifacts
+test-results/
+playwright-report/
+
 # Environment variables
 .env
 .env.*
@@ -44,6 +48,7 @@ Thumbs.db
 *serviceaccount*.json
 serviceAccountKey.json
 *.pem
+.local-certs/
 *.p12
 *.crt
 *.key

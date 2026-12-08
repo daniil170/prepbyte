@@ -1,3 +1,5 @@
+import { lazyNamedExport } from '@shared/lib/lazyComponent';
+
 export {
   createQuestion,
   isMatchingAnswer,
@@ -39,7 +41,10 @@ export {
 } from './domain/jsonVariantSchema';
 export { useVariantUploader } from './hooks/useVariantUploader';
 export { useAiVariantGenerator } from './hooks/useAiVariantGenerator';
-export { AdminVariantsPage } from './ui/AdminVariantsPage';
+export const AdminVariantsPage = lazyNamedExport(
+  () => import('./ui/AdminVariantsPage'),
+  'AdminVariantsPage'
+);
 export { AiVariantGenerator } from './ui/AiVariantGenerator';
 export { QuestionPreviewEditor } from './ui/QuestionPreviewEditor';
 export { VariantDropzone } from './ui/VariantDropzone';

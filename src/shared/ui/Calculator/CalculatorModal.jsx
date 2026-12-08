@@ -158,10 +158,21 @@ export function CalculatorModal({ isOpen, onClose }) {
 
   return (
     <div className={styles.overlay} onClick={onClose}>
-      <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+      <div
+        className={styles.modal}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Калькулятор"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className={styles.header}>
           <span className={styles.title}>🧮 Калькулятор</span>
-          <button type="button" className={styles.closeBtn} onClick={onClose}>
+          <button
+            type="button"
+            className={styles.closeBtn}
+            onClick={onClose}
+            aria-label="Закрыть калькулятор"
+          >
             ✕
           </button>
         </div>

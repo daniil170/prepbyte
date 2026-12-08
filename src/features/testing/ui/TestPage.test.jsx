@@ -217,8 +217,73 @@ describe('TestPage Integration', () => {
     expect(screen.getByText('🧮 Калькулятор')).toBeInTheDocument();
 
     // Close calculator modal
-    const closeBtn = screen.getByRole('button', { name: '✕' });
+    const closeBtn = screen.getByRole('button', {
+      name: /Закрыть калькулятор|✕/i,
+    });
     fireEvent.click(closeBtn);
     expect(screen.queryByText('🧮 Калькулятор')).not.toBeInTheDocument();
+  });
+
+  it('renders overall exam progressbar and mobile navigator bottom sheet', async () => {
+    const currentSession = createSession({
+      id: 'sess-sheet',
+      userId: 'u1',
+      questionIds: ['q-1', 'q-2'],
+      durationLimitSec: 3600,
+      now: 1700000000000,
+    });
+
+    const sessionRepo = {
+      getSessionById: vi.fn().mockResolvedValue(currentSession),
+      saveProgress: vi.fn().mockResolvedValue(),
+      finishSession: vi.fn(),
+    };
+
+    const questionRepo = {
+      getQuestionsByIds: vi.fn().mockResolvedValue(mockQuestions),
+    };
+
+    render(
+      <MemoryRouter initialEntries={['/test/sess-sheet']}>
+        <AuthProvider repository={mockAuthRepo}>
+          <TestingProvider
+            sessionRepository={sessionRepo}
+            questionRepository={questionRepo}
+            now={() => 1700000000000}
+          >
+            <Routes>
+              <Route path="/test/:sessionId" element={<TestPage />} />
+            </Routes>
+          </TestingProvider>
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText('Что такое цикл for?')).toBeInTheDocument();
+
+    const progress = screen.getByRole('progressbar', {
+      name: 'Общий прогресс экзамена',
+    });
+    expect(progress).toHaveAttribute('aria-valuenow', '0');
+    expect(progress).toHaveAttribute('aria-valuemax', '2');
+
+    const sheetTrigger = screen.getByRole('button', {
+      name: /Открыть список вопросов/i,
+    });
+    fireEvent.click(sheetTrigger);
+
+    expect(
+      screen.getByRole('dialog', { name: 'Навигатор по вопросам' })
+    ).toBeInTheDocument();
+
+    const q2Buttons = screen.getAllByRole('button', { name: /Вопрос 2/i });
+    fireEvent.click(q2Buttons[q2Buttons.length - 1]);
+
+    expect(
+      screen.queryByRole('dialog', { name: 'Навигатор по вопросам' })
+    ).not.toBeInTheDocument();
+    expect(
+      await screen.findByText('Какой оператор выбирает строки в SQL?')
+    ).toBeInTheDocument();
   });
 });

@@ -21,7 +21,9 @@
     "bank:audit": "node scripts/audit/auditBank.js",
     "auth:set-admin": "node scripts/auth/setAdminClaim.js",
     "auth:set-teacher": "node scripts/auth/setTeacherClaim.js",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:emulator-preview": "VITE_USE_FIREBASE_EMULATOR=true VITE_ALLOW_EMULATOR_IN_PREVIEW=true vite build",
+    "preview:https-emulator": "node scripts/preview/httpsEmulatorPreview.mjs"
   },
   "dependencies": {
     "@fontsource/jetbrains-mono": "^5.3.0",
@@ -36,6 +38,7 @@
     "@babel/core": "^7.29.7",
     "@eslint/js": "^9.39.5",
     "@firebase/rules-unit-testing": "^5.0.2",
+    "@playwright/test": "^1.65.2",
     "@rolldown/plugin-babel": "^0.2.3",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
@@ -54,6 +57,7 @@
     "jsdom": "^30.1.1",
     "prettier": "^3.9.9",
     "vite": "^8.3.0",
+    "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.0.2"
   }
 }

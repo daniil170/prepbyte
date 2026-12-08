@@ -4,6 +4,9 @@
   line-height: 1.6;
   color: var(--color-text);
   word-break: break-word;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -70,10 +73,12 @@
 
 .codeContainer {
   margin: 6px 0;
+  max-width: 100%;
+  min-width: 0;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background-color: var(--color-bg);
-  overflow-x: auto;
+  overflow: hidden;
 }
 
 .codeHeader {
@@ -92,7 +97,9 @@
 .pre {
   margin: 0;
   padding: 14px 16px;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   white-space: pre;
 }
 
@@ -129,9 +136,31 @@
   color: #fb7185;
 }
 
+:global([data-theme='light']) .tok_keyword {
+  color: #1d4ed8;
+}
+
+:global([data-theme='light']) .tok_string {
+  color: #047857;
+}
+
+:global([data-theme='light']) .tok_number {
+  color: #7e22ce;
+}
+
+:global([data-theme='light']) .tok_comment {
+  color: #64748b;
+}
+
+:global([data-theme='light']) .tok_tag {
+  color: #be123c;
+}
+
 .tableWrapper {
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   margin: 6px 0;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
@@ -149,6 +178,14 @@
   padding: 8px 12px;
   border-bottom: 1px solid var(--color-border);
   border-right: 1px solid var(--color-border);
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.table th {
+  background-color: var(--color-surface);
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .table th:last-child,
@@ -158,11 +195,6 @@
 
 .table tr:last-child td {
   border-bottom: none;
-}
-
-.table th {
-  background-color: var(--color-surface);
-  font-weight: 700;
 }
 
 .imageWrapper {
