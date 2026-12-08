@@ -4,8 +4,8 @@
   right: 0;
   bottom: 0;
   z-index: 80;
-  padding: 0 max(10px, env(safe-area-inset-left))
-    max(10px, env(safe-area-inset-bottom))
+  padding: 0 max(12px, env(safe-area-inset-left))
+    max(12px, env(safe-area-inset-bottom))
     max(10px, env(safe-area-inset-right));
   pointer-events: none;
 }
@@ -18,15 +18,15 @@
   gap: 2px;
   max-width: 480px;
   margin: 0 auto;
-  padding: 5px;
+  padding: 6px;
   border-radius: 9999px;
-  background: rgba(18, 18, 18, 0.86);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(22, 22, 24, 0.68);
+  backdrop-filter: blur(30px) saturate(190%);
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   box-shadow:
     0 16px 36px -8px rgba(0, 0, 0, 0.45),
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.18);
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.26);
 }
 
 :global([data-theme='light']) .navBar {

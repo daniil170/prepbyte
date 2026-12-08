@@ -402,8 +402,12 @@
 
 @media (max-width: 640px) {
   .header {
-    gap: 8px;
+    gap: 6px;
     padding: max(8px, env(safe-area-inset-top)) 10px 8px;
+    min-height: 58px;
+    background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
   }
 
   .headerLeft {
@@ -412,12 +416,14 @@
 
   .headerRight {
     gap: 6px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: flex-end;
+    min-width: 0;
   }
 
   .progressText {
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
   }
 
   .questionCard {
@@ -440,6 +446,7 @@
     padding: 8px 12px;
     font-size: 0.8125rem;
     min-height: 44px;
+    white-space: nowrap;
   }
 
   .calcButton {
@@ -463,6 +470,27 @@
   .questionHeader {
     flex-wrap: wrap;
     gap: 8px;
+  }
+
+  .headerLeft {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .homeLink {
+    flex: 0 0 auto;
+  }
+
+  .headerRight {
+    flex: 0 0 auto;
+  }
+
+  .headerRight :global(.theme-toggle-label) {
+    display: none;
+  }
+
+  .headerRight > :global(button) {
+    flex: 0 0 auto;
   }
 
   .flagButton {

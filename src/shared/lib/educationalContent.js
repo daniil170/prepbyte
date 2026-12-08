@@ -158,6 +158,13 @@ export function preprocessEducationalText(text) {
 
   let normalized = text.replace(/\r\n/g, '\n');
 
+  // Some imported DOC/PDF questions contain a literal "n" where a line
+  // break was lost (for example: "Python?n scores = ..."). Recover the
+  // boundary before applying the fenced-code recovery below.
+  normalized = normalized
+    .replace(/\?n(?=\s*(?:scores\s*=|[A-Za-z_]\w*\s*=|print\s*\())/g, '?\n')
+    .replace(/(\})\s+(?=[A-Za-z_]\w*\s*=)/g, '$1\n');
+
   // Skip auto-splitting if fenced code blocks are already present
   if (!normalized.includes('```')) {
     // Case 1: Inline collapsed Python "Prompt? def f(n): if n <= 1: return 1 return n + f(n - 2)"
@@ -233,6 +240,21 @@ export function preprocessEducationalText(text) {
             trailingProse.length > 0 ? `\n\n${trailingProse.join('\n')}` : ''
           }`;
         }
+      }
+
+      // Case 3: imported Python snippets collapsed onto one line after the
+      // prompt. Keep the prompt as prose and make the executable suffix a
+      // readable code block.
+      const inlinePythonMatch = normalized.match(
+        /^([\s\S]*?[?:.])\s*((?:[A-Za-z_]\w*\s*=|print\s*\()[\s\S]+)$/
+      );
+      if (inlinePythonMatch && /\b(?:print|\.get\s*\(|\[.*?\]\s*[+\-*/]?=)/.test(inlinePythonMatch[2])) {
+        const promptPart = inlinePythonMatch[1].trim();
+        const codePart = inlinePythonMatch[2]
+          .replace(/\s+(?=[A-Za-z_]\w*\s*=)/g, '\n')
+          .replace(/\s+(?=print\s*\()/g, '\n')
+          .trim();
+        normalized = `${promptPart}\n\`\`\`python\n${codePart}\n\`\`\``;
       }
     }
   }

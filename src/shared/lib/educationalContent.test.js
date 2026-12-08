@@ -3,6 +3,7 @@ import {
   escapeHtml,
   isSafeImageUrl,
   parseEducationalBlocks,
+  preprocessEducationalText,
   renderEducationalHtml,
 } from './educationalContent';
 
@@ -65,5 +66,15 @@ describe('educationalContent parser & safe HTML renderer', () => {
     expect(codeBlock.content).toContain('def f(n):');
     expect(codeBlock.content).toContain('if n <= 1:');
     expect(codeBlock.content).toContain('return n + f(n - 2)');
+  });
+
+  it('repairs the literal n separator used by the imported Python question', () => {
+    const repaired = preprocessEducationalText(
+      'Что выведет программа на Python?n scores = {"Алия": 42, "Данияр": 38} scores["Алия"] += 5 scores["Тимур"] = scores.get("Арман", 40) print(sum(scores.values()))'
+    );
+
+    expect(repaired).toContain('```python');
+    expect(repaired).toContain('scores =');
+    expect(repaired).toContain('print(sum(scores.values()))');
   });
 });
