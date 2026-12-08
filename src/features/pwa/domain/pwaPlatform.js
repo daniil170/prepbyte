@@ -118,7 +118,13 @@ export function canShowInstallBanner({
  * @param {string} [params.pathname='/']
  * @returns {boolean}
  */
-export function canShowUpdateBanner({ needRefresh, pathname = '/' }) {
+export function canShowUpdateBanner({
+  needRefresh,
+  pathname = '/',
+  hasActiveExamGuard = false,
+  hasPendingDraft = false,
+}) {
   if (!needRefresh) return false;
+  if (hasActiveExamGuard || hasPendingDraft) return false;
   return !isExamOrTestRoute(pathname);
 }

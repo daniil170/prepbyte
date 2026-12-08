@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useStudentAnalytics } from '@features/analytics';
 import { isUserAdmin, isUserTeacher, useAuth } from '@features/auth';
@@ -68,9 +69,40 @@ const CORE_FEATURES = [
   },
 ];
 
+function readSummaryHint(uid) {
+  if (!uid || typeof localStorage === 'undefined') return null;
+  try {
+    return localStorage.getItem(`prepbyte_has_summary:${uid}`);
+  } catch {
+    return null;
+  }
+}
+
 export default function HomePage() {
   const { user, signOut } = useAuth();
-  const { analytics } = useStudentAnalytics();
+  const { analytics, isLoading: isAnalyticsLoading } = useStudentAnalytics();
+  const uid = user ? user.id || user.uid : null;
+  const cachedSummaryHint = readSummaryHint(uid);
+  const hasCompletedAttempts = Boolean(analytics?.hasCompletedAttempts);
+  const showSummarySkeleton =
+    Boolean(uid) &&
+    isAnalyticsLoading &&
+    cachedSummaryHint !== '0' &&
+    !hasCompletedAttempts;
+
+  useEffect(() => {
+    if (!uid || isAnalyticsLoading || typeof localStorage === 'undefined') {
+      return;
+    }
+    try {
+      localStorage.setItem(
+        `prepbyte_has_summary:${uid}`,
+        hasCompletedAttempts ? '1' : '0'
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }, [uid, isAnalyticsLoading, hasCompletedAttempts]);
   const isAdmin =
     (import.meta.env?.DEV && import.meta.env?.VITE_ADMIN_ALL === 'true') ||
     isUserAdmin(user, import.meta.env?.VITE_ADMIN_EMAILS || '');
@@ -194,7 +226,33 @@ export default function HomePage() {
         </section>
 
         {/* Student Quick Progress Summary */}
-        {analytics?.hasCompletedAttempts ? (
+        {showSummarySkeleton ? (
+          <section
+            className={styles.studentSummarySection}
+            aria-label="Загрузка вашего прогресса по пробникам"
+          >
+            <div className={styles.sectionHeading}>
+              <h2 className={styles.sectionTitle}>Мой прогресс</h2>
+              <p className={styles.sectionSubtitle}>
+                Быстрый обзор последних результатов, слабых тем и работы над
+                ошибками.
+              </p>
+            </div>
+            <div className={styles.studentSummaryGrid}>
+              {[0, 1, 2, 3].map((idx) => (
+                <div
+                  key={idx}
+                  className={styles.summarySkeletonCard}
+                  aria-hidden="true"
+                >
+                  <div className={styles.summarySkeletonBar} />
+                  <div className={styles.summarySkeletonValue} />
+                  <div className={styles.summarySkeletonBar} />
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : analytics?.hasCompletedAttempts ? (
           <section
             className={styles.studentSummarySection}
             aria-label="Ваш прогресс по пробникам"

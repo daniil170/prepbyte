@@ -5,4 +5,7 @@ export {
   clearLocalAttemptDraft,
   clearUserAttemptDrafts,
   clearAllAttemptDrafts,
+  setActiveExamGuard,
+  hasActiveExamGuard,
+  hasPendingAttemptDraft,
 } from '@shared/lib/attemptDraftStorage';

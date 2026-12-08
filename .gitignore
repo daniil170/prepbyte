@@ -48,6 +48,7 @@ Thumbs.db
 *serviceaccount*.json
 serviceAccountKey.json
 *.pem
+.local-certs/
 *.p12
 *.crt
 *.key

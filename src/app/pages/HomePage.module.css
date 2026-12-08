@@ -312,6 +312,37 @@
   gap: 16px;
 }
 
+.studentSummaryGrid .metricCard {
+  min-height: 162px;
+}
+
+.summarySkeletonCard {
+  min-height: 162px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.summarySkeletonBar {
+  height: 14px;
+  width: 55%;
+  border-radius: 3px;
+  background: var(--color-border);
+  opacity: 0.55;
+}
+
+.summarySkeletonValue {
+  height: 36px;
+  width: 45%;
+  border-radius: 4px;
+  background: var(--color-border);
+  opacity: 0.4;
+}
+
 .summaryScoreRow {
   display: flex;
   align-items: baseline;

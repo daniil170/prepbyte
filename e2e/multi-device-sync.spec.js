@@ -97,8 +97,10 @@ test.describe('PrepByte Multi-Device Sync & Conflict Resolution E2E', () => {
     const errors = [];
     for (const p of [pageA, pageB]) {
       p.on('pageerror', (err) => {
+        const msg = String(err.message || '');
         if (
-          !String(err.message || '').includes('google.firestore.v1.Firestore')
+          !msg.includes('google.firestore.v1.Firestore') &&
+          !msg.includes('127.0.0.1:8080')
         ) {
           errors.push(err.message);
         }
@@ -182,14 +184,58 @@ test.describe('PrepByte Multi-Device Sync & Conflict Resolution E2E', () => {
       const conflictBanner = pageA.getByTestId('sync-conflict-banner');
       await expect(conflictBanner).toBeVisible({ timeout: 15_000 });
 
-      // Resolve conflict on Device A by accepting server version from Device B
+      // Resolve conflict #1 on Device A by accepting server version from Device B
       await pageA.getByRole('button', { name: /Принять с сервера/i }).click();
       await expect(conflictBanner).toBeHidden();
       await expect(
         pageA.getByRole('button', { name: /Открыть список вопросов \(3 из/i })
       ).toBeVisible({ timeout: 10_000 });
 
-      // 7. Disconnect internet on Device A, answer Question 4 offline, verify zero answer loss after reconnect & reload
+      // 6b. Conflict #2: Device A edits Q4 offline while Device B edits Q5 online -> Device A resolves by keeping LOCAL ("Оставить текущие")
+      await contextA.setOffline(true);
+      await pageA.evaluate(() => window.dispatchEvent(new Event('offline')));
+      await expect(
+        pageA.getByText('Нет подключения', { exact: true })
+      ).toBeVisible();
+      await pageA
+        .getByRole('button', { name: /Открыть список вопросов/i })
+        .click();
+      await pageA.getByRole('button', { name: /^Вопрос 4\b/i }).click();
+      await selectAnswerOption(pageA, 1);
+
+      await pageB.getByRole('button', { name: /^Вопрос 5\b/i }).click();
+      await selectAnswerOption(pageB, 0);
+      await expect(pageB.getByText('Сохранено')).toBeVisible({
+        timeout: 10_000,
+      });
+
+      await contextA.setOffline(false);
+      await pageA.waitForTimeout(150);
+      await pageA.evaluate(() => window.dispatchEvent(new Event('online')));
+      await expect(conflictBanner).toBeVisible({ timeout: 15_000 });
+      await pageA.getByRole('button', { name: /Оставить текущие/i }).click();
+      await expect(conflictBanner).toBeHidden();
+      await expect(pageA.getByText('Сохранено')).toBeVisible({
+        timeout: 15_000,
+      });
+      await expect(
+        pageB.getByRole('button', { name: /Вопрос 4, отвечен/i })
+      ).toBeVisible({ timeout: 15_000 });
+
+      // 7. Temporary navigate away from exam -> active exam guard stays active, returning preserves answers
+      await pageA.getByRole('link', { name: /PrepByte/i }).click();
+      await expect(pageA).toHaveURL(/\/$/, { timeout: 15_000 });
+      const activeGuard = await pageA.evaluate(() =>
+        sessionStorage.getItem('prepbyte_active_exam_guard')
+      );
+      expect(activeGuard).toBe(sessionId);
+
+      await pageA.goto(testUrl, { waitUntil: 'domcontentloaded' });
+      await expect(
+        pageA.getByRole('button', { name: /Открыть список вопросов \(4 из/i })
+      ).toBeVisible({ timeout: 15_000 });
+
+      // 8. Disconnect internet on Device A, answer Question 5 offline, verify zero answer loss after reconnect & reload
       await contextA.setOffline(true);
       await pageA.evaluate(() => window.dispatchEvent(new Event('offline')));
       await expect(
@@ -199,13 +245,13 @@ test.describe('PrepByte Multi-Device Sync & Conflict Resolution E2E', () => {
       await pageA
         .getByRole('button', { name: /Открыть список вопросов/i })
         .click();
-      await pageA.getByRole('button', { name: /^Вопрос 4\b/i }).click();
+      await pageA.getByRole('button', { name: /^Вопрос 5\b/i }).click();
       await selectAnswerOption(pageA, 0);
       await expect(
-        pageA.getByRole('button', { name: /Открыть список вопросов \(4 из/i })
+        pageA.getByRole('button', { name: /Открыть список вопросов \(5 из/i })
       ).toBeVisible();
 
-      // 8. Reconnect Device A -> autosave flushes offline answer to Firestore
+      // Reconnect Device A -> autosave flushes offline answer to Firestore
       await contextA.setOffline(false);
       await pageA.waitForTimeout(150);
       await pageA.evaluate(() => window.dispatchEvent(new Event('online')));
@@ -213,12 +259,12 @@ test.describe('PrepByte Multi-Device Sync & Conflict Resolution E2E', () => {
         timeout: 15_000,
       });
 
-      // 9. Reload Device A and verify all 4 answers persisted (zero loss)
+      // 9. Reload Device A and verify all 5 answers persisted (zero loss)
       await pageA.reload({ waitUntil: 'domcontentloaded' });
       await expect(
-        pageA.getByRole('button', { name: /Открыть список вопросов \(4 из/i })
+        pageA.getByRole('button', { name: /Открыть список вопросов \(5 из/i })
       ).toBeVisible({ timeout: 15_000 });
-      await expect(summaryB).toContainText(/Отвечено:\s*4/, {
+      await expect(summaryB).toContainText(/Отвечено:\s*5/, {
         timeout: 15_000,
       });
 

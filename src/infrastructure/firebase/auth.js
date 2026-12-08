@@ -1,15 +1,19 @@
 import { getAuth, connectAuthEmulator } from 'firebase/auth';
 import { firebaseApp } from './firebaseApp';
+import {
+  getEmulatorHost,
+  isHttpsOrigin,
+  shouldUseFirebaseEmulator,
+} from './emulatorEnv';
 
 export const auth = getAuth(firebaseApp);
 
-if (
-  typeof window !== 'undefined' &&
-  import.meta.env?.DEV &&
-  import.meta.env?.VITE_USE_FIREBASE_EMULATOR === 'true'
-) {
+if (shouldUseFirebaseEmulator()) {
   try {
-    connectAuthEmulator(auth, 'http://127.0.0.1:9099', {
+    const authEmulatorUrl = isHttpsOrigin()
+      ? window.location.origin
+      : `http://${getEmulatorHost()}:9099`;
+    connectAuthEmulator(auth, authEmulatorUrl, {
       disableWarnings: true,
     });
   } catch {

@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  hasActiveExamGuard,
+  hasPendingAttemptDraft,
+} from '@shared/lib/attemptDraftStorage';
+import {
   PWA_INSTALL_DISMISSED_KEY,
   getInstallPlatformHint,
+  isExamOrTestRoute,
   isIosSafari,
   isStandaloneMode,
 } from '../domain/pwaPlatform';
@@ -163,12 +168,23 @@ export function PwaProvider({ children }) {
   const closeIosGuide = useCallback(() => setIsIosGuideOpen(false), []);
 
   const applyUpdate = useCallback(async () => {
+    const pathname =
+      typeof window !== 'undefined' ? window.location.pathname : '/';
+    if (
+      isExamOrTestRoute(pathname) ||
+      hasActiveExamGuard() ||
+      hasPendingAttemptDraft()
+    ) {
+      return false;
+    }
+
     if (typeof updateSwRef.current === 'function') {
       await updateSwRef.current(true);
     } else if (typeof window !== 'undefined') {
       window.location.reload();
     }
     setNeedRefresh(false);
+    return true;
   }, []);
 
   const dismissUpdate = useCallback(() => {

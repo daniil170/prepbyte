@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@features/auth';
+import { setActiveExamGuard } from '../data/localAttemptStorage';
 import { finishSession, isExpired } from '../domain/testSession';
 import { useTestingDependencies } from './useTestingDependencies';
 
@@ -41,11 +42,13 @@ export function useActiveSession() {
         if (isCancelled) return;
 
         if (!session) {
+          setActiveExamGuard(null);
           setActiveSession(null);
           return;
         }
 
         if (session.status === 'in_progress' && isExpired(session, now)) {
+          setActiveExamGuard(null);
           let serverPersisted = false;
           if (typeof submitExamSession === 'function') {
             try {
@@ -72,6 +75,7 @@ export function useActiveSession() {
         }
 
         if (!isCancelled) {
+          setActiveExamGuard(session.id);
           setActiveSession(session);
         }
       } catch {

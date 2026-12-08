@@ -618,4 +618,116 @@ describe('useTestSession', () => {
     expect(result.current.syncConflict.remoteSession.revision).toBe(4);
     onLineSpy.mockRestore();
   });
+
+  it('surfaces atomic revision-conflict from saveProgress without overwriting and passes forceOverwrite on resolveConflict("local")', async () => {
+    localStorage.clear();
+    sessionStorage.clear();
+    const session = {
+      ...createSession({
+        id: 'sess-atomic',
+        userId: 'u1',
+        questionIds: ['q-1', 'q-2'],
+        durationLimitSec: 3600,
+        now: currentTime,
+      }),
+      revision: 2,
+    };
+
+    const conflictErr = new Error('Конфликт ревизий');
+    conflictErr.code = 'revision-conflict';
+    conflictErr.remoteSession = {
+      ...session,
+      answers: { 'q-1': [1] },
+      revision: 3,
+      lastUpdatedByClientId: 'other-device',
+    };
+
+    const sessionRepo = {
+      supportsAtomicSave: true,
+      getSessionById: vi.fn().mockResolvedValue(session),
+      saveProgress: vi
+        .fn()
+        .mockRejectedValueOnce(conflictErr)
+        .mockResolvedValueOnce(4),
+      finishSession: vi.fn().mockResolvedValue(undefined),
+    };
+
+    const wrapper = createWrapper({ sessionRepo });
+    const { result } = renderHook(() => useTestSession('sess-atomic'), {
+      wrapper,
+    });
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    // Local edit -> debounced save hits atomic conflict in transaction
+    act(() => {
+      result.current.actions.select(0);
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(800);
+      await Promise.resolve();
+    });
+
+    expect(result.current.syncConflict).not.toBeNull();
+    expect(result.current.syncConflict.remoteSession.revision).toBe(3);
+
+    // Choose 'local' -> forceOverwrite: true persists local answer
+    await act(async () => {
+      result.current.actions.resolveConflict('local');
+      await Promise.resolve();
+    });
+
+    expect(result.current.syncConflict).toBeNull();
+    expect(sessionRepo.saveProgress).toHaveBeenLastCalledWith(
+      expect.objectContaining({ answers: { 'q-1': [0] } }),
+      expect.objectContaining({ forceOverwrite: true })
+    );
+    expect(result.current.saveState).toBe('saved');
+    sessionStorage.clear();
+  });
+
+  it('flushes pending answer on unmount while preserving active exam guard', async () => {
+    localStorage.clear();
+    sessionStorage.clear();
+    const session = createSession({
+      id: 'sess-unmount-flush',
+      userId: 'u1',
+      questionIds: ['q-1'],
+      durationLimitSec: 3600,
+      now: currentTime,
+    });
+
+    const sessionRepo = {
+      getSessionById: vi.fn().mockResolvedValue(session),
+      saveProgress: vi.fn().mockResolvedValue(undefined),
+      finishSession: vi.fn().mockResolvedValue(undefined),
+    };
+
+    const wrapper = createWrapper({ sessionRepo });
+    const { result, unmount } = renderHook(
+      () => useTestSession('sess-unmount-flush'),
+      { wrapper }
+    );
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    act(() => {
+      result.current.actions.select(0);
+    });
+    expect(sessionStorage.getItem('prepbyte_active_exam_guard')).toBe(
+      'sess-unmount-flush'
+    );
+
+    unmount();
+
+    expect(sessionRepo.saveProgress).toHaveBeenCalledTimes(1);
+    expect(sessionStorage.getItem('prepbyte_active_exam_guard')).toBe(
+      'sess-unmount-flush'
+    );
+    sessionStorage.clear();
+  });
 });

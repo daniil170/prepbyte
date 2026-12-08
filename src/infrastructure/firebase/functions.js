@@ -1,15 +1,21 @@
 import { getFunctions, connectFunctionsEmulator } from 'firebase/functions';
 import { firebaseApp } from './firebaseApp';
+import {
+  getEmulatorHost,
+  isHttpsOrigin,
+  shouldUseFirebaseEmulator,
+} from './emulatorEnv';
 
-export const functions = getFunctions(firebaseApp, 'us-central1');
+const useEmulator = shouldUseFirebaseEmulator();
 
-if (
-  typeof window !== 'undefined' &&
-  import.meta.env?.DEV &&
-  import.meta.env?.VITE_USE_FIREBASE_EMULATOR === 'true'
-) {
+export const functions =
+  useEmulator && isHttpsOrigin()
+    ? getFunctions(firebaseApp, `${window.location.origin}/__emu_fn`)
+    : getFunctions(firebaseApp, 'us-central1');
+
+if (useEmulator && !isHttpsOrigin()) {
   try {
-    connectFunctionsEmulator(functions, '127.0.0.1', 5001);
+    connectFunctionsEmulator(functions, getEmulatorHost(), 5001);
   } catch {
     // safe fallback if already connected
   }

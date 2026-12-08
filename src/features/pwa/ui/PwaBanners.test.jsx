@@ -43,12 +43,25 @@ describe('PwaBanners', () => {
     expect(applyUpdate).toHaveBeenCalledTimes(1);
   });
 
-  it('defers SW update banner during active test and exam routes', () => {
+  it('defers SW update banner during active test and exam routes and when temporarily away with active exam or pending draft', () => {
     renderWithPwa({ ...basePwa, needRefresh: true }, '/test/sess-1');
     expect(screen.queryByTestId('pwa-update-banner')).not.toBeInTheDocument();
 
     renderWithPwa({ ...basePwa, needRefresh: true }, '/exam/exam-1/play');
     expect(screen.queryByTestId('pwa-update-banner')).not.toBeInTheDocument();
+
+    sessionStorage.setItem('prepbyte_active_exam_guard', 'sess-1');
+    renderWithPwa({ ...basePwa, needRefresh: true }, '/analytics');
+    expect(screen.queryByTestId('pwa-update-banner')).not.toBeInTheDocument();
+    sessionStorage.clear();
+
+    localStorage.setItem(
+      'prepbyte_attempt_draft:u1:sess-1',
+      JSON.stringify({ userId: 'u1', sessionId: 'sess-1', pendingSync: true })
+    );
+    renderWithPwa({ ...basePwa, needRefresh: true }, '/');
+    expect(screen.queryByTestId('pwa-update-banner')).not.toBeInTheDocument();
+    localStorage.clear();
   });
 
   it('shows install prompt when native prompt is available on non-exam route', () => {

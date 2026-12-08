@@ -7,6 +7,7 @@ import {
   getClientSessionId,
   loadLocalAttemptDraft,
   saveLocalAttemptDraft,
+  setActiveExamGuard,
 } from '../data/localAttemptStorage';
 import {
   finishSession as domainFinishSession,
@@ -59,6 +60,7 @@ export function useTestSession(sessionId) {
   const syncConflictRef = useRef(null);
   const knownServerRevisionRef = useRef(0);
   const needsReconnectCheckRef = useRef(false);
+  const forceOverwriteRef = useRef(false);
   const clientIdRef = useRef(getClientSessionId());
   const activeDurationRef = useRef(0);
   const questionTimingsRef = useRef({});
@@ -129,6 +131,7 @@ export function useTestSession(sessionId) {
               setSession(latestRemote);
               syncConflictRef.current = null;
               setSyncConflict(null);
+              setActiveExamGuard(null);
               if (currentUserId) {
                 clearLocalAttemptDraft(currentUserId, latestRemote.id);
               }
@@ -160,10 +163,19 @@ export function useTestSession(sessionId) {
           activeDurationSec: activeDurationRef.current,
         };
 
-        await sessionRepository.saveProgress(sessionToPersist);
+        const forceOverwrite = forceOverwriteRef.current;
+        const savedRev = sessionRepository.supportsAtomicSave
+          ? await sessionRepository.saveProgress(sessionToPersist, {
+              expectedBaseRevision: knownServerRevisionRef.current,
+              forceOverwrite,
+            })
+          : await sessionRepository.saveProgress(sessionToPersist);
+        forceOverwriteRef.current = false;
+        const authoritativeRev =
+          typeof savedRev === 'number' ? savedRev : nextRevision;
         knownServerRevisionRef.current = Math.max(
           knownServerRevisionRef.current,
-          nextRevision
+          authoritativeRev
         );
 
         // Guard against stale response overwriting a newer version
@@ -176,7 +188,29 @@ export function useTestSession(sessionId) {
             setSaveState('saved');
           }
         }
-      } catch {
+      } catch (err) {
+        if (err?.code === 'revision-conflict' && err.remoteSession) {
+          forceOverwriteRef.current = false;
+          const conflict = { remoteSession: err.remoteSession };
+          syncConflictRef.current = conflict;
+          setSyncConflict(conflict);
+          persistDraftLocally(currentSession, true);
+          setSaveState('pending');
+          return;
+        }
+        if (err?.code === 'session-not-active' && err.remoteSession) {
+          forceOverwriteRef.current = false;
+          sessionRef.current = err.remoteSession;
+          setSession(err.remoteSession);
+          syncConflictRef.current = null;
+          setSyncConflict(null);
+          setActiveExamGuard(null);
+          if (currentUserId) {
+            clearLocalAttemptDraft(currentUserId, err.remoteSession.id);
+          }
+          setSaveState('saved');
+          return;
+        }
         needsReconnectCheckRef.current = true;
         persistDraftLocally(currentSession, true);
         setSaveState(isBrowserOnline() ? 'error' : 'offline');
@@ -315,6 +349,7 @@ export function useTestSession(sessionId) {
       sessionRef.current = completed;
       setSession(completed);
       setSyncConflict(null);
+      setActiveExamGuard(null);
 
       if (currentUserId) {
         clearLocalAttemptDraft(currentUserId, current.id);
@@ -543,6 +578,9 @@ export function useTestSession(sessionId) {
           }
         }
 
+        setActiveExamGuard(
+          loadedSession.status === 'in_progress' ? loadedSession.id : null
+        );
         setSession(loadedSession);
         sessionRef.current = loadedSession;
         setQuestions(loadedQuestions);
@@ -610,7 +648,9 @@ export function useTestSession(sessionId) {
         ) {
           sessionRef.current = remoteSession;
           setSession(remoteSession);
+          syncConflictRef.current = null;
           setSyncConflict(null);
+          setActiveExamGuard(null);
           if (currentUserId) {
             clearLocalAttemptDraft(currentUserId, remoteSession.id);
           }
@@ -699,8 +739,10 @@ export function useTestSession(sessionId) {
           persistDraftLocally(bumped, true);
         }
         versionRef.current = nextRev;
-        knownServerRevisionRef.current = Number(syncConflict.remoteSession.revision) || 0;
+        knownServerRevisionRef.current =
+          Number(syncConflict.remoteSession.revision) || 0;
         needsReconnectCheckRef.current = false;
+        forceOverwriteRef.current = true;
         syncConflictRef.current = null;
         setSyncConflict(null);
         setSaveState('pending');
@@ -720,13 +762,18 @@ export function useTestSession(sessionId) {
       ) {
         persistDraftLocally(sessionRef.current, true);
         if (isBrowserOnline() && !syncConflictRef.current) {
-          sessionRepository
-            .saveProgress({
-              ...sessionRef.current,
-              questionTimings: { ...questionTimingsRef.current },
-              activeDurationSec: activeDurationRef.current,
-            })
-            .catch(() => {});
+          const payload = {
+            ...sessionRef.current,
+            questionTimings: { ...questionTimingsRef.current },
+            activeDurationSec: activeDurationRef.current,
+          };
+          const savePromise = sessionRepository.supportsAtomicSave
+            ? sessionRepository.saveProgress(payload, {
+                expectedBaseRevision: knownServerRevisionRef.current,
+                forceOverwrite: forceOverwriteRef.current,
+              })
+            : sessionRepository.saveProgress(payload);
+          savePromise.catch(() => {});
         }
       }
     };
@@ -767,6 +814,7 @@ export function useTestSession(sessionId) {
     document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
+      handleFlush();
       window.removeEventListener('pagehide', handleFlush);
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);

@@ -1,5 +1,48 @@
 const DRAFT_KEY_PREFIX = 'prepbyte_attempt_draft:';
 const CLIENT_ID_KEY = 'prepbyte_client_session_id';
+const ACTIVE_EXAM_GUARD_KEY = 'prepbyte_active_exam_guard';
+
+export function setActiveExamGuard(sessionId) {
+  if (typeof sessionStorage === 'undefined') return;
+  try {
+    if (sessionId && typeof sessionId === 'string') {
+      sessionStorage.setItem(ACTIVE_EXAM_GUARD_KEY, sessionId);
+    } else {
+      sessionStorage.removeItem(ACTIVE_EXAM_GUARD_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function hasActiveExamGuard() {
+  if (typeof sessionStorage === 'undefined') return false;
+  try {
+    return Boolean(sessionStorage.getItem(ACTIVE_EXAM_GUARD_KEY));
+  } catch {
+    return false;
+  }
+}
+
+export function hasPendingAttemptDraft() {
+  if (typeof localStorage === 'undefined') return false;
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(DRAFT_KEY_PREFIX)) {
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.pendingSync) {
+          return true;
+        }
+      }
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
 
 function buildDraftKey(userId, sessionId) {
   return `${DRAFT_KEY_PREFIX}${userId}:${sessionId}`;

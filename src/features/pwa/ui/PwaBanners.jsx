@@ -1,4 +1,8 @@
 import {
+  hasActiveExamGuard,
+  hasPendingAttemptDraft,
+} from '@shared/lib/attemptDraftStorage';
+import {
   canShowInstallBanner,
   canShowUpdateBanner,
 } from '../domain/pwaPlatform';
@@ -98,6 +102,9 @@ export function PwaBanners({ pathname = '/' }) {
     dismissUpdate,
   } = usePwaStatus();
 
+  const activeExamGuard = hasActiveExamGuard();
+  const pendingDraft = hasPendingAttemptDraft();
+
   const showInstall = canShowInstallBanner({
     isInstalled,
     isDismissed: isInstallDismissed,
@@ -109,6 +116,8 @@ export function PwaBanners({ pathname = '/' }) {
   const showUpdate = canShowUpdateBanner({
     needRefresh,
     pathname,
+    hasActiveExamGuard: activeExamGuard,
+    hasPendingDraft: pendingDraft,
   });
 
   return (

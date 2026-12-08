@@ -62,7 +62,16 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         cleanupOutdatedCaches: true,
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/__\/auth/, /^\/api/],
+        navigateFallbackDenylist: [
+          /^\/__\/auth/,
+          /^\/api/,
+          /^\/__emu_fn/,
+          /^\/identitytoolkit\.googleapis\.com/,
+          /^\/securetoken\.googleapis\.com/,
+          /^\/google\.firestore\.v1\.Firestore/,
+          /^\/v1\/projects/,
+          /^\/emulator\//,
+        ],
         runtimeCaching: [
           {
             urlPattern: ({ url }) =>
@@ -70,7 +79,13 @@ export default defineConfig({
               url.hostname.includes('identitytoolkit.googleapis.com') ||
               url.hostname.includes('securetoken.googleapis.com') ||
               url.hostname.includes('cloudfunctions.net') ||
-              url.hostname.includes('generativelanguage.googleapis.com'),
+              url.hostname.includes('generativelanguage.googleapis.com') ||
+              url.pathname.startsWith('/__emu_fn') ||
+              url.pathname.startsWith('/identitytoolkit.googleapis.com') ||
+              url.pathname.startsWith('/securetoken.googleapis.com') ||
+              url.pathname.startsWith('/google.firestore.v1.Firestore') ||
+              url.pathname.startsWith('/v1/projects') ||
+              url.pathname.startsWith('/emulator/'),
             handler: 'NetworkOnly',
           },
         ],
