@@ -2,7 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateQuestion } from '../../src/features/question-bank/domain/questionValidation.js';
+import { validateVariantPayload } from '../../src/features/question-bank/domain/variantValidation.js';
 import { TOPICS } from '../../src/features/question-bank/domain/topics.js';
+import { getQuestionType } from '#scoring-core';
 import { SEED_QUESTIONS } from './questions/index.js';
 
 const BATCH_SIZE = 500;
@@ -107,7 +109,7 @@ export async function importVariant({
     .filter((q) => q && q.id && existingIdSet.has(q.id))
     .map((q) => q.id);
 
-  // Step 3: Domain validation with validateQuestion
+  // Step 3: Domain validation with validateQuestion & validateVariantPayload
   const validationErrors = [];
   questions.forEach((q, index) => {
     const errors = validateQuestion(q);
@@ -120,11 +122,19 @@ export async function importVariant({
     }
   });
 
+  const variantValidation =
+    validationErrors.length === 0 && duplicateIdsInVariant.length === 0
+      ? validateVariantPayload(
+          Array.isArray(payload) ? questions : { ...payload, questions }
+        )
+      : { isValid: true, errors: [], warnings: [] };
+
   // If any errors exist, output details and abort
   if (
     duplicateIdsInVariant.length > 0 ||
     conflictIdsWithExisting.length > 0 ||
-    validationErrors.length > 0
+    validationErrors.length > 0 ||
+    !variantValidation.isValid
   ) {
     console.error('\n[IMPORT ERROR] Валидация варианта не пройдена:');
     if (duplicateIdsInVariant.length > 0) {
@@ -144,11 +154,16 @@ export async function importVariant({
         errors.forEach((err) => console.error(`        * ${err}`));
       });
     }
+    if (variantValidation.errors?.length > 0) {
+      console.error('\n  Ошибки структуры варианта:');
+      variantValidation.errors.forEach((err) => console.error(`    - ${err}`));
+    }
 
     const err = new Error('Ошибка валидации заданий варианта');
     err.duplicateIdsInVariant = duplicateIdsInVariant;
     err.conflictIdsWithExisting = conflictIdsWithExisting;
     err.validationErrors = validationErrors;
+    err.variantErrors = variantValidation.errors || [];
     throw err;
   }
 
@@ -163,17 +178,37 @@ export async function importVariant({
     return acc;
   }, {});
 
-  const singleAnswerCount = questions.filter(
-    (q) => q.correctAnswers.length === 1
-  ).length;
-  const multiAnswerCount = questions.filter(
-    (q) => q.correctAnswers.length > 1
-  ).length;
+  let standaloneSingleCount = 0;
+  let contextCount = 0;
+  let matchingCount = 0;
+  let strictMultipleCount = 0;
+
+  for (const q of questions) {
+    const qType = getQuestionType(q);
+    if (qType === 'matching') {
+      matchingCount += 1;
+    } else if (qType === 'multiple') {
+      strictMultipleCount += 1;
+    } else if (qType === 'context') {
+      contextCount += 1;
+    } else {
+      standaloneSingleCount += 1;
+    }
+  }
+
+  const singleAnswerCount = standaloneSingleCount + contextCount;
+  const multiAnswerCount = matchingCount + strictMultipleCount;
+  const totalPoints = singleAnswerCount * 1 + multiAnswerCount * 2;
 
   const breakdown = {
     total: questions.length,
+    totalPoints,
     singleAnswerCount,
     multiAnswerCount,
+    standaloneSingleCount,
+    contextCount,
+    matchingCount,
+    strictMultipleCount,
     difficultyCounts,
     topicCounts,
   };
@@ -194,9 +229,13 @@ export async function importVariant({
     `Режим: ${isDryRun ? 'DRY-RUN (проверка без записи)' : 'PRODUCTION / LIVE'}\n`
   );
 
-  console.log(`Всего заданий: ${questions.length}`);
-  console.log(`  - Одиночный выбор (1 балл): ${singleAnswerCount}`);
-  console.log(`  - Множественный выбор (2 балла): ${multiAnswerCount}`);
+  console.log(`Всего заданий: ${questions.length} (максимум ${totalPoints} баллов)`);
+  console.log(
+    `  - Часть 1 (1 балл): ${singleAnswerCount} (single=${standaloneSingleCount}, context=${contextCount})`
+  );
+  console.log(
+    `  - Часть 2 (2 балла): ${multiAnswerCount} (matching=${matchingCount}, multiple=${strictMultipleCount})`
+  );
   console.log(
     `  - Сложность: easy=${difficultyCounts.easy || 0}, medium=${difficultyCounts.medium || 0}, hard=${difficultyCounts.hard || 0}`
   );
@@ -249,13 +288,93 @@ export async function importVariant({
     `\nЗапись ${questions.length} заданий в коллекцию "${collectionName}" пакетами по ${BATCH_SIZE}...`
   );
 
+  const now = Date.now();
+  if (collectionName === 'questions' && variantMeta.variantId) {
+    await db
+      .collection('variants')
+      .doc(variantMeta.variantId)
+      .set(
+        {
+          variantId: variantMeta.variantId,
+          title: variantMeta.title || variantMeta.variantId,
+          createdAt: payload.createdAt || new Date().toISOString(),
+          questionCount: questions.length,
+          maxPoints: totalPoints,
+          singleChoiceCount: standaloneSingleCount,
+          contextCount,
+          matchingCount,
+          multiChoiceCount: strictMultipleCount,
+          isCanonical: true,
+          updatedAt: now,
+        },
+        { merge: true }
+      );
+  }
+
   for (let i = 0; i < questions.length; i += BATCH_SIZE) {
     const chunk = questions.slice(i, i + BATCH_SIZE);
     const batch = db.batch();
 
-    chunk.forEach((question) => {
+    chunk.forEach((question, idx) => {
       const docRef = collectionRef.doc(question.id);
-      batch.set(docRef, question);
+      if (collectionName !== 'questions') {
+        batch.set(docRef, question);
+        return;
+      }
+
+      const qType = getQuestionType(question);
+      const points = qType === 'matching' || qType === 'multiple' ? 2 : 1;
+      const publicDoc = {
+        topic: question.topic,
+        type: qType,
+        questionText: question.questionText,
+        options: Array.isArray(question.options) ? [...question.options] : [],
+        multiple: qType === 'multiple',
+        difficulty: question.difficulty || 'medium',
+        points,
+        maxPoints: points,
+        number: question.number || i + idx + 1,
+        version: question.version || 1,
+        status: question.status || 'active',
+        ...(question.source ? { source: question.source } : {}),
+        ...(variantMeta.variantId
+          ? {
+              variantId: variantMeta.variantId,
+              variantSlug: variantMeta.variantId,
+            }
+          : {}),
+        ...(question.matching ? { matching: question.matching } : {}),
+        ...(question.contextId ? { contextId: question.contextId } : {}),
+        ...(question.contextTitle
+          ? { contextTitle: question.contextTitle }
+          : {}),
+        ...(question.contextText ? { contextText: question.contextText } : {}),
+        ...(typeof question.contextOrder === 'number'
+          ? { contextOrder: question.contextOrder }
+          : {}),
+        createdBy: question.createdBy || 'admin_import',
+        updatedAt: now,
+      };
+      batch.set(docRef, publicDoc, { merge: true });
+
+      const answerRef = db.collection('question_answers').doc(question.id);
+      batch.set(
+        answerRef,
+        {
+          questionId: question.id,
+          correctAnswers: Array.isArray(question.correctAnswers)
+            ? [...question.correctAnswers]
+            : [],
+          ...(question.correctMatches
+            ? { correctMatches: { ...question.correctMatches } }
+            : {}),
+          explanation: question.explanation || '',
+          version: question.version || 1,
+          createdBy: question.createdBy || 'admin_import',
+          updatedAt: now,
+        },
+        { merge: true }
+      );
     });
 
     await batch.commit();

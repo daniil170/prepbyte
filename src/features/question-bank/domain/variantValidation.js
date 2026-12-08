@@ -1,5 +1,5 @@
-import { auditQuestionQuality, validateQuestion } from './questionValidation';
-import { TOPICS } from './topics';
+import { auditQuestionQuality, validateQuestion } from './questionValidation.js';
+import { TOPICS } from './topics.js';
 import { getQuestionType } from '#scoring-core';
 
 /**
@@ -78,10 +78,12 @@ export function validateVariantPayload(payload) {
   });
 
   const contextIdsInBlock2 = new Set();
+  const questionTypes = [];
 
   questions.forEach((q, index) => {
     if (!q || typeof q !== 'object') {
       errors.push(`Задание #${index + 1}: элемент не является объектом.`);
+      questionTypes.push(null);
       return;
     }
 
@@ -108,6 +110,7 @@ export function validateVariantPayload(payload) {
     }
 
     const qType = getQuestionType(q);
+    questionTypes.push(qType);
     const points = qType === 'matching' || qType === 'multiple' ? 2 : 1;
     totalPoints += points;
 
@@ -138,7 +141,7 @@ export function validateVariantPayload(payload) {
         errors.push(
           `Задание #${index + 1} (Часть 1, 1–30): должно оцениваться в 1 балл (текущий тип: ${qType}).`
         );
-      } else if (index >= 30 && qType === 'single') {
+      } else if (index >= 30 && (qType === 'single' || qType === 'context')) {
         errors.push(
           `Задание #${index + 1} (Часть 2, 31–40): должно быть на соответствие (matching) или с множественным выбором (multiple).`
         );
@@ -152,6 +155,46 @@ export function validateVariantPayload(payload) {
     );
   }
 
+  // Enforce 25/5/5/5 block placement whenever context or matching questions are used in a 40-question variant
+  if (questions.length === 40 && (contextChoiceCount > 0 || matchingChoiceCount > 0)) {
+    questionTypes.forEach((qType, index) => {
+      const q = questions[index];
+      if (!q || !qType) return;
+
+      if (contextChoiceCount > 0) {
+        if (index < 25 && qType !== 'single') {
+          errors.push(
+            `Задание #${index + 1} (Блок 1, 1–25): должно иметь тип single (получено: ${qType}).`
+          );
+        }
+        if (index >= 25 && index < 30) {
+          if (qType !== 'context') {
+            errors.push(
+              `Задание #${index + 1} (Контекстный блок, 26–30): должно иметь тип context (получено: ${qType}).`
+            );
+          } else if (!q.contextId || !String(q.contextId).trim()) {
+            errors.push(
+              `Задание #${index + 1} (Контекстный блок, 26–30): отсутствует обязательное поле contextId.`
+            );
+          }
+        }
+      }
+
+      if (matchingChoiceCount > 0) {
+        if (index >= 30 && index < 35 && qType !== 'matching') {
+          errors.push(
+            `Задание #${index + 1} (Блок соответствия, 31–35): должно иметь тип matching (получено: ${qType}).`
+          );
+        }
+        if (index >= 35 && index < 40 && qType !== 'multiple') {
+          errors.push(
+            `Задание #${index + 1} (Блок множественного выбора, 36–40): должно иметь тип multiple (получено: ${qType}).`
+          );
+        }
+      }
+    });
+  }
+
   if (contextIdsInBlock2.size > 1) {
     errors.push(
       `Задания контекстного блока №26–30 должны принадлежать одному общему контексту (обнаружено: ${Array.from(contextIdsInBlock2).join(', ')}).`
@@ -161,6 +204,15 @@ export function validateVariantPayload(payload) {
   const coveredTopicsCount = Object.values(topicCounts).filter(
     (count) => count > 0
   ).length;
+
+  const isOfficial25555UNT =
+    questions.length === 40 &&
+    singleChoiceCount === 25 &&
+    contextChoiceCount === 5 &&
+    contextIdsInBlock2.size === 1 &&
+    matchingChoiceCount === 5 &&
+    multiChoiceCount === 5 &&
+    totalPoints === 50;
 
   const isStandard40UNT =
     questions.length === 40 &&
@@ -205,6 +257,7 @@ export function validateVariantPayload(payload) {
       difficultyCounts,
       coveredTopicsCount,
       isStandard40UNT,
+      isOfficial25555UNT,
     },
     questions,
     meta,

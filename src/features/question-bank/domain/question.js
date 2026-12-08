@@ -36,7 +36,9 @@ export function createQuestion(raw) {
   }
 
   const isPublicOnly =
-    !normalizedRaw || normalizedRaw.correctAnswers === undefined;
+    !normalizedRaw ||
+    (normalizedRaw.correctAnswers === undefined &&
+      normalizedRaw.correctMatches === undefined);
   const errors = isPublicOnly
     ? validatePublicQuestion(normalizedRaw)
     : validateQuestion(normalizedRaw);
@@ -74,7 +76,12 @@ export function createQuestion(raw) {
     ),
     difficulty: normalizedRaw.difficulty,
     version: normalizedRaw.version || 1,
-    status: normalizedRaw.status === 'archived' ? 'archived' : 'active',
+    status:
+      normalizedRaw.status === 'archived'
+        ? 'archived'
+        : normalizedRaw.status === 'needs-review'
+          ? 'needs-review'
+          : 'active',
     createdBy: normalizedRaw.createdBy
       ? String(normalizedRaw.createdBy).trim()
       : null,
@@ -84,6 +91,9 @@ export function createQuestion(raw) {
 
   if (typeof normalizedRaw.number === 'number') {
     base.number = normalizedRaw.number;
+  }
+  if (normalizedRaw.source) {
+    base.source = String(normalizedRaw.source).trim();
   }
 
   if (matchingInfo) {

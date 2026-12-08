@@ -178,4 +178,103 @@ describe('importVariant pipeline', () => {
       fs.unlinkSync(tempInvalid);
     }
   });
+
+  it('supports dry-run import for 25/5/5/5 variant with context, native matching, needs-review status, and original-draft source', async () => {
+    const tempOfficial = path.resolve(
+      'scripts/seed/fixtures/temp-official-25555.json'
+    );
+    const questions = [];
+    for (let i = 1; i <= 25; i++) {
+      questions.push({
+        id: `temp-25555-${i}`,
+        type: 'single',
+        topic: 'python_loops',
+        difficulty: 'easy',
+        questionText: `Single question ${i}`,
+        options: ['A', 'B', 'C', 'D'],
+        correctAnswers: [0],
+        explanation: 'Step by step.',
+        version: 1,
+        status: 'needs-review',
+        source: 'original-draft',
+      });
+    }
+    for (let i = 26; i <= 30; i++) {
+      questions.push({
+        id: `temp-25555-${i}`,
+        type: 'context',
+        contextId: 'ctx-temp-1',
+        contextText: 'Shared context.',
+        topic: 'sql_queries',
+        difficulty: 'medium',
+        questionText: `Context question ${i}`,
+        options: ['A', 'B', 'C', 'D'],
+        correctAnswers: [1],
+        explanation: 'Step by step.',
+        version: 1,
+        status: 'needs-review',
+        source: 'original-draft',
+      });
+    }
+    for (let i = 31; i <= 35; i++) {
+      questions.push({
+        id: `temp-25555-${i}`,
+        type: 'matching',
+        topic: 'network_protocols',
+        difficulty: 'medium',
+        questionText: `Matching question ${i}`,
+        matching: {
+          left: ['A', 'B'],
+          right: ['1', '2', '3', '4'],
+        },
+        correctMatches: { 0: 1, 1: 2 },
+        explanation: 'Step by step.',
+        version: 1,
+        status: 'needs-review',
+        source: 'original-draft',
+      });
+    }
+    for (let i = 36; i <= 40; i++) {
+      questions.push({
+        id: `temp-25555-${i}`,
+        type: 'multiple',
+        topic: 'security_basics',
+        difficulty: 'hard',
+        questionText: `Multiple question ${i}`,
+        options: ['A', 'B', 'C', 'D', 'E'],
+        correctAnswers: [0, 2],
+        explanation: 'Step by step.',
+        version: 1,
+        status: 'needs-review',
+        source: 'original-draft',
+      });
+    }
+
+    fs.writeFileSync(
+      tempOfficial,
+      JSON.stringify({
+        variantId: 'unt-var-2026-12-09-99',
+        title: 'Temp Official Variant',
+        questions,
+      }),
+      'utf8'
+    );
+
+    try {
+      const result = await importVariant({
+        filePath: tempOfficial,
+        isDryRun: true,
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.count).toBe(40);
+      expect(result.breakdown.totalPoints).toBe(50);
+      expect(result.breakdown.standaloneSingleCount).toBe(25);
+      expect(result.breakdown.contextCount).toBe(5);
+      expect(result.breakdown.matchingCount).toBe(5);
+      expect(result.breakdown.strictMultipleCount).toBe(5);
+    } finally {
+      fs.unlinkSync(tempOfficial);
+    }
+  });
 });

@@ -56,9 +56,19 @@ function validateCommonFields(raw, errors, { requireExplanation = true } = {}) {
 
   if (
     raw.status !== undefined &&
-    !['active', 'archived'].includes(raw.status)
+    !['active', 'archived', 'needs-review'].includes(raw.status)
   ) {
-    errors.push('Поле status должно иметь значение active или archived.');
+    errors.push(
+      'Поле status должно иметь значение active, archived или needs-review.'
+    );
+  }
+
+  if (
+    raw.source !== undefined &&
+    raw.source !== null &&
+    (typeof raw.source !== 'string' || !raw.source.trim())
+  ) {
+    errors.push('Поле source должно быть непустой строкой.');
   }
 
   if (

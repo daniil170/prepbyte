@@ -1,4 +1,8 @@
 import { TOPICS, isValidTopic } from './topics.js';
+import {
+  getQuestionType,
+  parseMatchingFromQuestion,
+} from '#scoring-core';
 
 /**
  * Expected schema format for canonical UNT mock exams:
@@ -44,83 +48,138 @@ export function validateCanonicalQuestion(q, index) {
     );
   }
 
-  // options field
-  if (!Array.isArray(q.options)) {
-    errors.push(`${prefix}: поле options должно быть массивом строк.`);
-  } else {
-    const isPart1 = qNum <= 30;
-    const isPart2 = qNum >= 31 && qNum <= 40;
+  const qType = getQuestionType(q);
+  const isNativeMatching =
+    qType === 'matching' &&
+    q.matching &&
+    Array.isArray(q.matching.left) &&
+    Array.isArray(q.matching.right);
 
-    if (isPart1 && q.options.length !== 4) {
+  if (isNativeMatching) {
+    if (qNum <= 30) {
       errors.push(
-        `${prefix} (Часть 1): должно быть ровно 4 варианта ответа (получено: ${q.options.length}).`
-      );
-    } else if (isPart2 && (q.options.length < 4 || q.options.length > 6)) {
-      errors.push(
-        `${prefix} (Часть 2): должно содержать от 4 до 6 вариантов ответа (получено: ${q.options.length}).`
+        `${prefix} (Часть 1): задание на соответствие должно находиться во второй части (№31–40).`
       );
     }
 
-    const hasEmptyOption = q.options.some(
-      (opt) => typeof opt !== 'string' || !opt.trim()
-    );
-    if (hasEmptyOption) {
+    if (q.matching.left.length < 2 || q.matching.left.length > 6) {
       errors.push(
-        `${prefix}: все варианты ответа в options должны быть непустыми строками.`
-      );
-    }
-
-    const trimmedOptions = q.options.map((opt) =>
-      typeof opt === 'string' ? opt.trim() : opt
-    );
-    const uniqueOptions = new Set(trimmedOptions);
-    if (uniqueOptions.size !== q.options.length) {
-      errors.push(
-        `${prefix}: варианты ответа в options не должны дублироваться.`
-      );
-    }
-  }
-
-  // correctAnswers field
-  if (!Array.isArray(q.correctAnswers)) {
-    errors.push(
-      `${prefix}: поле correctAnswers должно быть массивом числовых индексов.`
-    );
-  } else {
-    const isPart1 = qNum <= 30;
-    const isPart2 = qNum >= 31 && qNum <= 40;
-
-    if (isPart1 && q.correctAnswers.length !== 1) {
-      errors.push(
-        `${prefix} (Часть 1): должно быть ровно 1 правильный ответ (получено: ${q.correctAnswers.length}).`
+        `${prefix} (matching): matching.left должно содержать от 2 до 6 элементов.`
       );
     } else if (
-      isPart2 &&
-      (q.correctAnswers.length < 2 || q.correctAnswers.length > 3)
+      q.matching.left.some((item) => typeof item !== 'string' || !item.trim())
     ) {
       errors.push(
-        `${prefix} (Часть 2): должно содержать 2 или 3 правильных ответа (получено: ${q.correctAnswers.length}).`
+        `${prefix} (matching): все элементы matching.left должны быть непустыми.`
       );
     }
 
-    const uniqueAnswers = new Set(q.correctAnswers);
-    if (uniqueAnswers.size !== q.correctAnswers.length) {
+    if (q.matching.right.length < 2 || q.matching.right.length > 8) {
       errors.push(
-        `${prefix}: массив correctAnswers не должен содержать дубликатов.`
+        `${prefix} (matching): matching.right должно содержать от 2 до 8 элементов.`
+      );
+    } else if (
+      q.matching.right.some((item) => typeof item !== 'string' || !item.trim())
+    ) {
+      errors.push(
+        `${prefix} (matching): все элементы matching.right должны быть непустыми.`
       );
     }
 
-    const maxValidIndex = Array.isArray(q.options) ? q.options.length - 1 : -1;
-    for (const ansIdx of q.correctAnswers) {
-      if (
-        typeof ansIdx !== 'number' ||
-        !Number.isInteger(ansIdx) ||
-        ansIdx < 0 ||
-        ansIdx > maxValidIndex
+    const parsed = parseMatchingFromQuestion(q);
+    const matches = parsed?.correctMatches || {};
+    const allMatched = q.matching.left.every(
+      (_, i) =>
+        typeof matches[i] === 'number' &&
+        matches[i] >= 0 &&
+        matches[i] < q.matching.right.length
+    );
+    if (!allMatched) {
+      errors.push(
+        `${prefix} (matching): должно быть указано корректное сопоставление (correctMatches) для каждого элемента.`
+      );
+    }
+  } else {
+    // options field
+    if (!Array.isArray(q.options)) {
+      errors.push(`${prefix}: поле options должно быть массивом строк.`);
+    } else {
+      const isPart1 = qNum <= 30;
+      const isPart2 = qNum >= 31 && qNum <= 40;
+
+      if (isPart1 && q.options.length !== 4) {
+        errors.push(
+          `${prefix} (Часть 1): должно быть ровно 4 варианта ответа (получено: ${q.options.length}).`
+        );
+      } else if (isPart2 && (q.options.length < 4 || q.options.length > 6)) {
+        errors.push(
+          `${prefix} (Часть 2): должно содержать от 4 до 6 вариантов ответа (получено: ${q.options.length}).`
+        );
+      }
+
+      const hasEmptyOption = q.options.some(
+        (opt) => typeof opt !== 'string' || !opt.trim()
+      );
+      if (hasEmptyOption) {
+        errors.push(
+          `${prefix}: все варианты ответа в options должны быть непустыми строками.`
+        );
+      }
+
+      const trimmedOptions = q.options.map((opt) =>
+        typeof opt === 'string' ? opt.trim() : opt
+      );
+      const uniqueOptions = new Set(trimmedOptions);
+      if (uniqueOptions.size !== q.options.length) {
+        errors.push(
+          `${prefix}: варианты ответа в options не должны дублироваться.`
+        );
+      }
+    }
+
+    // correctAnswers field
+    if (!Array.isArray(q.correctAnswers)) {
+      errors.push(
+        `${prefix}: поле correctAnswers должно быть массивом числовых индексов.`
+      );
+    } else {
+      const isPart1 = qNum <= 30;
+      const isPart2 = qNum >= 31 && qNum <= 40;
+      const minMultiAnswers = q.type === 'multiple' ? 1 : 2;
+
+      if (isPart1 && q.correctAnswers.length !== 1) {
+        errors.push(
+          `${prefix} (Часть 1): должно быть ровно 1 правильный ответ (получено: ${q.correctAnswers.length}).`
+        );
+      } else if (
+        isPart2 &&
+        (q.correctAnswers.length < minMultiAnswers ||
+          q.correctAnswers.length > 3)
       ) {
         errors.push(
-          `${prefix}: индекс ${ansIdx} в correctAnswers выходит за пределы допустимого диапазона вариантов (0..${maxValidIndex}).`
+          `${prefix} (Часть 2): должно содержать 2 или 3 правильных ответа (получено: ${q.correctAnswers.length}).`
         );
+      }
+
+      const uniqueAnswers = new Set(q.correctAnswers);
+      if (uniqueAnswers.size !== q.correctAnswers.length) {
+        errors.push(
+          `${prefix}: массив correctAnswers не должен содержать дубликатов.`
+        );
+      }
+
+      const maxValidIndex = Array.isArray(q.options) ? q.options.length - 1 : -1;
+      for (const ansIdx of q.correctAnswers) {
+        if (
+          typeof ansIdx !== 'number' ||
+          !Number.isInteger(ansIdx) ||
+          ansIdx < 0 ||
+          ansIdx > maxValidIndex
+        ) {
+          errors.push(
+            `${prefix}: индекс ${ansIdx} в correctAnswers выходит за пределы допустимого диапазона вариантов (0..${maxValidIndex}).`
+          );
+        }
       }
     }
   }
@@ -246,8 +305,11 @@ export function validateCanonicalJsonVariant(payload) {
 
   const normalizedQuestions = [];
   let singleChoiceCount = 0;
+  let contextCount = 0;
+  let matchingCount = 0;
   let multiChoiceCount = 0;
   let totalPoints = 0;
+  const contextIdsInBlock2 = new Set();
 
   payload.questions.forEach((rawQ, idx) => {
     const qErrors = validateCanonicalQuestion(rawQ, idx);
@@ -258,18 +320,34 @@ export function validateCanonicalJsonVariant(payload) {
     if (rawQ && typeof rawQ === 'object') {
       const qNum = idx + 1;
       const isPart2 = qNum >= 31;
-      const isMultiple =
-        isPart2 ||
-        rawQ.type === 'multiple' ||
-        (Array.isArray(rawQ.correctAnswers) && rawQ.correctAnswers.length > 1);
+      const detectedType = getQuestionType(rawQ);
+      const qType =
+        detectedType === 'matching'
+          ? 'matching'
+          : isPart2
+            ? 'multiple'
+            : detectedType === 'context'
+              ? 'context'
+              : 'single';
 
-      const points = isMultiple ? 2 : 1;
+      const isMultiple = qType === 'multiple';
+      const points = qType === 'matching' || qType === 'multiple' ? 2 : 1;
       totalPoints += points;
-      if (isMultiple) {
+      if (qType === 'matching') {
+        matchingCount += 1;
+      } else if (qType === 'multiple') {
         multiChoiceCount += 1;
+      } else if (qType === 'context') {
+        contextCount += 1;
+        if (idx >= 25 && idx < 30 && rawQ.contextId) {
+          contextIdsInBlock2.add(String(rawQ.contextId).trim());
+        }
       } else {
         singleChoiceCount += 1;
       }
+
+      const matchingMeta =
+        qType === 'matching' ? parseMatchingFromQuestion(rawQ) : null;
 
       normalizedQuestions.push({
         id:
@@ -281,21 +359,86 @@ export function validateCanonicalJsonVariant(payload) {
         options: Array.isArray(rawQ.options)
           ? rawQ.options.map((o) => String(o).trim())
           : [],
-        correctAnswers: Array.isArray(rawQ.correctAnswers)
-          ? [...rawQ.correctAnswers]
-          : [],
+        ...(Array.isArray(rawQ.correctAnswers)
+          ? { correctAnswers: [...rawQ.correctAnswers] }
+          : qType === 'matching'
+            ? {}
+            : { correctAnswers: [] }),
+        ...(matchingMeta
+          ? {
+              matching: {
+                ...(matchingMeta.prompt ? { prompt: matchingMeta.prompt } : {}),
+                left: [...matchingMeta.left],
+                right: [...matchingMeta.right],
+              },
+              correctMatches: { ...matchingMeta.correctMatches },
+            }
+          : {}),
+        ...(rawQ.contextId ? { contextId: String(rawQ.contextId).trim() } : {}),
+        ...(rawQ.contextTitle
+          ? { contextTitle: String(rawQ.contextTitle).trim() }
+          : {}),
+        ...(rawQ.contextText ? { contextText: String(rawQ.contextText) } : {}),
+        ...(typeof rawQ.contextOrder === 'number'
+          ? { contextOrder: rawQ.contextOrder }
+          : {}),
         explanation:
           typeof rawQ.explanation === 'string' ? rawQ.explanation.trim() : '',
         topic: typeof rawQ.topic === 'string' ? rawQ.topic.trim() : '',
         difficulty: rawQ.difficulty || 'medium',
-        type: isMultiple ? 'multiple' : 'single',
+        type: qType,
         multiple: isMultiple,
         points,
         maxPoints: points,
-        version: 1,
+        version: rawQ.version || 1,
+        ...(rawQ.status ? { status: rawQ.status } : {}),
+        ...(rawQ.source ? { source: rawQ.source } : {}),
       });
     }
   });
+
+  if (
+    payload.questions.length === 40 &&
+    (contextCount > 0 || matchingCount > 0)
+  ) {
+    normalizedQuestions.forEach((q, idx) => {
+      if (contextCount > 0) {
+        if (idx < 25 && q.type !== 'single') {
+          errors.push(
+            `Задание #${idx + 1} (Блок 1, 1–25): должно иметь тип single (получено: ${q.type}).`
+          );
+        }
+        if (idx >= 25 && idx < 30) {
+          if (q.type !== 'context') {
+            errors.push(
+              `Задание #${idx + 1} (Контекстный блок, 26–30): должно иметь тип context (получено: ${q.type}).`
+            );
+          } else if (!q.contextId) {
+            errors.push(
+              `Задание #${idx + 1} (Контекстный блок, 26–30): отсутствует contextId.`
+            );
+          }
+        }
+      }
+      if (matchingCount > 0) {
+        if (idx >= 30 && idx < 35 && q.type !== 'matching') {
+          errors.push(
+            `Задание #${idx + 1} (Блок соответствия, 31–35): должно иметь тип matching (получено: ${q.type}).`
+          );
+        }
+        if (idx >= 35 && idx < 40 && q.type !== 'multiple') {
+          errors.push(
+            `Задание #${idx + 1} (Блок множественного выбора, 36–40): должно иметь тип multiple (получено: ${q.type}).`
+          );
+        }
+      }
+    });
+    if (contextIdsInBlock2.size > 1) {
+      errors.push(
+        `Задания контекстного блока №26–30 должны использовать один contextId (обнаружено: ${Array.from(contextIdsInBlock2).join(', ')}).`
+      );
+    }
+  }
 
   const topicCounts = {};
   const difficultyCounts = { easy: 0, medium: 0, hard: 0 };
@@ -317,10 +460,22 @@ export function validateCanonicalJsonVariant(payload) {
     (c) => c > 0
   ).length;
 
+  const totalSingleGroup = singleChoiceCount + contextCount;
+  const totalPart2Group = matchingCount + multiChoiceCount;
+
   const isStandard40UNT =
     normalizedQuestions.length === 40 &&
-    singleChoiceCount === 30 &&
-    multiChoiceCount === 10 &&
+    totalSingleGroup === 30 &&
+    totalPart2Group === 10 &&
+    totalPoints === 50;
+
+  const isOfficial25555UNT =
+    normalizedQuestions.length === 40 &&
+    singleChoiceCount === 25 &&
+    contextCount === 5 &&
+    contextIdsInBlock2.size === 1 &&
+    matchingCount === 5 &&
+    multiChoiceCount === 5 &&
     totalPoints === 50;
 
   return {
@@ -329,12 +484,17 @@ export function validateCanonicalJsonVariant(payload) {
     stats: {
       totalQuestions: normalizedQuestions.length,
       totalPoints,
-      singleChoiceCount,
-      multiChoiceCount,
+      singleChoiceCount: totalSingleGroup,
+      standaloneSingleCount: singleChoiceCount,
+      contextCount,
+      matchingCount,
+      multiChoiceCount: totalPart2Group,
+      strictMultipleCount: multiChoiceCount,
       topicCounts,
       difficultyCounts,
       coveredTopicsCount,
       isStandard40UNT,
+      isOfficial25555UNT,
     },
     questions: normalizedQuestions,
     meta,

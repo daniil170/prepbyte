@@ -116,4 +116,110 @@ describe('variantValidation domain module', () => {
       )
     ).toBe(true);
   });
+
+  it('validates an official 25/5/5/5 UNT variant (25 single, 5 context, 5 matching, 5 multiple, 50 points)', () => {
+    const questions = [];
+    for (let i = 1; i <= 25; i++) {
+      questions.push({
+        ...createValidQuestion(`q-${i}`, 'python_loops', false),
+        type: 'single',
+        status: 'needs-review',
+        source: 'original-draft',
+      });
+    }
+    for (let i = 26; i <= 30; i++) {
+      questions.push({
+        ...createValidQuestion(`q-${i}`, 'sql_queries', false),
+        type: 'context',
+        contextId: 'ctx-2026-01',
+        contextTitle: 'Тестовый контекст',
+        contextText: 'Описание таблицы и данных для блока 26–30.',
+        contextOrder: i - 25,
+        status: 'needs-review',
+        source: 'original-draft',
+      });
+    }
+    for (let i = 31; i <= 35; i++) {
+      questions.push({
+        id: `q-${i}`,
+        type: 'matching',
+        topic: 'network_protocols',
+        difficulty: 'medium',
+        questionText: `Соотнесите элементы #${i}:`,
+        matching: {
+          left: ['Элемент A', 'Элемент B'],
+          right: ['Вариант 1', 'Вариант 2', 'Вариант 3', 'Вариант 4'],
+        },
+        correctMatches: { 0: 1, 1: 2 },
+        explanation: 'Подробное объяснение.',
+        version: 1,
+        status: 'needs-review',
+        source: 'original-draft',
+      });
+    }
+    for (let i = 36; i <= 40; i++) {
+      questions.push({
+        ...createValidQuestion(`q-${i}`, 'security_basics', true),
+        type: 'multiple',
+        status: 'needs-review',
+        source: 'original-draft',
+      });
+    }
+
+    const result = validateVariantPayload({
+      variantId: 'unt-var-2026-12-09-01',
+      title: 'Официальный вариант 25/5/5/5',
+      questions,
+    });
+
+    expect(result.isValid).toBe(true);
+    expect(result.errors).toEqual([]);
+    expect(result.stats.totalQuestions).toBe(40);
+    expect(result.stats.totalPoints).toBe(50);
+    expect(result.stats.standaloneSingleCount).toBe(25);
+    expect(result.stats.contextCount).toBe(5);
+    expect(result.stats.matchingCount).toBe(5);
+    expect(result.stats.strictMultipleCount).toBe(5);
+    expect(result.stats.isStandard40UNT).toBe(true);
+    expect(result.stats.isOfficial25555UNT).toBe(true);
+  });
+
+  it('rejects 25/5/5/5 variant when context questions have mismatched contextId or matching is in 36-40', () => {
+    const questions = [];
+    for (let i = 1; i <= 25; i++) {
+      questions.push({ ...createValidQuestion(`q-${i}`, 'python_loops', false), type: 'single' });
+    }
+    for (let i = 26; i <= 30; i++) {
+      questions.push({
+        ...createValidQuestion(`q-${i}`, 'sql_queries', false),
+        type: 'context',
+        contextId: i === 30 ? 'ctx-other' : 'ctx-1',
+      });
+    }
+    for (let i = 31; i <= 35; i++) {
+      questions.push({ ...createValidQuestion(`q-${i}`, 'security_basics', true), type: 'multiple' });
+    }
+    for (let i = 36; i <= 40; i++) {
+      questions.push({
+        id: `q-${i}`,
+        type: 'matching',
+        topic: 'network_protocols',
+        difficulty: 'medium',
+        questionText: `Соотнесите элементы #${i}:`,
+        matching: {
+          left: ['Элемент A', 'Элемент B'],
+          right: ['Вариант 1', 'Вариант 2', 'Вариант 3', 'Вариант 4'],
+        },
+        correctMatches: { 0: 0, 1: 1 },
+        explanation: 'Пояснение.',
+        version: 1,
+      });
+    }
+
+    const result = validateVariantPayload({ questions });
+    expect(result.isValid).toBe(false);
+    expect(result.errors.some((e) => e.includes('одному общему контексту'))).toBe(true);
+    expect(result.errors.some((e) => e.includes('Блок соответствия, 31–35'))).toBe(true);
+    expect(result.errors.some((e) => e.includes('Блок множественного выбора, 36–40'))).toBe(true);
+  });
 });

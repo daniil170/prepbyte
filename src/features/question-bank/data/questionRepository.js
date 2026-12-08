@@ -228,7 +228,7 @@ export function createQuestionRepository(
         const answerDocRef = doc(firestore, answersCollectionName, q.id);
 
         batch.set(publicDocRef, questionToDocument(q), { merge: true });
-        if (q.correctAnswers !== undefined) {
+        if (q.correctAnswers !== undefined || q.correctMatches !== undefined) {
           batch.set(answerDocRef, questionToAnswerDocument(q), { merge: true });
         }
       }
