@@ -136,6 +136,34 @@ async function seedCompletedSessionsForStudent1() {
           isPartiallyCorrect: true,
           timeSpentSec: 100,
         },
+        {
+          id: 'emu-sql-join-long',
+          topic: 'sql_joins',
+          questionText:
+            'Соотнесите форматы графических файлов и способы объединения таблиц при использовании ключевого слова LEFT JOIN в SQL-запросе с группировкой:',
+          options: ['Вариант A', 'Вариант B', 'Вариант C', 'Вариант D'],
+          correctAnswers: [0],
+          userAnswer: [1],
+          explanation: 'LEFT JOIN сохраняет все строки левой таблицы.',
+          pointsAwarded: 0,
+          maxPoints: 1,
+          isCorrect: false,
+          timeSpentSec: 90,
+        },
+        {
+          id: 'emu-spreadsheet-long',
+          topic: 'spreadsheet_formulas',
+          questionText:
+            'Какое число будет вычислено при применении формулы СУММЕСЛИ к длинному диапазону ячеек электронной таблицы?',
+          options: ['10', '20', '30', '40'],
+          correctAnswers: [2],
+          userAnswer: [0],
+          explanation: 'Суммируются значения, удовлетворяющие условию.',
+          pointsAwarded: 0,
+          maxPoints: 1,
+          isCorrect: false,
+          timeSpentSec: 75,
+        },
       ],
     });
 }
@@ -229,7 +257,7 @@ test.describe('PrepByte Authenticated E2E (Firebase Emulator)', () => {
       .filter({ hasText: /Сколько раз выполнится тело цикла/i })
       .first();
     await pythonLoopItem.click();
-    await page.getByText('4', { exact: true }).first().click();
+    await page.getByRole('group').getByText('4', { exact: true }).click();
     const checkBtn = page.getByRole('button', { name: 'Проверить ответ' });
     await expect(checkBtn).toBeEnabled();
     await checkBtn.click();
@@ -319,6 +347,163 @@ test.describe('PrepByte Authenticated E2E (Firebase Emulator)', () => {
     await expect(
       page.getByRole('navigation', { name: /Мобильная навигация/i })
     ).toBeHidden();
+
+    expect(errors).toEqual([]);
+  });
+
+  test('passes 320..1440px mobile responsive & dark/light theme audit across /practice and student pages', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    const errors = [];
+    page.on('pageerror', (err) => {
+      if (!String(err.message || '').includes('google.firestore.v1.Firestore')) {
+        errors.push(err.message);
+      }
+    });
+
+    await signInAsSeededStudent(page);
+
+    const WIDTHS = [
+      { width: 320, height: 568 },
+      { width: 375, height: 812 },
+      { width: 390, height: 844 },
+      { width: 430, height: 932 },
+      { width: 768, height: 1024 },
+      { width: 1440, height: 900 },
+    ];
+
+    const ROUTES = ['/', '/practice', '/tests', '/analytics', '/profile', '/exam/join'];
+
+    // 1. Check /practice queue layout, KPI compactness, and MobileBottomNav hover/focus/active contrast in BOTH themes
+    for (const theme of ['dark', 'light']) {
+      await page.goto('/practice', { waitUntil: 'domcontentloaded' });
+      await expect(
+        page.getByText(/Работа над ошибками и практика/i)
+      ).toBeVisible({ timeout: 15_000 });
+      await expect(
+        page.locator('[aria-label="Список заданий"] button').first()
+      ).toBeVisible({ timeout: 15_000 });
+
+      await page.evaluate((t) => {
+        document.documentElement.setAttribute('data-theme', t);
+        document.documentElement.style.colorScheme = t;
+      }, theme);
+
+      for (const vp of WIDTHS) {
+        await page.setViewportSize(vp);
+        await page.waitForTimeout(100);
+
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+        );
+        expect(overflow, `/practice ${theme} at ${vp.width}px`).toBeLessThanOrEqual(0);
+
+        if (vp.width <= 768) {
+          const nav = page.getByTestId('mobile-bottom-nav');
+          await expect(nav).toBeVisible();
+
+          const activeTab = nav.locator('a[aria-current="page"]');
+          await expect(activeTab).toHaveCount(1);
+          await activeTab.hover();
+          const colorsOnHover = await activeTab.evaluate((el) => {
+            const cs = getComputedStyle(el);
+            return { color: cs.color, bg: cs.backgroundColor };
+          });
+          expect(
+            colorsOnHover.color,
+            `Active nav hover text color must differ from background in ${theme} at ${vp.width}px`
+          ).not.toBe(colorsOnHover.bg);
+
+          // Also verify focus-visible color != background on active & inactive nav items
+          const inactiveTab = nav.locator('a:not([aria-current="page"])').first();
+          await inactiveTab.hover();
+          const inactiveColors = await inactiveTab.evaluate((el) => {
+            const cs = getComputedStyle(el);
+            return { color: cs.color, bg: cs.backgroundColor };
+          });
+          expect(inactiveColors.color).not.toBe(inactiveColors.bg);
+
+          // Check KPI cards sit in compact 3-column strip on <= 640px
+          if (vp.width <= 640) {
+            const kpiBoxCount = await page.locator('[aria-label="Сводка работы над ошибками"] > div').count();
+            expect(kpiBoxCount).toBe(3);
+            const kpiRects = await page
+              .locator('[aria-label="Сводка работы над ошибками"] > div')
+              .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+            expect(Math.abs(kpiRects[0].top - kpiRects[1].top)).toBeLessThan(4);
+            expect(Math.abs(kpiRects[1].top - kpiRects[2].top)).toBeLessThan(4);
+          }
+
+          // Check queue items do not overlap or clip text, and counter stays right-aligned without overlapping topic
+          const queueCheck = await page
+            .locator('[aria-label="Список заданий"] button')
+            .evaluateAll((btns) => {
+              const issues = [];
+              for (let i = 0; i < btns.length; i++) {
+                const b = btns[i];
+                const r = b.getBoundingClientRect();
+                if (b.scrollHeight > b.clientHeight + 2) {
+                  issues.push(`item ${i} clipped: scrollHeight=${b.scrollHeight} > clientHeight=${b.clientHeight}`);
+                }
+                if (i > 0) {
+                  const prev = btns[i - 1].getBoundingClientRect();
+                  if (prev.bottom > r.top + 1) {
+                    issues.push(`item ${i - 1} overlaps item ${i}: ${prev.bottom} > ${r.top}`);
+                  }
+                }
+                const topChildren = b.firstElementChild ? Array.from(b.firstElementChild.children) : [];
+                if (topChildren.length === 2) {
+                  const topicRect = topChildren[0].getBoundingClientRect();
+                  const statusRect = topChildren[1].getBoundingClientRect();
+                  if (topicRect.right > statusRect.left + 1) {
+                    issues.push(`item ${i} topic overlaps counter: ${topicRect.right} > ${statusRect.left}`);
+                  }
+                }
+              }
+              return issues;
+            });
+          expect(queueCheck, `/practice queue overlap/clip at ${vp.width}px`).toEqual([]);
+        } else {
+          await expect(page.getByTestId('mobile-bottom-nav')).toBeHidden();
+        }
+      }
+    }
+
+    // 2. Check zero horizontal overflow and unobstructed bottom scroll across all student routes and all 6 widths
+    for (const vp of WIDTHS) {
+      await page.setViewportSize(vp);
+      for (const route of ROUTES) {
+        await page.goto(route, { waitUntil: 'domcontentloaded' });
+        await page.waitForTimeout(200);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+        );
+        expect(overflow, `${route} at ${vp.width}px overflowed`).toBeLessThanOrEqual(0);
+
+        if (vp.width <= 768) {
+          const bottomClearance = await page.evaluate(() => {
+            window.scrollTo(0, document.documentElement.scrollHeight);
+            const nav = document.querySelector('[data-testid="mobile-bottom-nav"]');
+            const main = document.querySelector('main');
+            if (!nav || !main) return { ok: true };
+            const navRect = nav.getBoundingClientRect();
+            const lastChild = main.lastElementChild;
+            if (!lastChild) return { ok: true };
+            const lastRect = lastChild.getBoundingClientRect();
+            return {
+              ok: lastRect.bottom <= navRect.top + 4,
+              lastBottom: lastRect.bottom,
+              navTop: navRect.top,
+            };
+          });
+          expect(
+            bottomClearance.ok,
+            `${route} at ${vp.width}px last element (${bottomClearance.lastBottom}) overlapped MobileBottomNav (${bottomClearance.navTop})`
+          ).toBe(true);
+        }
+      }
+    }
 
     expect(errors).toEqual([]);
   });

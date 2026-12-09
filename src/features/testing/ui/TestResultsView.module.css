@@ -157,7 +157,7 @@
 }
 
 .statusPassed {
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: var(--color-selected-bg);
   border: 1px solid var(--color-text);
   color: var(--color-text);
 }
@@ -216,7 +216,7 @@
 
 .topicsGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 16px;
 }
 
@@ -228,6 +228,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
 }
 
 .topicCardHeader {
@@ -235,15 +236,19 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
+  min-width: 0;
 }
 
 .topicName {
+  flex: 1 1 auto;
+  min-width: 0;
   font-family: var(--font-sans);
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--color-text);
   margin: 0;
   line-height: 1.4;
+  overflow-wrap: break-word;
 }
 
 .topicScoreBadge {
@@ -316,13 +321,15 @@
 
 .filterButton:hover {
   border-color: var(--color-border-strong);
+  background-color: var(--color-surface-hover);
   color: var(--color-text);
 }
 
-.filterButtonActive {
-  background-color: rgba(255, 255, 255, 0.1);
+.filterButtonActive,
+.filterButtonActive:hover {
+  background-color: var(--color-text);
   border-color: var(--color-text);
-  color: var(--color-text);
+  color: var(--color-bg);
   font-weight: 700;
 }
 
@@ -915,7 +922,7 @@
   flex-direction: column;
   gap: 4px;
   flex: 1;
-  min-width: 260px;
+  min-width: min(260px, 100%);
 }
 
 .exportBannerTitle {
@@ -948,4 +955,68 @@
 .exportBannerBtn:hover {
   opacity: 0.85;
   transform: translateY(-1px);
+}
+
+@media (max-width: 768px) {
+  .header {
+    padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .headerLeft {
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .headerTitle {
+    font-size: 0.75rem;
+  }
+
+  .headerRight {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .backHomeButton,
+  .exportHeaderBtn,
+  .tutorHeaderBtn {
+    min-height: 40px;
+    padding: 6px 10px;
+    font-size: 0.75rem;
+  }
+
+  .mainContent {
+    padding: 20px 14px max(32px, env(safe-area-inset-bottom));
+    gap: 24px;
+  }
+
+  .summaryCard {
+    padding: 20px 16px;
+    gap: 18px;
+  }
+
+  .scoreNumber {
+    font-size: clamp(2rem, 9vw, 3rem);
+  }
+
+  .reviewCardHeader {
+    padding: 14px;
+  }
+
+  .reviewCardBody {
+    padding: 0 14px 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .metricsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .optionItem {
+    flex-direction: column;
+    gap: 8px;
+  }
 }

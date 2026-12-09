@@ -17,6 +17,10 @@ describe('MobileBottomNav', () => {
       'href',
       '/'
     );
+    expect(screen.getByRole('link', { name: 'Главная' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
     expect(screen.getByRole('link', { name: 'Практика' })).toHaveAttribute(
       'href',
       '/practice'

@@ -42,6 +42,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
+  min-width: 0;
 }
 
 .brandLink {
@@ -67,11 +68,25 @@
   border-radius: 9999px;
   border: 1px solid transparent;
   white-space: nowrap;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .navLink:hover {
   color: var(--color-text);
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--color-surface-hover);
+}
+
+.navLink:active {
+  background-color: var(--color-selected-bg);
+}
+
+.navLink:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+  color: var(--color-text);
 }
 
 .headerRight {
@@ -99,23 +114,32 @@
 
 .pageTitle {
   font-family: var(--font-mono);
-  font-size: 1.75rem;
+  font-size: clamp(1.35rem, 4.8vw, 1.75rem);
+  line-height: 1.2;
   font-weight: 700;
   margin: 0;
   color: var(--color-text);
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
 .pageSubtitle {
   font-family: var(--font-sans);
   font-size: 0.9375rem;
+  line-height: 1.5;
   color: var(--color-text-muted);
   margin: 0;
+  overflow-wrap: break-word;
 }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 16px;
+}
+
+.grid > * {
+  min-width: 0;
 }
 
 .card {
@@ -126,6 +150,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
 }
 
 .cardLabel {
@@ -201,6 +226,15 @@
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.primaryBtn:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.primaryBtn:active:not(:disabled) {
+  opacity: 0.82;
 }
 
 .secondaryBtn {
@@ -218,6 +252,18 @@
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.secondaryBtn:hover {
+  border-color: var(--color-text);
+  background-color: var(--color-surface-hover);
+}
+
+.secondaryBtn:active {
+  background-color: var(--color-selected-bg);
 }
 
 .dangerBtn {
@@ -234,6 +280,11 @@
   font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.dangerBtn:hover {
+  background-color: rgba(220, 38, 38, 0.1);
 }
 
 @media (max-width: 768px) {
@@ -249,6 +300,7 @@
   }
 
   .main {
-    padding: 20px 14px calc(var(--mobile-nav-height) + var(--safe-bottom) + 24px);
+    padding: 20px 14px calc(var(--mobile-nav-height) + var(--safe-bottom) + 28px);
+    gap: 20px;
   }
 }

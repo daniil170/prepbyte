@@ -221,11 +221,23 @@
     justify-content: space-between;
   }
 
+  .nav {
+    flex-wrap: wrap;
+  }
+
+  .navLink {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
   .headerRight {
+    flex-wrap: wrap;
     justify-content: space-between;
+    gap: 8px;
   }
 
   .main {
-    padding: 20px 16px 48px;
+    padding: 20px 14px 48px;
   }
 }

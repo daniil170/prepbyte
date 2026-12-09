@@ -1,5 +1,6 @@
 .page {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -104,4 +105,28 @@
 .homeLink:hover {
   color: var(--color-text);
   text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .page {
+    padding: 20px 14px calc(var(--mobile-nav-height) + var(--safe-bottom) + 28px);
+  }
+
+  .card {
+    padding: 24px 16px;
+    gap: 18px;
+  }
+
+  .pinInput {
+    font-size: clamp(1.375rem, 6vw, 2rem);
+    letter-spacing: 0.14em;
+  }
+
+  .submitBtn,
+  .homeLink {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
 }
